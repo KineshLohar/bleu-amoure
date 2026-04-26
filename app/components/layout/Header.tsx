@@ -46,7 +46,7 @@ export function Header({header, cart, isLoggedIn}: HeaderProps) {
   const isTransparent = isHomepage && !scrolled;
 
   useEffect(() => {
-    const onScroll = () => setScrolled(window.scrollY > 40);
+    const onScroll = () => setScrolled(window.scrollY > 70);
     onScroll();
     window.addEventListener('scroll', onScroll, {passive: true});
     return () => window.removeEventListener('scroll', onScroll);
@@ -78,7 +78,7 @@ export function Header({header, cart, isLoggedIn}: HeaderProps) {
       )}
        
     >
-      <div className="w-full max-w-[1440px] mx-auto px-6 lg:px-12 flex items-center gap-8">
+      <div className="w-full max-w-[1440px] mx-auto px-2 lg:px-12 flex items-center gap-2">
         {/* Mobile menu button */}
         <button
           onClick={() => open('mobile')}
@@ -112,13 +112,16 @@ export function Header({header, cart, isLoggedIn}: HeaderProps) {
           {collectionsItem && (
             <div className="relative" onMouseEnter={openMega} onMouseLeave={closeMega}>
               <button
-                className={`flex items-center gap-1 px-3.5 py-2 rounded-lg transition-colors ${textColor} ${
+                className={cn(
+                  'flex items-center gap-1 px-3.5 py-2 rounded-lg transition-colors nav-underline',
+                  textColor,
                   megaOpen
                     ? isTransparent
                       ? 'text-gold-300'
                       : 'text-gold-600'
-                    : ''
-                } hover:${isTransparent ? 'text-gold-300' : 'text-gold-600'}`}
+                    : '',
+                  isTransparent ? 'hover:text-gold-300' : 'hover:text-gold-600'
+                )}
               >
                 <span className="text-[0.75rem] font-sans font-medium tracking-[0.08em] uppercase">
                   Collections
@@ -173,9 +176,11 @@ export function Header({header, cart, isLoggedIn}: HeaderProps) {
             <Link
               key={item.id}
               to={item.url}
-              className={`px-3.5 py-2 rounded-lg transition-colors ${textColor} hover:${
-                isTransparent ? 'text-gold-300' : 'text-gold-600'
-              }`}
+              className={cn(
+                'px-3.5 py-2 rounded-lg transition-colors nav-underline',
+                textColor,
+                isTransparent ? 'hover:text-gold-300' : 'hover:text-gold-600'
+              )}
             >
               <span className="text-[0.75rem] font-sans font-medium tracking-[0.08em] uppercase">
                 {item.title}
@@ -185,7 +190,7 @@ export function Header({header, cart, isLoggedIn}: HeaderProps) {
         </nav>
 
         {/* Right icons */}
-        <div className={`flex items-center gap-1 ${iconColor}`}>
+        <div className={`flex items-center gap-1 ${iconColor} ml-auto`}>
           {/* Search */}
           <button
             onClick={() => open('search')}

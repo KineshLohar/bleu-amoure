@@ -3,75 +3,25 @@
  * Minimal test page to verify layout works
  */
 
+import { BestsellersGrid } from "~/components/home/BestsellersGrid";
+import { CategoryRail } from "~/components/home/CategoryRail";
+import { CollectionPreview } from "~/components/home/CollectionPreview";
+import { CraftStory } from "~/components/home/CraftStory";
+import { HeroCarousel } from "~/components/home/Herocarousel";
+import { NewsletterSection } from "~/components/home/NewsletterSection";
+import { Testimonials } from "~/components/home/Testimonials";
+
 export default function Index() {
   return (
-    <div>
-      {/* Hero */}
-      <div className="min-h-screen -mt-[72px] bg-gradient-to-br from-navy-900 via-navy-800 to-navy-900 flex flex-col items-center justify-center text-center px-6 relative overflow-hidden">
-        {/* Background glow */}
-        <div
-          className="absolute top-1/3 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[600px] h-[600px] pointer-events-none"
-          style={{
-            background: 'radial-gradient(circle, rgba(201,168,76,0.08) 0%, transparent 70%)',
-          }}
-        />
-
-        {/* Content */}
-        <div className="relative z-10 max-w-4xl animate-fade-up">
-          <p className="text-[0.625rem] font-sans font-medium tracking-[0.25em] uppercase text-gold-500/70 mb-6">
-            Premium Jewelry · Handpicked with Love
-          </p>
-
-          <h1 className="font-serif text-5xl md:text-6xl lg:text-7xl text-ivory font-light leading-tight tracking-tight mb-6">
-            Where Every Gem Tells a{' '}
-            <span className="text-gold-gradient">Blue Love Story.</span>
-          </h1>
-
-          <p className="text-ivory/55 text-lg md:text-xl font-light leading-relaxed mb-10 max-w-2xl mx-auto">
-            Jewelry that feels like calm. Crafted for the love you deserve.
-          </p>
-
-          <div className="flex flex-col sm:flex-row gap-3 justify-center">
-            <a
-              href="/collections"
-              className="inline-flex items-center justify-center px-8 py-4 bg-gold-500 hover:bg-gold-400 text-navy-900 rounded-xl text-xs font-sans font-semibold tracking-wider uppercase transition-all hover:-translate-y-0.5 shadow-gold-sm"
-            >
-              Explore Collections
-            </a>
-            <a
-              href="/about"
-              className="inline-flex items-center justify-center px-8 py-4 border border-gold-500/30 hover:border-gold-500/70 text-ivory hover:bg-gold-500/10 rounded-xl text-xs font-sans font-medium tracking-wider uppercase transition-all"
-            >
-              Our Story
-            </a>
-          </div>
-        </div>
-
-        {/* Scroll indicator */}
-        <div className="absolute bottom-10 left-1/2 -translate-x-1/2 flex flex-col items-center gap-2 animate-fade-in opacity-40">
-          <span className="text-[0.6rem] tracking-[0.2em] uppercase text-gold-500/40">Scroll</span>
-          <div className="w-px h-10 bg-gradient-to-b from-gold-500/40 to-transparent" />
-        </div>
-      </div>
-
-      {/* Layout test section */}
-      <div className="py-24 px-6 max-w-3xl mx-auto text-center">
-        <p className="text-[0.6875rem] tracking-[0.2em] uppercase text-gold-600 mb-4">
-          Layout Test ✓
-        </p>
-        <h2 className="font-serif text-4xl md:text-5xl text-navy-900 font-light mb-6">
-          Navigation is rendering correctly.
-        </h2>
-        <p className="text-ink-soft text-lg leading-relaxed">
-          The header is transparent on this page. Scroll down to see it transition to frosted.
-          Click the menu icon on mobile to test the slide-over navigation.
-          The footer newsletter and social links are below.
-        </p>
-      </div>
-
-      {/* Spacer for scroll test */}
-      <div className="h-[60vh] bg-ivory-dark" />
-    </div>
+    <>
+    <HeroCarousel />
+    <CategoryRail />
+    <BestsellersGrid />
+    <CraftStory />
+    <CollectionPreview />
+    <Testimonials />
+    <NewsletterSection />
+    </>
   );
 }
 

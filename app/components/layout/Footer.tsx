@@ -63,7 +63,7 @@ function NewsletterForm() {
           </button>
         </div>
       )}
-      <p className="text-ivory/25 text-xs font-sans tracking-wide">
+      <p className="text-ivory/45 text-xs font-sans tracking-wide">
         No spam. Just blue love notes and new arrivals.
       </p>
     </form>
@@ -134,14 +134,14 @@ export function Footer({footer}: FooterProps) {
 
       {/* Main content */}
       <div className="max-w-[1440px] mx-auto px-6 lg:px-12 py-16 lg:py-20">
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-10 lg:gap-8">
+        <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-7 gap-10 lg:gap-4">
           {/* Brand column */}
-          <div className="lg:col-span-1">
+          <div className="lg:col-span-2">
             <Link to="/" className="inline-block mb-4">
               <span className="font-serif text-2xl text-ivory">Bleu</span>
               <span className="font-serif text-2xl text-gold-400 ml-1">Amoure</span>
             </Link>
-            <p className="text-ivory/30 text-sm font-sans italic leading-relaxed mb-6 max-w-[220px]">
+            <p className="text-ivory/60 text-sm font-sans italic leading-relaxed mb-6 max-w-[220px]">
               Where Every Gem Tells a Blue Love Story.
             </p>
 
@@ -154,7 +154,7 @@ export function Footer({footer}: FooterProps) {
                   target="_blank"
                   rel="noopener noreferrer"
                   aria-label={label}
-                  className="w-9 h-9 flex items-center justify-center rounded-lg border border-gold-500/15 text-gold-500/45 hover:border-gold-500/40 hover:text-gold-400 hover:bg-gold-500/5 transition-all"
+                  className="w-9 h-9 flex items-center justify-center rounded-lg border border-gold-500/35 text-gold-500/45 hover:border-gold-500/40 hover:text-gold-400 hover:bg-gold-500/5 transition-all"
                 >
                   <Icon size={15} />
                 </a>
@@ -164,7 +164,7 @@ export function Footer({footer}: FooterProps) {
             {/* Contact */}
             <a
               href="mailto:hello@bleuamoure.com"
-              className="flex items-center gap-2 text-ivory/30 hover:text-ivory/60 text-xs transition-colors"
+              className="flex items-center gap-2 text-ivory/60 hover:text-ivory/60 text-sm transition-colors"
             >
               <Mail size={13} />
               hello@bleuamoure.com
@@ -177,7 +177,7 @@ export function Footer({footer}: FooterProps) {
           <FooterCol title="Company" links={footerLinks.company} />
 
           {/* Newsletter */}
-          <div>
+          <div className='sm:col-span-2'>
             <h4 className="text-[0.625rem] font-sans font-semibold tracking-[0.2em] uppercase text-gold-500 mb-3">
               Join the Circle
             </h4>
@@ -190,8 +190,8 @@ export function Footer({footer}: FooterProps) {
       </div>
 
       {/* Bottom bar */}
-      <div className="border-t border-gold-500/10">
-        <div className="max-w-[1440px] mx-auto px-6 lg:px-12 py-5 flex flex-wrap items-center justify-between gap-4 text-xs text-ivory/25">
+      <div className="border-t border-gold-500/30">
+        <div className="max-w-[1440px] mx-auto px-6 lg:px-12 py-5 flex flex-wrap items-center justify-between gap-4 text-xs text-ivory/55">
           <p className="font-sans">
             © {new Date().getFullYear()} Bleu Amoure. All rights reserved.
           </p>

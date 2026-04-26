@@ -23,7 +23,7 @@ interface PageLayoutProps {
 export function PageLayout({header, footer, cart, isLoggedIn, children}: PageLayoutProps) {
   return (
     <Aside.Provider>
-      <div className="flex flex-col min-h-screen">
+      <div className="flex flex-col min-h-screen p-0">
         {/* Announcement Bar */}
         <AnnouncementBar />
 
