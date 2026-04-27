@@ -23,7 +23,7 @@ function CartBadge({count}: {count: number}) {
     <button
       onClick={() => open('cart')}
       aria-label={`Cart with ${count} items`}
-      className="relative"
+      className="relative cursor-pointer"
     >
       <ShoppingBag size={19} strokeWidth={1.6} />
       {count > 0 && (
@@ -152,7 +152,7 @@ export function Header({header, cart, isLoggedIn}: HeaderProps) {
                   </div>
                   <div className="h-px bg-gradient-to-r from-transparent via-gold-500/30 to-transparent my-4" />
                   <Link
-                    to="/collections"
+                    to="/collections/all"
                     className="inline-flex items-center gap-1.5 text-xs font-sans font-medium text-gold-700 tracking-wider uppercase hover:text-gold-600 transition-colors"
                   >
                     View All Collections
@@ -195,7 +195,7 @@ export function Header({header, cart, isLoggedIn}: HeaderProps) {
           <button
             onClick={() => open('search')}
             aria-label="Search"
-            className={cn('w-9 h-9 flex items-center justify-center rounded-lg transition-colors hover:text-gold-600')}
+            className={cn('w-9 h-9 flex items-center justify-center rounded-lg transition-colors hover:text-gold-600 cursor-pointer')}
           >
             <Search size={18} strokeWidth={1.6} />
           </button>

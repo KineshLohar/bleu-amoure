@@ -96,7 +96,7 @@ export function CollectionPreview() {
         {/* ── Footer link ─────────────────────────────────────── */}
         <div className="text-center mt-12">
           <Link
-            to="/collections"
+            to="/collections/all"
             className="group inline-flex items-center gap-4"
           >
             <span

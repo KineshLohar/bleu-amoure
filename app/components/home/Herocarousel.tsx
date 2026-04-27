@@ -45,7 +45,7 @@ const SLIDES: Slide[] = [
     label: 'New',
     headline: ['The Pieces That', 'Choose You.'],
     sub: 'New arrivals. No announcement needed.',
-    cta: {text: 'Discover', href: '/collections/all?filter=new'},
+    cta: {text: 'Discover', href: '/collections/all?special=new'},
     tone: 'dark',
   },
   {
