@@ -14,6 +14,7 @@ interface HeaderProps {
   header: HeaderData;
   cart: Promise<{totalQuantity: number} | null>;
   isLoggedIn: Promise<boolean>;
+  onSearchOpen: () => void;
 }
 
 function CartBadge({count}: {count: number}) {
@@ -35,7 +36,7 @@ function CartBadge({count}: {count: number}) {
   );
 }
 
-export function Header({header, cart, isLoggedIn}: HeaderProps) {
+export function Header({header, cart, isLoggedIn, onSearchOpen}: HeaderProps) {
   const location = useLocation();
   const [scrolled, setScrolled] = useState(false);
   const [megaOpen, setMegaOpen] = useState(false);
@@ -193,7 +194,7 @@ export function Header({header, cart, isLoggedIn}: HeaderProps) {
         <div className={`flex items-center gap-1 ${iconColor} ml-auto`}>
           {/* Search */}
           <button
-            onClick={() => open('search')}
+            onClick={onSearchOpen}
             aria-label="Search"
             className={cn('w-9 h-9 flex items-center justify-center rounded-lg transition-colors hover:text-gold-600 cursor-pointer')}
           >

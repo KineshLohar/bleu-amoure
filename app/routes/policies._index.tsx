@@ -1,39 +1,43 @@
-import {useLoaderData, Link} from 'react-router';
+import {useLoaderData, Link, Navigate} from 'react-router';
 import type {Route} from './+types/policies._index';
 import type {PoliciesQuery, PolicyItemFragment} from 'storefrontapi.generated';
 
-export async function loader({context}: Route.LoaderArgs) {
-  const data: PoliciesQuery = await context.storefront.query(POLICIES_QUERY);
+// export async function loader({context}: Route.LoaderArgs) {
+//   const data: PoliciesQuery = await context.storefront.query(POLICIES_QUERY);
 
-  const shopPolicies = data.shop;
-  const policies: PolicyItemFragment[] = [
-    shopPolicies?.privacyPolicy,
-    shopPolicies?.shippingPolicy,
-    shopPolicies?.termsOfService,
-    shopPolicies?.refundPolicy,
-    shopPolicies?.subscriptionPolicy,
-  ].filter((policy): policy is PolicyItemFragment => policy != null);
+//   const shopPolicies = data.shop;
+//   const policies: PolicyItemFragment[] = [
+//     shopPolicies?.privacyPolicy,
+//     shopPolicies?.shippingPolicy,
+//     shopPolicies?.termsOfService,
+//     shopPolicies?.refundPolicy,
+//     shopPolicies?.subscriptionPolicy,
+//   ].filter((policy): policy is PolicyItemFragment => policy != null);
 
-  if (!policies.length) {
-    throw new Response('No policies found', {status: 404});
-  }
+//   if (!policies.length) {
+//     throw new Response('No policies found', {status: 404});
+//   }
 
-  return {policies};
-}
+//   return {policies};
+// }
 
 export default function Policies() {
-  const {policies} = useLoaderData<typeof loader>();
+
+
+  // const {policies} = useLoaderData<typeof loader>();
+
+  return <Navigate to="/policies/shipping" replace />
 
   return (
     <div className="policies">
       <h1>Policies</h1>
-      <div>
+      {/* <div>
         {policies.map((policy) => (
           <fieldset key={policy.id}>
             <Link to={`/policies/${policy.handle}`}>{policy.title}</Link>
           </fieldset>
         ))}
-      </div>
+      </div> */}
     </div>
   );
 }

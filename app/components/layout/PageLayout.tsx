@@ -3,7 +3,7 @@
  * Main layout wrapper with Aside.Provider for cart/mobile/search
  */
 
-import {Suspense} from 'react';
+import {Suspense, useState} from 'react';
 import {Await} from 'react-router';
 import {Aside} from '../Aside';
 import {AnnouncementBar} from './AnnouncementBar';
@@ -11,6 +11,7 @@ import {Header} from './Header';
 import {Footer} from './Footer';
 import type {HeaderData, FooterData} from '~/data/mock-nav';
 import { MobileNav } from './MobileNav';
+import { SearchOverlay } from './SearchOverlay';
 
 interface PageLayoutProps {
   header: HeaderData;
@@ -21,14 +22,22 @@ interface PageLayoutProps {
 }
 
 export function PageLayout({header, footer, cart, isLoggedIn, children}: PageLayoutProps) {
+  const [searchOpen, setSearchOpen] = useState(false);
+  
   return (
     <Aside.Provider>
+
+      <SearchOverlay
+        open={searchOpen}
+        onClose={() => setSearchOpen(false)}
+      />
+
       <div className="flex flex-col min-h-screen p-0">
         {/* Announcement Bar */}
         <AnnouncementBar />
 
         {/* Header */}
-        <Header header={header} cart={cart} isLoggedIn={isLoggedIn} />
+        <Header header={header} cart={cart} isLoggedIn={isLoggedIn} onSearchOpen={() => setSearchOpen(true)}/>
 
         {/* Main Content */}
         <main className="flex-1">{children}</main>

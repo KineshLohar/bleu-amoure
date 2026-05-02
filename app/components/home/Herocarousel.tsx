@@ -152,8 +152,8 @@ export function HeroCarousel() {
   return (
     <section
       className="relative w-full -mt-[72px] h-[85vh] md:h-[100vh] min-h-[520px] max-h-[900px] overflow-hidden bg-navy-950"
-      onMouseEnter={() => setPaused(true)}
-      onMouseLeave={() => setPaused(false)}
+      // onMouseEnter={() => setPaused(true)}
+      // onMouseLeave={() => setPaused(false)}
       aria-label="Hero"
     >
       {/* ── Slides ──────────────────────────────────────────────── */}
