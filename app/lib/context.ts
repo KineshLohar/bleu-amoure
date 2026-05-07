@@ -52,6 +52,10 @@ export async function createHydrogenRouterContext(
       cart: {
         queryFragment: CART_QUERY_FRAGMENT,
       },
+      customerAccount :{
+      authUrl: env.PUBLIC_CUSTOMER_ACCOUNT_API_URL,
+      useCustomAuthDomain: true
+      }
     },
     additionalContext,
   );
