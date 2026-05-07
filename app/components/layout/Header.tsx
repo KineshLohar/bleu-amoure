@@ -212,10 +212,40 @@ export function Header({header, cart, isLoggedIn, onSearchOpen}: HeaderProps) {
 
           {/* Account (desktop only) */}
           <Suspense fallback={null}>
+  <Await resolve={isLoggedIn} errorElement={null}>
+    {(loggedIn) => {
+      if (loggedIn) {
+        return (
+          <Link
+            to="/account"
+            aria-label="Account"
+            className="hidden lg:flex w-9 h-9 items-center justify-center rounded-lg transition-colors hover:text-gold-600"
+          >
+            <User size={18} strokeWidth={1.6} />
+          </Link>
+        );
+      }
+
+      // Using a standard <a> tag for the login link 
+      // This is the "Nuclear Option" to fix Cross-domain redirect errors
+      return (
+        <a
+          href="/account/login"
+          aria-label="Sign in"
+          className="hidden lg:flex w-9 h-9 items-center justify-center rounded-lg transition-colors hover:text-gold-600"
+        >
+          <User size={18} strokeWidth={1.6} />
+        </a>
+      );
+    }}
+  </Await>
+</Suspense>
+          {/* <Suspense fallback={null}>
             <Await resolve={isLoggedIn} errorElement={null}>
               {(loggedIn) => (
                 <Link
                   to={loggedIn ? '/account' : '/account/login'}
+                  reloadDocument={!loggedIn}
                   aria-label="Account"
                   className={cn('hidden lg:flex w-9 h-9 items-center justify-center rounded-lg transition-colors hover:text-gold-600')}
                     
@@ -224,7 +254,7 @@ export function Header({header, cart, isLoggedIn, onSearchOpen}: HeaderProps) {
                 </Link>
               )}
             </Await>
-          </Suspense>
+          </Suspense> */}
 
           {/* Cart */}
           <div

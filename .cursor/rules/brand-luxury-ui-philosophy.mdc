@@ -1,0 +1,23 @@
+---
+description: Luxury-first UI and content direction for customer-facing interfaces
+globs: app/**/*.{tsx,jsx}
+alwaysApply: false
+---
+
+# Brand UI Philosophy (Customer-facing)
+
+## Design Direction
+- Design for a million-dollar luxury brand presence.
+- Visual language should feel premium, artistic, elegant, and modern.
+- Favor unique layout angles, refined spacing, and high-end aesthetics over generic blocks.
+- Keep UI rich and intentional, never noisy.
+
+## Content Tone
+- Do not beg for attention or over-justify trust.
+- Communicate status, value, heritage, and confident brand presence.
+- Keep copy concise, assured, and elevated.
+
+## UX Quality Bar
+- Maintain high visual polish: typography hierarchy, balanced whitespace, and consistent interactions.
+- Prioritize clarity and sophistication together.
+- Preserve existing behavior unless the user explicitly requests functional changes.
