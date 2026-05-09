@@ -17,9 +17,9 @@ function PinterestIcon() {
   );
 }
 
-interface FooterProps {
-  footer: Promise<FooterData | null>;
-}
+// interface FooterProps {
+//   footer: Promise<FooterData | null>;
+// }
 
 function NewsletterForm() {
   const [email, setEmail] = useState('');
@@ -97,7 +97,7 @@ function FooterCol({
   );
 }
 
-export function Footer({footer}: FooterProps) {
+export function Footer() {
   const footerLinks = {
     collections: [
       {title: 'All Jewelry', url: '/collections/all'},

@@ -15,13 +15,13 @@ import { SearchOverlay } from './SearchOverlay';
 
 interface PageLayoutProps {
   header: HeaderData;
-  footer: Promise<FooterData | null>;
+  // footer: Promise<FooterData | null>;
   cart: Promise<{totalQuantity: number} | null>;
   isLoggedIn: Promise<boolean>;
   children: React.ReactNode;
 }
 
-export function PageLayout({header, footer, cart, isLoggedIn, children}: PageLayoutProps) {
+export function PageLayout({header, cart, isLoggedIn, children}: PageLayoutProps) {
   const [searchOpen, setSearchOpen] = useState(false);
   
   return (
@@ -43,7 +43,8 @@ export function PageLayout({header, footer, cart, isLoggedIn, children}: PageLay
         <main className="flex-1">{children}</main>
 
         {/* Footer */}
-        <Suspense
+        <Footer />
+        {/* <Suspense
           fallback={
             <div className="h-96 bg-navy-950" />
           }
@@ -51,7 +52,7 @@ export function PageLayout({header, footer, cart, isLoggedIn, children}: PageLay
           <Await resolve={footer} errorElement={<FooterFallback />}>
             {(resolvedFooter) => <Footer footer={Promise.resolve(resolvedFooter)} />}
           </Await>
-        </Suspense>
+        </Suspense> */}
       </div>
 
       {/* Aside Panels */}
