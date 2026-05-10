@@ -11,7 +11,7 @@ import {
   useRouteLoaderData,
   Link,
 } from 'react-router';
-import type { Route } from './+types/root';
+// import type { Route } from './+types/root';
 import favicon from '~/assets/favicon.svg';
 import { FOOTER_QUERY, HEADER_QUERY } from '~/lib/fragments';
 import resetStyles from '~/styles/reset.css?url';
@@ -19,6 +19,7 @@ import appStyles from '~/styles/app.css?url';
 import tailwindCss from './styles/tailwind.css?url';
 import { PageLayout } from './components/layout/PageLayout';
 import { MOCK_FOOTER, MOCK_HEADER } from './data/mock-nav';
+import type { Route } from './routes/+types/$';
 
 export type RootLoader = typeof loader;
 
