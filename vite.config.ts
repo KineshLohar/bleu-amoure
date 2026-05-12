@@ -39,6 +39,6 @@ export default defineConfig({
     },
   },
   server: {
-    allowedHosts: ['.tryhydrogen.dev', '*.ngrok-free.app', "a2ee-2401-4900-a875-4361-d9fe-785b-670c-e2c3.ngrok-free.app"],
+    allowedHosts: ['.tryhydrogen.dev', '.ngrok-free.app'],
   },
 });
