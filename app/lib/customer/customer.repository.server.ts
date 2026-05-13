@@ -15,7 +15,6 @@
  * NO business orchestration here.
  */
 
-import type {HydrogenAppContext} from '~/lib/context';
 
 import {
   CUSTOMER_FULL_QUERY,
@@ -50,6 +49,7 @@ import type {
   AddressCreateInput,
   AddressUpdateInput,
 } from './customer.types';
+import type { RouteContext } from '../types/route-context';
 
 
 
@@ -157,7 +157,7 @@ interface CustomerDashboardResponse {
 /* -------------------------------------------------------------------------- */
 
 export async function fetchCustomerDashboard(
-  context: HydrogenAppContext,
+  context: RouteContext,
   customerAccessToken: string,
 ) {
   const result = await executeShopifyQuery<CustomerDashboardResponse>(
@@ -183,7 +183,7 @@ export async function fetchCustomerDashboard(
 /* -------------------------------------------------------------------------- */
 
 export async function fetchCustomerProfile(
-  context: HydrogenAppContext,
+  context: RouteContext,
   customerAccessToken: string,
 ) {
   const result = await executeShopifyQuery<CustomerProfileResponse>(
@@ -209,7 +209,7 @@ export async function fetchCustomerProfile(
 /* -------------------------------------------------------------------------- */
 
 export async function fetchCustomerOrders(
-  context: HydrogenAppContext,
+  context: RouteContext,
   customerAccessToken: string,
   first = 10,
   after?: string,
@@ -239,7 +239,7 @@ export async function fetchCustomerOrders(
 /* -------------------------------------------------------------------------- */
 
 export async function fetchCustomerAddresses(
-  context: HydrogenAppContext,
+  context: RouteContext,
   customerAccessToken: string,
 ) {
   const result = await executeShopifyQuery<CustomerAddressesResponse>(
@@ -265,7 +265,7 @@ export async function fetchCustomerAddresses(
 /* -------------------------------------------------------------------------- */
 
 export async function updateCustomerProfileRecord(
-  context: HydrogenAppContext,
+  context: RouteContext,
   customerAccessToken: string,
   customer: CustomerProfileUpdateInput,
 ) {
@@ -297,7 +297,7 @@ export async function updateCustomerProfileRecord(
 /* -------------------------------------------------------------------------- */
 
 export async function createCustomerAddressRecord(
-  context: HydrogenAppContext,
+  context: RouteContext,
   customerAccessToken: string,
   address: AddressCreateInput,
 ) {
@@ -325,7 +325,7 @@ export async function createCustomerAddressRecord(
 /* -------------------------------------------------------------------------- */
 
 export async function updateCustomerAddressRecord(
-  context: HydrogenAppContext,
+  context: RouteContext,
   customerAccessToken: string,
   address: AddressUpdateInput,
 ) {
@@ -364,7 +364,7 @@ export async function updateCustomerAddressRecord(
 /* -------------------------------------------------------------------------- */
 
 export async function deleteCustomerAddressRecord(
-  context: HydrogenAppContext,
+  context: RouteContext,
   customerAccessToken: string,
   addressId: string,
 ) {
@@ -392,7 +392,7 @@ export async function deleteCustomerAddressRecord(
 /* -------------------------------------------------------------------------- */
 
 export async function setDefaultCustomerAddressRecord(
-  context: HydrogenAppContext,
+  context: RouteContext,
   customerAccessToken: string,
   addressId: string,
 ) {

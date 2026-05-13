@@ -62,7 +62,3 @@ export async function createHydrogenRouterContext(
 
   return hydrogenContext;
 }
-
-export type HydrogenAppContext = Awaited<
-  ReturnType<typeof createHydrogenRouterContext>
->;

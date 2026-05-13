@@ -14,7 +14,6 @@
  */
 
 import {redirect} from 'react-router';
-import type {HydrogenAppContext} from '~/lib/context';
 
 import type {CustomerSession} from './auth.types';
 
@@ -26,6 +25,7 @@ import {
   validateCustomerSession,
   rotateSession,
 } from '~/lib/security/session-security.server';
+import type { RouteContext } from '../types/route-context';
 
 const SESSION_KEYS = {
   accessToken: 'customerAccessToken',
@@ -36,7 +36,7 @@ const SESSION_KEYS = {
  * Read raw session values
  */
 function readRawSession(
-  context: HydrogenAppContext,
+  context: RouteContext,
 ): CustomerSession | null {
   const accessToken =
     context.session.get(SESSION_KEYS.accessToken);
@@ -61,7 +61,7 @@ function readRawSession(
  * Read validated customer session
  */
 export function getCustomerSession(
-  context: HydrogenAppContext,
+  context: RouteContext,
 ): CustomerSession | null {
   const session = readRawSession(context);
 
@@ -76,7 +76,7 @@ export function getCustomerSession(
  * Get token only
  */
 export function getCustomerAccessToken(
-  context: HydrogenAppContext,
+  context: RouteContext,
 ): string | null {
   const session = getCustomerSession(context);
   return session?.accessToken ?? null;
@@ -86,7 +86,7 @@ export function getCustomerAccessToken(
  * Auth check
  */
 export function isAuthenticated(
-  context: HydrogenAppContext,
+  context: RouteContext,
 ): boolean {
   return getCustomerSession(context) !== null;
 }
@@ -95,7 +95,7 @@ export function isAuthenticated(
  * Persist authenticated session
  */
 export async function setCustomerSession(
-  context: HydrogenAppContext,
+  context: RouteContext,
   session: CustomerSession,
 ) {
   await rotateSession(context.session);
@@ -115,7 +115,7 @@ export async function setCustomerSession(
  * Destroy session
  */
 export function clearCustomerSession(
-  context: HydrogenAppContext,
+  context: RouteContext,
 ) {
   context.session.unset(SESSION_KEYS.accessToken);
   context.session.unset(SESSION_KEYS.expiresAt);
@@ -125,7 +125,7 @@ export function clearCustomerSession(
  * Commit session changes
  */
 export async function commitCustomerSession(
-  context: HydrogenAppContext,
+  context: RouteContext,
 ): Promise<Headers> {
   return new Headers({
     'Set-Cookie': await context.session.commit(),
@@ -136,7 +136,7 @@ export async function commitCustomerSession(
  * Hard logout helper
  */
 export async function destroyCustomerSession(
-  context: HydrogenAppContext,
+  context: RouteContext,
 ): Promise<Headers> {
   clearCustomerSession(context);
 
@@ -147,7 +147,7 @@ export async function destroyCustomerSession(
  * Require authenticated customer
  */
 export function requireCustomerSession(
-  context: HydrogenAppContext,
+  context: RouteContext,
 ): CustomerSession {
   const session = getCustomerSession(context);
 
@@ -166,7 +166,7 @@ export function requireCustomerSession(
  * Require access token only
  */
 export function requireCustomerAccessToken(
-  context: HydrogenAppContext,
+  context: RouteContext,
 ): string {
   return requireCustomerSession(context).accessToken;
 }
@@ -175,7 +175,7 @@ export function requireCustomerAccessToken(
  * Route guard for protected routes
  */
 export function requireCustomerRoute(
-  context: HydrogenAppContext,
+  context: RouteContext,
   redirectTo = '/account/login',
 ): string {
   const token = getCustomerAccessToken(context);
@@ -191,7 +191,7 @@ export function requireCustomerRoute(
  * Redirect authenticated users away from guest-only pages
  */
 export function redirectIfAuthenticated(
-  context: HydrogenAppContext,
+  context: RouteContext,
   redirectTo = '/account',
 ) {
   if (isAuthenticated(context)) {

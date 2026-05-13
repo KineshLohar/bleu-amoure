@@ -5,7 +5,6 @@
  * Server-only.
  */
 
-import type {HydrogenAppContext} from '~/lib/context';
 
 import {
   CUSTOMER_LOGIN_MUTATION,
@@ -70,6 +69,7 @@ import type {
   PasswordRecoveryResult,
   AuthState,
 } from './auth.types';
+import type { RouteContext } from '../types/route-context';
 
 /* -------------------------------------------------------------------------- */
 /* Types                                                                      */
@@ -129,7 +129,7 @@ interface ShopifyCustomerProfileResponse {
 /* -------------------------------------------------------------------------- */
 
 export async function loginCustomer(
-  context: HydrogenAppContext,
+  context: RouteContext,
   request: Request,
   payload: unknown,
 ): Promise<LoginResult> {
@@ -223,7 +223,7 @@ export async function loginCustomer(
 /* -------------------------------------------------------------------------- */
 
 export async function registerCustomer(
-  context: HydrogenAppContext,
+  context: RouteContext,
   request: Request,
   payload: unknown,
 ): Promise<RegisterResult> {
@@ -295,7 +295,7 @@ export async function registerCustomer(
 /* -------------------------------------------------------------------------- */
 
 export async function recoverCustomerPassword(
-  context: HydrogenAppContext,
+  context: RouteContext,
   request: Request,
   payload: unknown,
 ): Promise<PasswordRecoveryResult> {
@@ -347,7 +347,7 @@ export async function recoverCustomerPassword(
 /* -------------------------------------------------------------------------- */
 
 export async function logoutCustomer(
-  context: HydrogenAppContext,
+  context: RouteContext,
 ) {
   return destroyCustomerSession(context);
 }
@@ -357,7 +357,7 @@ export async function logoutCustomer(
 /* -------------------------------------------------------------------------- */
 
 export function getCustomerAuthState(
-  context: HydrogenAppContext,
+  context: RouteContext,
 ): AuthState {
   const session = getCustomerSession(context);
 

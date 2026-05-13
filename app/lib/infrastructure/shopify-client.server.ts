@@ -4,7 +4,7 @@
  * Functional Shopify Storefront API abstraction.
  */
 
-import type {HydrogenAppContext} from '~/lib/context';
+import type {RouteContext} from '~/lib/context';
 
 import {
   logInfo,
@@ -61,7 +61,7 @@ async function executeWithRetry<T>(
 }
 
 async function executeShopifyRequest<T>(
-  context: HydrogenAppContext,
+  context: RouteContext,
   type: 'query' | 'mutation',
   document: string,
   variables?: Record<string, unknown>,
@@ -128,7 +128,7 @@ async function executeShopifyRequest<T>(
 }
 
 export async function executeShopifyQuery<T>(
-  context: HydrogenAppContext,
+  context: RouteContext,
   document: string,
   variables?: Record<string, unknown>,
   options?: ExecuteOptions,
@@ -143,7 +143,7 @@ export async function executeShopifyQuery<T>(
 }
 
 export async function executeShopifyMutation<T>(
-  context: HydrogenAppContext,
+  context: RouteContext,
   document: string,
   variables?: Record<string, unknown>,
   options?: ExecuteOptions,

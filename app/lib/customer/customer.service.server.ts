@@ -5,7 +5,6 @@
  * Server-only.
  */
 
-import type {HydrogenAppContext} from '~/lib/context';
 
 import {
   requireCustomerAccessToken,
@@ -46,13 +45,14 @@ import type {
   AddressCreateInput,
   AddressUpdateInput,
 } from './customer.types';
+import type { RouteContext } from '../types/route-context';
 
 /* -------------------------------------------------------------------------- */
 /* Dashboard                                                                  */
 /* -------------------------------------------------------------------------- */
 
 export async function getCustomerDashboard(
-  context: HydrogenAppContext,
+  context: RouteContext,
 ) {
   const customerAccessToken =
     requireCustomerAccessToken(context);
@@ -89,7 +89,7 @@ export async function getCustomerDashboard(
 /* -------------------------------------------------------------------------- */
 
 export async function getCustomerProfile(
-  context: HydrogenAppContext,
+  context: RouteContext,
 ) {
   const customerAccessToken =
     requireCustomerAccessToken(context);
@@ -111,7 +111,7 @@ export async function getCustomerProfile(
 }
 
 export async function updateCustomerProfile(
-  context: HydrogenAppContext,
+  context: RouteContext,
   payload: unknown,
 ) {
   const customerAccessToken =
@@ -142,7 +142,7 @@ export async function updateCustomerProfile(
 /* -------------------------------------------------------------------------- */
 
 export async function getCustomerOrders(
-  context: HydrogenAppContext,
+  context: RouteContext,
   first = 10,
   after?: string,
 ) {
@@ -172,7 +172,7 @@ export async function getCustomerOrders(
 /* -------------------------------------------------------------------------- */
 
 export async function getCustomerAddresses(
-  context: HydrogenAppContext,
+  context: RouteContext,
 ) {
   const customerAccessToken =
     requireCustomerAccessToken(context);
@@ -194,7 +194,7 @@ export async function getCustomerAddresses(
 }
 
 export async function createCustomerAddress(
-  context: HydrogenAppContext,
+  context: RouteContext,
   payload: unknown,
 ) {
   const customerAccessToken =
@@ -230,7 +230,7 @@ export async function createCustomerAddress(
 }
 
 export async function updateCustomerAddress(
-  context: HydrogenAppContext,
+  context: RouteContext,
   payload: unknown,
 ) {
   const customerAccessToken =
@@ -266,7 +266,7 @@ export async function updateCustomerAddress(
 }
 
 export async function deleteCustomerAddress(
-  context: HydrogenAppContext,
+  context: RouteContext,
   addressId: string,
 ) {
   const customerAccessToken =
@@ -290,7 +290,7 @@ export async function deleteCustomerAddress(
 }
 
 export async function setDefaultCustomerAddress(
-  context: HydrogenAppContext,
+  context: RouteContext,
   addressId: string,
 ) {
   const customerAccessToken =
