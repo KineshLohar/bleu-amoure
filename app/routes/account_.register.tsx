@@ -170,6 +170,7 @@ export async function action({
   context,
 }: Route.ActionArgs): Promise<Response | ActionData> {
   const formData = await request.formData();
+  const csrfToken = formData.get('csrfToken');
 
   const payload = {
     firstName:       formData.get('firstName'),
@@ -179,8 +180,13 @@ export async function action({
     confirmPassword: formData.get('confirmPassword'),
   };
 
+  console.log("Payload", payload);
+  
   // 1. Client-safe validation
   const validation = validateRegisterInput(payload);
+
+  console.log("VALIDATION DONE");
+  
 
   if (!validation.success) {
     return {fieldErrors: validation.errors} satisfies ActionData;
@@ -188,13 +194,13 @@ export async function action({
 
   try {
     // 2. Register via auth service
-    await registerCustomer(context, request, payload);
+    await registerCustomer(context, request, payload, csrfToken);
 
     // 3. Auto-login after registration — seamless experience
     await loginCustomer(context, request, {
       email:    payload.email,
       password: payload.password,
-    });
+    }, csrfToken);
 
     // 4. Commit session + redirect to account
     const headers = await commitCustomerSession(context);

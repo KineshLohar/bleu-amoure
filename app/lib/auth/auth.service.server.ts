@@ -132,8 +132,9 @@ export async function loginCustomer(
   context: RouteContext,
   request: Request,
   payload: unknown,
+  csrfToken: unknown
 ): Promise<LoginResult> {
-  await validateCsrfToken(request, context.session);
+  await validateCsrfToken(csrfToken, context.session);
 
   checkRateLimit(request);
 
@@ -226,20 +227,27 @@ export async function registerCustomer(
   context: RouteContext,
   request: Request,
   payload: unknown,
+  csrfToken:unknown
 ): Promise<RegisterResult> {
-  await validateCsrfToken(request, context.session);
-
+  console.log("Before csr");
+  
+  await validateCsrfToken(csrfToken, context.session);
+  console.log("Before limit");
+  
   checkRateLimit(request);
-
+  console.log("Before parse");
+  
   const input: RegisterInput =
-    parseRegisterInput(payload);
-
+  parseRegisterInput(payload);
+  
   try {
+    console.log("Before log");
     logInfo('Customer registration started', {
       customerEmail: input.email,
       operation: 'customer_register',
     });
-
+    
+    console.log("Before execute");
     const result =
       await executeShopifyMutation<ShopifyRegisterResponse>(
         context,
@@ -298,8 +306,9 @@ export async function recoverCustomerPassword(
   context: RouteContext,
   request: Request,
   payload: unknown,
+  csrfToken: unknown
 ): Promise<PasswordRecoveryResult> {
-  await validateCsrfToken(request, context.session);
+  await validateCsrfToken(csrfToken, context.session);
 
   checkRateLimit(request);
 

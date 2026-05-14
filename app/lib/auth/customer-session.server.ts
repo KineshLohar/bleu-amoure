@@ -157,6 +157,7 @@ export function requireCustomerSession(
         reason: 'missing_authenticated_session',
       },
     });
+    
   }
 
   return session;

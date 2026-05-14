@@ -37,13 +37,14 @@ export async function action({
   context,
 }: Route.ActionArgs): Promise<ActionData> {
   const formData = await request.formData();
+  const csrfToken = formData.get("csrdToken")
   const payload  = {email: formData.get('email')};
 
   const validation = validateForgotPasswordInput(payload);
   if (!validation.success) return {fieldErrors: validation.errors};
 
   try {
-    await recoverCustomerPassword(context, request, payload);
+    await recoverCustomerPassword(context, request, payload, csrfToken);
     return {success: true};
   } catch (error) {
     if (error instanceof AuthenticationError) {

@@ -1,10 +1,3 @@
-/**
- * CSRF SECURITY — Bleu Amoure
- *
- * Lightweight CSRF protection.
- * Server-only.
- */
-
 import {AuthenticationError} from '~/lib/auth/auth.errors';
 
 const CSRF_SESSION_KEY = 'csrfToken';
@@ -39,15 +32,12 @@ export function getCsrfToken(
   return token;
 }
 
-export async function validateCsrfToken(
-  request: Request,
+export function validateCsrfToken(
+  submittedToken: unknown,
   session: {
     get: (key: string) => unknown;
   },
 ) {
-  const formData = await request.formData();
-
-  const submittedToken = formData.get('csrfToken');
   const storedToken = getCsrfToken(session);
 
   if (

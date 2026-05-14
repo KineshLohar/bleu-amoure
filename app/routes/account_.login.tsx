@@ -74,7 +74,7 @@ export async function action({
   context,
 }: Route.ActionArgs): Promise<Response | ActionData> {
   const formData = await request.formData();
-
+const csrfToken = formData.get("csrfToken")
   const payload = {
     email:     formData.get('email'),
     password:  formData.get('password'),
@@ -89,7 +89,7 @@ export async function action({
 
   try {
     // 2. Delegate to auth service — handles Shopify mutation + session write
-    await loginCustomer(context, request, payload);
+    await loginCustomer(context, request, payload, csrfToken);
 
     // 3. Commit session + redirect
     const headers = await commitCustomerSession(context);
