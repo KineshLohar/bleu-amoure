@@ -4,7 +4,6 @@
  * Functional Shopify Storefront API abstraction.
  */
 
-import type {RouteContext} from '~/lib/context';
 
 import {
   logInfo,
@@ -18,6 +17,7 @@ import {
 import {
   mapInfrastructureError,
 } from './error-mapper.server';
+import type { RouteContext } from '../types/route-context';
 
 const DEFAULT_TIMEOUT_MS = 10_000;
 const DEFAULT_RETRIES = 2;

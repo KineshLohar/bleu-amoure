@@ -12,6 +12,10 @@ import {updateCustomerProfile} from '~/lib/customer/customer.service.server';
 import {
   UnauthorizedError,
 } from '~/lib/auth/auth.errors';
+import { AlertCircle, CheckCircle } from 'lucide-react';
+import { cn } from '~/lib/utils';
+import { useEffect, useState } from 'react';
+import { AuthInput } from '~/components/account/AuthInput';
 
 type Customer = {
   id: string;
@@ -28,6 +32,7 @@ type AccountOutletContext = {
 type ActionResponse = {
   error: string | null;
   customer: Customer | null;
+  success: boolean;
 };
 
 export const meta: Route.MetaFunction = () => {
@@ -40,6 +45,7 @@ export async function action({request, context}: Route.ActionArgs) {
       {
         error: 'Method not allowed',
         customer: null,
+        success: false
       },
       {
         status: 405,
@@ -52,6 +58,7 @@ export async function action({request, context}: Route.ActionArgs) {
   const payload = {
     firstName: form.get('firstName'),
     lastName: form.get('lastName'),
+    phone: form.get('phone') || undefined,
   };
 
   try {
@@ -65,6 +72,7 @@ export async function action({request, context}: Route.ActionArgs) {
       {
         error: null,
         customer: updatedCustomer,
+        success: true
       },
       {
         status: 200,
@@ -82,6 +90,7 @@ export async function action({request, context}: Route.ActionArgs) {
             ? error.message
             : 'Profile update failed',
         customer: null,
+        success: false
       },
       {
         status: 400,
@@ -90,84 +99,213 @@ export async function action({request, context}: Route.ActionArgs) {
   }
 }
 
-export default function AccountProfile() {
-  const account =
-    useOutletContext<AccountOutletContext>();
-
-  const actionData =
-    useActionData<typeof action>();
-
-  const navigation = useNavigation();
-
-  const customer =
-    actionData?.customer ??
-    account.customer;
-
-  const isSubmitting =
-    navigation.state !== 'idle';
-
+function SectionLabel({children}: {children: string}) {
   return (
-    <div className="account-profile">
-      <h2>My Profile</h2>
+    <p
+      className="font-sans font-semibold text-navy-900 mb-5"
+      style={{fontSize: '0.7rem', letterSpacing: '0.16em', textTransform: 'uppercase'}}
+    >
+      {children}
+    </p>
+  );
+}
 
-      <Form method="PUT">
-        <fieldset disabled={isSubmitting}>
-          <legend>Personal Information</legend>
-
-          <label htmlFor="firstName">
-            First name
-          </label>
-
-          <input
-            id="firstName"
-            name="firstName"
-            type="text"
-            autoComplete="given-name"
-            placeholder="First name"
-            aria-label="First name"
-            defaultValue={
-              customer.firstName ?? ''
-            }
-            minLength={2}
-          />
-
-          <label htmlFor="lastName">
-            Last name
-          </label>
-
-          <input
-            id="lastName"
-            name="lastName"
-            type="text"
-            autoComplete="family-name"
-            placeholder="Last name"
-            aria-label="Last name"
-            defaultValue={
-              customer.lastName ?? ''
-            }
-            minLength={2}
-          />
-        </fieldset>
-
-        {actionData?.error ? (
-          <p>
-            <mark>
-              <small>
-                {actionData.error}
-              </small>
-            </mark>
-          </p>
-        ) : null}
-
-        <button
-          type="submit"
-          disabled={isSubmitting}
-        >
-          {isSubmitting
-            ? 'Updating...'
-            : 'Update Profile'}
-        </button>
-      </Form>
+export default function AccountProfile() {
+  const {customer: contextCustomer} =
+    useOutletContext<AccountOutletContext>();
+ 
+  const actionData   = useActionData<ActionResponse>();
+  const navigation   = useNavigation();
+  const isSubmitting = navigation.state !== 'idle';
+ 
+  // Merge live update if action returned updated customer
+  const customer = actionData?.customer ?? contextCustomer;
+ 
+  // Local controlled values so floating labels work
+  const [firstName, setFirstName] = useState(customer?.firstName ?? '');
+  const [lastName,  setLastName]  = useState(customer?.lastName  ?? '');
+  const [phone,     setPhone]     = useState(customer?.phone      ?? '');
+ 
+  // Sync if context customer changes (parent revalidates)
+  useEffect(() => {
+    if (actionData?.customer) {
+      setFirstName(actionData.customer.firstName ?? '');
+      setLastName(actionData.customer.lastName   ?? '');
+      setPhone(actionData.customer.phone         ?? '');
+    }
+  }, [actionData?.customer]);
+ 
+  // Build display name for avatar
+  const displayName = [customer?.firstName, customer?.lastName].filter(Boolean).join(' ');
+  const initials    = [customer?.firstName, customer?.lastName]
+    .filter(Boolean)
+    .map((n) => n![0].toUpperCase())
+    .join('') || '?';
+ 
+  return (
+    <div className="min-h-full">
+ 
+      {/* ── Page header ──────────────────────────────────────────── */}
+      {/* <div className="border-b border-pearl bg-white px-6 lg:px-10 py-6">
+        <div className="flex items-center gap-4 max-w-2xl">
+       
+          <div className="w-14 h-14 rounded-full bg-gradient-to-br from-gold-400 to-gold-600 flex items-center justify-center flex-shrink-0 shadow-md">
+            <span className="font-serif text-navy-950 font-light" style={{fontSize: '1.25rem'}}>
+              {initials}
+            </span>
+          </div>
+          <div>
+            <h1
+              className="font-serif text-navy-900 font-light tracking-tight"
+              style={{fontSize: 'clamp(1.375rem, 2.5vw, 1.75rem)', lineHeight: 1.1}}
+            >
+              {displayName || 'Your Profile'}
+            </h1>
+            <p className="font-sans text-ink-muted mt-1" style={{fontSize: '0.8rem'}}>
+              {customer?.email}
+            </p>
+          </div>
+        </div>
+      </div> */}
+ 
+      {/* ── Content ──────────────────────────────────────────────── */}
+      <div className="px-6 lg:px-10 py-8 lg:py-10 max-w-3xl">
+ 
+        {/* Success banner */}
+        {actionData?.success && (
+          <div
+            role="status"
+            className="flex items-center gap-3 px-4 py-3.5 rounded-xl bg-green-50 border border-green-100 mb-8"
+            style={{animation: 'bannerEnter 0.3s ease both'}}
+          >
+            <CheckCircle size={17} className="text-green-500 flex-shrink-0" strokeWidth={1.5} />
+            <p className="font-sans text-green-700" style={{fontSize: '0.875rem'}}>
+              Profile updated successfully.
+            </p>
+          </div>
+        )}
+ 
+        {/* Error banner */}
+        {actionData?.error && (
+          <div
+            role="alert"
+            className="flex items-center gap-3 px-4 py-3.5 rounded-xl bg-red-50 border border-red-100 mb-8"
+            style={{animation: 'bannerEnter 0.3s ease both'}}
+          >
+            <AlertCircle size={17} className="text-red-400 flex-shrink-0" strokeWidth={1.5} />
+            <p className="font-sans text-red-600" style={{fontSize: '0.875rem'}}>
+              {actionData.error}
+            </p>
+          </div>
+        )}
+ 
+        <Form method="PUT" noValidate className="space-y-10">
+ 
+          {/* ── Personal information ─────────────────────────────── */}
+          <div>
+            <SectionLabel>Personal Information</SectionLabel>
+            <div className="space-y-4">
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <AuthInput
+                  name="firstName"
+                  type="text"
+                  label="First Name"
+                  value={firstName}
+                  onChange={(e) => setFirstName(e.target.value)}
+                  autoComplete="given-name"
+                  minLength={2}
+                />
+                <AuthInput
+                  name="lastName"
+                  type="text"
+                  label="Last Name"
+                  value={lastName}
+                  onChange={(e) => setLastName(e.target.value)}
+                  autoComplete="family-name"
+                  minLength={2}
+                />
+              </div>
+              <AuthInput
+                name="phone"
+                type="tel"
+                label="Phone Number"
+                value={phone}
+                onChange={(e) => setPhone(e.target.value)}
+                autoComplete="tel"
+                hint="Optional. Used for order updates only."
+              />
+            </div>
+          </div>
+ 
+          {/* ── Email — read only ─────────────────────────────────── */}
+          <div>
+            <SectionLabel>Email Address</SectionLabel>
+            <div className="relative">
+              <div
+                className="w-full rounded-xl border border-pearl bg-ivory-dark px-4 pb-3 pt-6"
+                aria-label="Email address (cannot be changed here)"
+              >
+                <span
+                  className="absolute top-2 left-4 font-sans text-gold-600"
+                  style={{fontSize: '0.625rem', letterSpacing: '0.2em', textTransform: 'uppercase'}}
+                >
+                  Email Address
+                </span>
+                <span className="font-sans text-ink-soft" style={{fontSize: '0.9375rem'}}>
+                  {customer?.email}
+                </span>
+              </div>
+              <p className="mt-2 font-sans text-ink-muted" style={{fontSize: '0.775rem'}}>
+                To change your email address, please contact us directly.
+              </p>
+            </div>
+          </div>
+ 
+          {/* ── Divider ──────────────────────────────────────────── */}
+          <div className="h-px bg-gradient-to-r from-transparent via-pearl to-transparent" />
+ 
+          {/* ── Submit ───────────────────────────────────────────── */}
+          <div className="flex items-center gap-4">
+            <button
+              type="submit"
+              disabled={isSubmitting}
+              className={cn(
+                'px-8 py-3.5 rounded-xl font-sans font-semibold tracking-wider uppercase transition-all duration-300',
+                isSubmitting
+                  ? 'bg-navy-900/60 text-ivory cursor-wait'
+                  : 'bg-navy-900 hover:bg-navy-800 text-ivory hover:-translate-y-0.5',
+              )}
+              style={{fontSize: '0.75rem', letterSpacing: '0.15em'}}
+            >
+              {isSubmitting ? (
+                <span className="flex items-center gap-2">
+                  <span className="w-3.5 h-3.5 rounded-full border-2 border-ivory/30 border-t-ivory animate-spin" />
+                  Saving
+                </span>
+              ) : (
+                'Save Changes'
+              )}
+            </button>
+ 
+            {actionData?.success && !isSubmitting && (
+              <span
+                className="flex items-center gap-1.5 font-sans text-green-600"
+                style={{fontSize: '0.8rem', animation: 'bannerEnter 0.3s ease both'}}
+              >
+                <CheckCircle size={14} strokeWidth={2} />
+                Saved
+              </span>
+            )}
+          </div>
+        </Form>
+      </div>
+ 
+      <style>{`
+        @keyframes bannerEnter {
+          from { opacity: 0; transform: translateY(-4px); }
+          to   { opacity: 1; transform: translateY(0); }
+        }
+      `}</style>
     </div>
   );
 }

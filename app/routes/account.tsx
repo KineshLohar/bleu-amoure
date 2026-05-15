@@ -26,20 +26,21 @@
  *   const {customer, onMenuOpen} = useOutletContext<AccountOutletContext>();
  */
 
-import {useState, useEffect} from 'react';
+import { useState, useEffect } from 'react';
 import {
   data as remixData,
   Outlet,
   useLoaderData,
   useLocation,
   useNavigation,
+  Link,
 } from 'react-router';
-import type {Route} from './+types/account';
-import {Menu} from 'lucide-react';
+import type { Route } from './+types/account';
+import { Menu } from 'lucide-react';
 
-import {AccountSidebar} from '~/components/account/AccountSidebar';
+import { AccountSidebar } from '~/components/account/AccountSidebar';
 import { CUSTOMER_PROFILE_QUERY } from '~/graphql/customer-queries';
-import { requireCustomerAccessToken, requireCustomerRoute } from '~/lib/auth/customer-session.server';
+import { requireCustomerRoute } from '~/lib/auth/customer-session.server';
 import { executeShopifyQuery } from '~/lib/infrastructure/shopify-client.server';
 
 
@@ -58,7 +59,7 @@ interface CustomerProfileResponse {
 // ── Outlet context — exported so child routes can import the type ─────────────
 
 export interface AccountOutletContext {
-  customer:   ReturnType<typeof useLoaderData<typeof loader>>['customer'];
+  customer: ReturnType<typeof useLoaderData<typeof loader>>['customer'];
   onMenuOpen: () => void;
 }
 
@@ -68,9 +69,9 @@ export function shouldRevalidate() {
   return true;
 }
 
-export async function loader({context}: Route.LoaderArgs) {
+export async function loader({ context }: Route.LoaderArgs) {
   const customerAccessToken =
-  requireCustomerRoute(context);
+    requireCustomerRoute(context);
 
   const result = await executeShopifyQuery<CustomerProfileResponse>(
     context,
@@ -83,13 +84,13 @@ export async function loader({context}: Route.LoaderArgs) {
     },
   );
   console.log("RESULT", JSON.stringify(result));
-  
+
   if (!result.customer) {
     throw new Error('Customer not found');
   }
 
   return remixData(
-    {customer: result.customer},
+    { customer: result.customer },
     {
       headers: {
         'Cache-Control': 'no-cache, no-store, must-revalidate',
@@ -120,14 +121,14 @@ export async function loader({context}: Route.LoaderArgs) {
 
 // ── Loading bar ───────────────────────────────────────────────────────────────
 
-function TopLoadingBar({active}: {active: boolean}) {
+function TopLoadingBar({ active }: { active: boolean }) {
   return (
     <div className="fixed top-0 left-0 right-0 z-[60] h-[2px] pointer-events-none" aria-hidden>
       <div
         className="h-full bg-gradient-to-r from-gold-600 via-gold-400 to-gold-300"
         style={{
-          width:      active ? '85%' : '0%',
-          opacity:    active ? 1 : 0,
+          width: active ? '85%' : '0%',
+          opacity: active ? 1 : 0,
           transition: active
             ? 'width 1.8s cubic-bezier(0.16,1,0.3,1)'
             : 'opacity 0.3s ease',
@@ -156,7 +157,7 @@ function WelcomeToast({
       role="status"
       aria-live="polite"
       className="fixed bottom-6 right-6 z-50 flex items-center gap-4 pl-4 pr-5 py-4 bg-navy-900 rounded-2xl shadow-luxury max-w-xs w-full"
-      style={{animation: 'toastEnter 0.5s cubic-bezier(0.16,1,0.3,1) both'}}
+      style={{ animation: 'toastEnter 0.5s cubic-bezier(0.16,1,0.3,1) both' }}
     >
       {/* Gold gem */}
       <div className="w-9 h-9 rounded-full bg-gold-500/12 border border-gold-500/25 flex items-center justify-center flex-shrink-0">
@@ -169,10 +170,10 @@ function WelcomeToast({
       </div>
 
       <div className="flex-1 min-w-0">
-        <p className="font-sans font-medium text-ivory" style={{fontSize: '0.875rem'}}>
+        <p className="font-sans font-medium text-ivory" style={{ fontSize: '0.875rem' }}>
           {name ? `Welcome, ${name}.` : 'Welcome to Bleu Amoure.'}
         </p>
-        <p className="font-sans text-ivory/40 mt-0.5" style={{fontSize: '0.75rem'}}>
+        <p className="font-sans text-ivory/40 mt-0.5" style={{ fontSize: '0.75rem' }}>
           Your account is ready.
         </p>
       </div>
@@ -193,9 +194,9 @@ function WelcomeToast({
 // ── Page ──────────────────────────────────────────────────────────────────────
 
 export default function Account() {
-  const {customer}   = useLoaderData<typeof loader>();
-  const location     = useLocation();
-  const navigation   = useNavigation();
+  const { customer } = useLoaderData<typeof loader>();
+  const location = useLocation();
+  const navigation = useNavigation();
   const [sidebarOpen, setSidebarOpen] = useState(false);
   const [showWelcome, setShowWelcome] = useState(
     () => new URLSearchParams(location.search).get('welcome') === 'true',
@@ -219,14 +220,14 @@ export default function Account() {
 
       <div
         className="flex min-h-screen bg-ivory"
-        style={{animation: 'layoutFade 0.35s ease both'}}
+        style={{ animation: 'layoutFade 0.35s ease both' }}
       >
         {/* ── Sidebar ────────────────────────────────────────────── */}
         <AccountSidebar
           customer={{
             firstName: customer?.firstName,
-            lastName:  customer?.lastName,
-            email:     customer?.email ?? '',
+            lastName: customer?.lastName,
+            email: customer?.email ?? '',
           }}
           open={sidebarOpen}
           onClose={() => setSidebarOpen(false)}
@@ -236,18 +237,36 @@ export default function Account() {
         <div className="flex-1 min-w-0 flex flex-col">
 
           {/* Mobile-only sticky top bar */}
-          <div className="lg:hidden sticky top-0 z-20 flex items-center gap-3 px-5 py-4 bg-white border-b border-pearl">
-            <button
-              onClick={() => setSidebarOpen(true)}
-              aria-label="Open account menu"
-              className="w-9 h-9 flex items-center justify-center rounded-lg hover:bg-navy-900/5 text-ink-soft hover:text-navy-900 transition-colors"
-            >
-              <Menu size={20} strokeWidth={1.5} />
-            </button>
-            <div className="flex items-baseline gap-1">
-              <span className="font-serif text-lg font-light text-navy-900">Bleu</span>
-              <span className="font-serif text-lg font-light text-gold-500 ml-0.5">Amoure</span>
+          <div className="sticky top-0 z-20 flex items-center justify-between px-4 py-4 bg-white border-b border-pearl">
+            <div className="flex items-center gap-2">
+              <button
+                onClick={() => setSidebarOpen(true)}
+                aria-label="Open account menu"
+                className="lg:hidden w-9 h-9 flex items-center justify-center rounded-lg hover:bg-navy-900/5 text-ink-soft hover:text-navy-900 transition-colors"
+              >
+                <Menu size={20} strokeWidth={1.5} />
+              </button>
+
+              <Link
+                to="/"
+                className="flex items-baseline gap-1"
+                aria-label="Go to homepage"
+              >
+                <span className="font-serif text-lg font-light text-navy-900">
+                  Bleu
+                </span>
+                <span className="font-serif text-lg font-light text-gold-500 ml-0.5">
+                  Amoure
+                </span>
+              </Link>
             </div>
+
+            <Link
+              to="/collections/all"
+              className="font-sans text-[11px] tracking-[0.14em] uppercase text-ink-soft hover:text-navy-900 transition-colors"
+            >
+              Shop
+            </Link>
           </div>
 
           {/* Child route renders here */}

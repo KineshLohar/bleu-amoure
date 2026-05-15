@@ -26,6 +26,7 @@ import {
 
 import {
   AddressOperationError,
+  CustomerNotFoundError,
 } from './customer.errors';
 
 import {
@@ -38,6 +39,7 @@ import {
   updateCustomerAddressRecord,
   deleteCustomerAddressRecord,
   setDefaultCustomerAddressRecord,
+  fetchCustomerOrderById,
 } from './customer.repository.server';
 
 import type {
@@ -311,4 +313,30 @@ export async function setDefaultCustomerAddress(
 
     throw error;
   }
+}
+
+export async function getCustomerOrderById(
+  context: RouteContext,
+  orderId: string,
+) {
+  const customerAccessToken =
+    requireCustomerAccessToken(context);
+
+  const order =
+    await fetchCustomerOrderById(
+      context,
+      customerAccessToken,
+      orderId,
+    );
+
+  if (!order) {
+    throw new CustomerNotFoundError({
+      details: {
+        reason: 'order_not_found',
+        orderId,
+      },
+    });
+  }
+
+  return order;
 }

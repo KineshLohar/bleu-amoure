@@ -186,3 +186,184 @@ export const CUSTOMER_ADDRESSES_QUERY = `#graphql
     }
   }
 `;
+
+export const CUSTOMER_ORDER_DETAIL_QUERY = `#graphql
+  query customerOrderDetail(
+    $customerAccessToken: String!
+    $query: String!
+  ) {
+    customer(customerAccessToken: $customerAccessToken) {
+      orders(
+        first: 1
+        query: $query
+        sortKey: PROCESSED_AT
+        reverse: true
+      ) {
+        nodes {
+          id
+          name
+          orderNumber
+          confirmationNumber
+          processedAt
+
+          financialStatus
+          fulfillmentStatus
+          statusUrl
+
+          currentTotalPrice {
+            amount
+            currencyCode
+          }
+
+          currentSubtotalPrice {
+            amount
+            currencyCode
+          }
+
+          currentTotalTax {
+            amount
+            currencyCode
+          }
+
+          discountApplications(first: 10) {
+            nodes {
+              value {
+                __typename
+
+                ... on MoneyV2 {
+                  amount
+                  currencyCode
+                }
+
+                ... on PricingPercentageValue {
+                  percentage
+                }
+              }
+            }
+          }
+
+          shippingAddress {
+            firstName
+            lastName
+            address1
+            address2
+            city
+            province
+            country
+            zip
+            phone
+          }
+
+          lineItems(first: 20) {
+            nodes {
+              title
+              quantity
+
+              variant {
+                title
+                sku
+
+                image {
+                  url
+                  altText
+                  width
+                  height
+                }
+
+                price {
+                  amount
+                  currencyCode
+                }
+
+                product {
+                  handle
+                  title
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+`;
+
+export const CUSTOMER_ORDER_DETAIL_QUERY1 = `#graphql
+  query customerOrderDetail(
+    $customerAccessToken: String!
+    $query: String!
+  ) {
+    customer(customerAccessToken: $customerAccessToken) {
+      orders(
+        first: 1
+        query: $query
+      ) {
+        nodes {
+          id
+          name
+          orderNumber
+          processedAt
+          financialStatus
+          fulfillmentStatus
+          statusUrl
+
+          currentTotalPrice {
+            amount
+            currencyCode
+          }
+
+          currentSubtotalPrice {
+            amount
+            currencyCode
+          }
+
+          currentTotalTax {
+            amount
+            currencyCode
+          }
+
+          shippingAddress {
+            firstName
+            lastName
+            address1
+            address2
+            city
+            province
+            country
+            zip
+            phone
+          }
+
+          lineItems(first: 20) {
+            nodes {
+              title
+              quantity
+
+              variant {
+                title
+                sku
+
+                image {
+                  url
+                  altText
+                  width
+                  height
+                }
+
+                price {
+                  amount
+                  currencyCode
+                }
+
+                product {
+                  handle
+                  title
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+`;

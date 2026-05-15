@@ -21,6 +21,7 @@ import {
   CUSTOMER_PROFILE_QUERY,
   CUSTOMER_ORDERS_QUERY,
   CUSTOMER_ADDRESSES_QUERY,
+  CUSTOMER_ORDER_DETAIL_QUERY,
 } from '~/graphql/customer-queries';
 
 import {
@@ -149,7 +150,87 @@ interface CustomerDashboardResponse {
     };
   }
 
-
+  type Money = {
+    amount: string;
+    currencyCode: string;
+  };
+  
+  type DiscountValue =
+    | ({
+        __typename: 'MoneyV2';
+      } & Money)
+    | {
+        __typename: 'PricingPercentageValue';
+        percentage: number;
+      };
+  
+  type DiscountApplication = {
+    value: DiscountValue | null;
+  };
+  
+  type OrderLineItem = {
+    title: string;
+    quantity: number;
+    variant?: {
+      title?: string | null;
+      sku?: string | null;
+      image?: {
+        url: string;
+        altText?: string | null;
+        width?: number | null;
+        height?: number | null;
+      } | null;
+      price?: Money | null;
+      product?: {
+        handle: string;
+        title: string;
+      } | null;
+    } | null;
+  };
+  
+  type CustomerOrder = {
+    id: string;
+    name: string;
+    orderNumber: number;
+    confirmationNumber?: string | null;
+    processedAt: string;
+  
+    financialStatus?: string | null;
+    fulfillmentStatus?: string | null;
+    statusUrl?: string | null;
+  
+    currentTotalPrice?: Money | null;
+    currentSubtotalPrice?: Money | null;
+    currentTotalTax?: Money | null;
+  
+    discountApplications: {
+      nodes: DiscountApplication[];
+    };
+  
+    shippingAddress?: {
+      firstName?: string | null;
+      lastName?: string | null;
+      address1?: string | null;
+      address2?: string | null;
+      city?: string | null;
+      province?: string | null;
+      country?: string | null;
+      zip?: string | null;
+      phone?: string | null;
+    } | null;
+  
+    lineItems: {
+      nodes: OrderLineItem[];
+    };
+  };
+  
+  interface CustomerOrderDetailResponse {
+    customer: {
+      orders: {
+        nodes: CustomerOrder[];
+      };
+    } | null;
+  }
 
 
 /* -------------------------------------------------------------------------- */
@@ -413,4 +494,32 @@ export async function setDefaultCustomerAddressRecord(
   );
 
   return result.customerDefaultAddressUpdate?.customer;
+}
+
+
+
+export async function fetchCustomerOrderById(
+  context: RouteContext,
+  customerAccessToken: string,
+  orderId: string,
+) {
+  const query = `id:${orderId}`;
+
+  const result =
+    await executeShopifyQuery<CustomerOrderDetailResponse>(
+      context,
+      CUSTOMER_ORDER_DETAIL_QUERY,
+      {
+        customerAccessToken,
+        query,
+      },
+      {
+        operation: 'customer_order_detail',
+        // metadata: {
+        //   orderId,
+        // },
+      },
+    );
+
+  return result.customer?.orders?.nodes?.[0] ?? null;
 }
