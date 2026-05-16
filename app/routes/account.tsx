@@ -39,22 +39,9 @@ import type { Route } from './+types/account';
 import { Menu } from 'lucide-react';
 
 import { AccountSidebar } from '~/components/account/AccountSidebar';
-import { CUSTOMER_PROFILE_QUERY } from '~/graphql/customer-queries';
-import { requireCustomerRoute } from '~/lib/auth/customer-session.server';
-import { executeShopifyQuery } from '~/lib/infrastructure/shopify-client.server';
+import { getCustomerProfile } from '~/lib/customer/customer.service.server';
 
 
-interface CustomerProfileResponse {
-  customer: {
-    id: string;
-    email: string;
-    firstName?: string | null;
-    lastName?: string | null;
-    phone?: string | null;
-    acceptsMarketing?: boolean;
-    createdAt?: string;
-  } | null;
-}
 
 // ── Outlet context — exported so child routes can import the type ─────────────
 
@@ -70,27 +57,11 @@ export function shouldRevalidate() {
 }
 
 export async function loader({ context }: Route.LoaderArgs) {
-  const customerAccessToken =
-    requireCustomerRoute(context);
 
-  const result = await executeShopifyQuery<CustomerProfileResponse>(
-    context,
-    CUSTOMER_PROFILE_QUERY,
-    {
-      customerAccessToken,
-    },
-    {
-      operation: 'customer_profile',
-    },
-  );
-  console.log("RESULT", JSON.stringify(result));
-
-  if (!result.customer) {
-    throw new Error('Customer not found');
-  }
+  const result = await getCustomerProfile(context)
 
   return remixData(
-    { customer: result.customer },
+    { customer: result },
     {
       headers: {
         'Cache-Control': 'no-cache, no-store, must-revalidate',

@@ -8,6 +8,8 @@ import {
   CustomerNotFoundError,
 } from '~/lib/customer/customer.errors';
 import { mockOrder } from '~/data/mock-orders';
+import { cn } from '~/lib/utils';
+import { ArrowLeft, ExternalLink, MapPin, Package } from 'lucide-react';
 
 type Money = {
   amount: string;
@@ -128,6 +130,27 @@ export async function loader({
   }
 }
 
+function formatPrice(money?: Money | null): string {
+  if (!money) return '—';
+  return new Intl.NumberFormat('en-IN', {
+    style:                 'currency',
+    currency:              money.currencyCode,
+    minimumFractionDigits: 0,
+    maximumFractionDigits: 2,
+  }).format(parseFloat(money.amount));
+}
+ 
+function lineTotal(price?: Money | null, qty = 1): string {
+  if (!price) return '—';
+  const total = parseFloat(price.amount) * qty;
+  return new Intl.NumberFormat('en-IN', {
+    style:    'currency',
+    currency: price.currencyCode,
+    minimumFractionDigits: 0,
+    maximumFractionDigits: 2,
+  }).format(total);
+}
+
 function formatFinancialStatus(
   status?: string | null,
 ) {
@@ -149,35 +172,30 @@ function formatFinancialStatus(
   }
 }
 
-function formatFulfillmentStatus(
-  status?: string | null,
-) {
-  switch (status) {
-    case 'FULFILLED':
-      return 'Delivered';
-
-    case 'PARTIALLY_FULFILLED':
-      return 'Partially Shipped';
-
-    case 'UNFULFILLED':
-      return 'Processing';
-
-    default:
-      return status ?? 'Unknown';
+function formatFulfillmentStatus(s?: string | null): string {
+  switch (s) {
+    case 'FULFILLED':           return 'Delivered';
+    case 'PARTIALLY_FULFILLED': return 'Partially Shipped';
+    case 'UNFULFILLED':         return 'Processing';
+    case 'IN_TRANSIT':          return 'In Transit';
+    default:                    return s ?? 'Processing';
   }
 }
 
-function calculateLineTotal(
-  price?: Money | null,
-  quantity = 1,
-) {
-  if (!price) {
-    return null;
-  }
+function getFinancialVariant(s?: string | null) {
+  const lower = s?.toLowerCase() ?? '';
+  if (lower === 'paid')                               return 'success';
+  if (lower === 'pending')                            return 'pending';
+  if (lower.includes('refund'))                       return 'warning';
+  return 'neutral';
+}
 
-  return (
-    Number(price.amount) * quantity
-  ).toFixed(2);
+function getFulfillmentVariant(s?: string | null) {
+  const lower = s?.toLowerCase() ?? '';
+  if (lower === 'fulfilled')                          return 'success';
+  if (lower === 'unfulfilled')                        return 'pending';
+  if (lower.includes('partial') || lower === 'in_transit') return 'pending';
+  return 'neutral';
 }
 
 function renderDiscount(
@@ -203,293 +221,379 @@ function renderDiscount(
   return null;
 }
 
-export default function OrderDetailRoute() {
-  const {order} =
-    useLoaderData<typeof loader>();
-
-  const firstDiscount =
-    order.discountApplications.nodes[0];
-
+function StatusBadge({
+  label,
+  variant,
+}: {
+  label: string;
+  variant: 'success' | 'pending' | 'warning' | 'neutral';
+}) {
   return (
-    <div className="max-w-7xl mx-auto px-6 py-10">
-      <div className="mb-10">
-        <Link
-          to="/account/orders"
-          className="text-sm text-ink-muted hover:text-navy-900"
-        >
-          ← Back to Orders
-        </Link>
+    <span
+      className={cn(
+        'inline-flex items-center px-3.5 py-1.5 rounded-full font-sans font-medium',
+        variant === 'success' && 'bg-green-50 text-green-700 border border-green-100',
+        variant === 'pending' && 'bg-gold-500/10 text-gold-700 border border-gold-500/20',
+        variant === 'warning' && 'bg-amber-50 text-amber-700 border border-amber-100',
+        variant === 'neutral' && 'bg-ivory-dark text-ink-soft border border-pearl',
+      )}
+      style={{fontSize: '0.75rem', letterSpacing: '0.04em'}}
+    >
+      {label}
+    </span>
+  );
+}
 
-        <div className="mt-5 flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
-          <div>
-            <h1 className="text-3xl font-serif text-navy-900">
-              {order.name}
-            </h1>
-
-            <p className="mt-2 text-sm text-ink-muted">
-              Placed on{' '}
-              {new Date(
-                order.processedAt,
-              ).toLocaleDateString()}
-            </p>
-
-            {order.confirmationNumber && (
-              <p className="mt-2 text-sm text-ink-muted">
-                Confirmation:{' '}
-                {order.confirmationNumber}
+function LineItemCard({item, index}: {item: OrderLineItem; index: number}) {
+  return (
+    <div
+      className="flex gap-5 p-5 bg-white rounded-2xl border border-pearl hover:border-navy-900/12 transition-colors"
+      style={{
+        animation:      'itemEnter 0.5s cubic-bezier(0.16,1,0.3,1) both',
+        animationDelay: `${index * 60}ms`,
+      }}
+    >
+      {/* Image */}
+      <div className="w-20 h-24 flex-shrink-0 rounded-xl overflow-hidden bg-ivory-dark border border-pearl">
+        {item.variant?.image?.url ? (
+          <img
+            src={item.variant.image.url}
+            alt={item.variant.image.altText ?? item.title}
+            className="w-full h-full object-cover"
+            loading="lazy"
+          />
+        ) : (
+          <div className="w-full h-full flex items-center justify-center">
+            <Package size={18} className="text-ink-muted/40" strokeWidth={1.5} />
+          </div>
+        )}
+      </div>
+ 
+      {/* Details */}
+      <div className="flex-1 min-w-0">
+        <div className="flex items-start justify-between gap-4">
+          <div className="min-w-0">
+            <h3
+              className="font-sans font-medium text-navy-900 leading-snug"
+              style={{fontSize: '0.9375rem'}}
+            >
+              {item.title}
+            </h3>
+ 
+            {item.variant?.title && item.variant.title !== 'Default Title' && (
+              <p className="font-sans text-ink-muted mt-1" style={{fontSize: '0.8rem'}}>
+                {item.variant.title}
+              </p>
+            )}
+ 
+            {item.variant?.sku && (
+              <p className="font-sans text-ink-muted/60 mt-0.5" style={{fontSize: '0.725rem'}}>
+                SKU: {item.variant.sku}
               </p>
             )}
           </div>
-
-          <div className="flex flex-wrap gap-3">
-            <span className="px-4 py-2 rounded-full border border-pearl text-sm">
-              {formatFinancialStatus(
-                order.financialStatus,
-              )}
-            </span>
-
-            <span className="px-4 py-2 rounded-full border border-pearl text-sm">
-              {formatFulfillmentStatus(
-                order.fulfillmentStatus,
-              )}
-            </span>
+ 
+          {/* Line total */}
+          <div className="text-right flex-shrink-0">
+            <p
+              className="font-serif text-navy-900 font-light"
+              style={{fontSize: '1.0625rem'}}
+            >
+              {lineTotal(item.variant?.price, item.quantity)}
+            </p>
+            {item.quantity > 1 && (
+              <p className="font-sans text-ink-muted mt-0.5" style={{fontSize: '0.75rem'}}>
+                {formatPrice(item.variant?.price)} × {item.quantity}
+              </p>
+            )}
           </div>
         </div>
-      </div>
-
-      <div className="grid gap-10 lg:grid-cols-3">
-        <div className="lg:col-span-2 space-y-5">
-          {order.lineItems.nodes.map(
-            (item, index) => {
-              const lineTotal =
-                calculateLineTotal(
-                  item.variant?.price,
-                  item.quantity,
-                );
-
-              return (
-                <div
-                  key={index}
-                  className="flex gap-5 rounded-2xl border border-pearl bg-white p-5"
-                >
-                  {item.variant?.image && (
-                    <img
-                      src={
-                        item.variant.image.url
-                      }
-                      alt={
-                        item.variant.image
-                          .altText ??
-                        item.title
-                      }
-                      className="h-24 w-24 rounded-xl object-cover"
-                    />
-                  )}
-
-                  <div className="flex-1">
-                    <h3 className="text-base font-medium text-navy-900">
-                      {item.title}
-                    </h3>
-
-                    {item.variant?.title && (
-                      <p className="mt-1 text-sm text-ink-muted">
-                        {
-                          item.variant.title
-                        }
-                      </p>
-                    )}
-
-                    <p className="mt-2 text-sm text-ink-muted">
-                      Qty: {item.quantity}
-                    </p>
-
-                    {item.variant?.price && (
-                      <div className="mt-3 text-sm">
-                        <p>
-                          Unit:{' '}
-                          {
-                            item.variant.price
-                              .amount
-                          }{' '}
-                          {
-                            item.variant.price
-                              .currencyCode
-                          }
-                        </p>
-
-                        <p className="font-medium text-navy-900">
-                          Line Total:{' '}
-                          {lineTotal}{' '}
-                          {
-                            item.variant.price
-                              .currencyCode
-                          }
-                        </p>
-                      </div>
-                    )}
-
-                    {item.variant?.product && (
-                      <Link
-                        to={`/products/${item.variant.product.handle}`}
-                        className="mt-3 inline-block text-sm text-navy-900 hover:text-gold-600"
-                      >
-                        View Product →
-                      </Link>
-                    )}
-                  </div>
-                </div>
-              );
-            },
+ 
+        {/* Qty + View Product */}
+        <div className="flex items-center justify-between mt-4">
+          <div className="flex items-center gap-2">
+            <span
+              className="px-3 py-1 bg-ivory-dark border border-pearl rounded-full font-sans text-ink-soft"
+              style={{fontSize: '0.75rem'}}
+            >
+              Qty: {item.quantity}
+            </span>
+          </div>
+ 
+          {item.variant?.product && (
+            <Link
+              to={`/products/${item.variant.product.handle}`}
+              className="font-sans text-gold-700 hover:text-gold-600 transition-colors border-b border-gold-500/30 hover:border-gold-500 pb-px"
+              style={{fontSize: '0.775rem'}}
+            >
+              View Piece →
+            </Link>
           )}
         </div>
+      </div>
+    </div>
+  );
+}
 
-        <div className="space-y-6">
-          <div className="rounded-2xl border border-pearl bg-white p-6">
-            <h2 className="mb-5 font-serif text-xl text-navy-900">
-              Order Summary
-            </h2>
-
-            <div className="space-y-3 text-sm">
-              <div className="flex justify-between">
-                <span>Subtotal</span>
-                <span>
-                  {
-                    order.currentSubtotalPrice
-                      ?.amount
-                  }{' '}
-                  {
-                    order.currentSubtotalPrice
-                      ?.currencyCode
-                  }
-                </span>
-              </div>
-
-              {firstDiscount && (
-                <div className="flex justify-between">
-                  <span>Discount</span>
-                  <span>
-                    {renderDiscount(
-                      firstDiscount,
-                    )}
-                  </span>
-                </div>
-              )}
-
-              <div className="flex justify-between">
-                <span>Tax</span>
-                <span>
-                  {
-                    order.currentTotalTax
-                      ?.amount
-                  }{' '}
-                  {
-                    order.currentTotalTax
-                      ?.currencyCode
-                  }
-                </span>
-              </div>
-
-              <div className="flex justify-between border-t border-pearl pt-3 font-medium">
-                <span>Total</span>
-                <span>
-                  {
-                    order.currentTotalPrice
-                      ?.amount
-                  }{' '}
-                  {
-                    order.currentTotalPrice
-                      ?.currencyCode
-                  }
-                </span>
-              </div>
-            </div>
-
-            {order.statusUrl && (
-              <a
-                href={order.statusUrl}
-                target="_blank"
-                rel="noreferrer"
-                className="mt-6 block w-full rounded-xl bg-navy-900 px-5 py-3 text-center text-sm text-white hover:bg-navy-800"
-              >
-                Track Order
-              </a>
-            )}
-          </div>
-
-          <div className="rounded-2xl border border-pearl bg-white p-6">
-            <h2 className="mb-5 font-serif text-xl text-navy-900">
-              Shipping Address
-            </h2>
-
-            {order.shippingAddress ? (
-              <address className="not-italic space-y-1 text-sm text-ink-muted">
-                <p>
-                  {
-                    order.shippingAddress
-                      .firstName
-                  }{' '}
-                  {
-                    order.shippingAddress
-                      .lastName
-                  }
-                </p>
-
-                <p>
-                  {
-                    order.shippingAddress
-                      .address1
-                  }
-                </p>
-
-                {order.shippingAddress
-                  .address2 && (
-                  <p>
-                    {
-                      order.shippingAddress
-                        .address2
-                    }
-                  </p>
-                )}
-
-                <p>
-                  {
-                    order.shippingAddress.city
-                  }
-                  ,{' '}
-                  {
-                    order.shippingAddress
-                      .province
-                  }
-                </p>
-
-                <p>
-                  {
-                    order.shippingAddress
-                      .country
-                  }{' '}
-                  {
-                    order.shippingAddress.zip
-                  }
-                </p>
-
-                {order.shippingAddress
-                  .phone && (
-                  <p>
-                    {
-                      order.shippingAddress
-                        .phone
-                    }
-                  </p>
-                )}
-              </address>
-            ) : (
-              <p className="text-sm text-ink-muted">
-                No shipping address available.
+export default function OrderDetailRoute() {
+  const {order} = useLoaderData<typeof loader>();
+ 
+  const firstDiscount = order.discountApplications.nodes[0];
+  const discountStr   = renderDiscount(firstDiscount);
+ 
+  const dateStr = new Date(order.processedAt).toLocaleDateString('en-IN', {
+    day:   'numeric',
+    month: 'long',
+    year:  'numeric',
+  });
+ 
+  return (
+    <div className="min-h-full">
+ 
+      {/* ── Page header ──────────────────────────────────────────── */}
+      <div className="border-b border-pearl bg-white px-6 lg:px-10- py-5">
+        {/* Back link */}
+        <Link
+          to="/account/orders"
+          className="inline-flex items-center gap-2 font-sans text-ink-muted hover:text-navy-900 transition-colors group mb-5"
+          style={{fontSize: '0.8rem'}}
+        >
+          <ArrowLeft
+            size={14}
+            className="group-hover:-translate-x-0.5 transition-transform"
+          />
+          Back to Orders
+        </Link>
+ 
+        {/* Order meta */}
+        <div className="flex flex-col sm:flex-row sm:items-start sm:justify-between gap-4">
+          <div>
+            <h1
+              className="font-serif text-navy-900 font-light tracking-tight"
+              style={{fontSize: 'clamp(1.375rem, 2.5vw, 1.875rem)', lineHeight: 1.1}}
+            >
+              {order.name}
+            </h1>
+ 
+            <div className="flex flex-wrap items-center gap-x-4 gap-y-1 mt-2">
+              <p className="font-sans text-ink-muted" style={{fontSize: '0.8rem'}}>
+                Placed {dateStr}
               </p>
-            )}
+              {order.confirmationNumber && (
+                <>
+                  <span className="text-pearl hidden sm:block">·</span>
+                  <p className="font-sans text-ink-muted" style={{fontSize: '0.8rem'}}>
+                    Confirmation #{order.confirmationNumber}
+                  </p>
+                </>
+              )}
+            </div>
+          </div>
+ 
+          {/* Status badges */}
+          <div className="flex flex-wrap gap-2 flex-shrink-0">
+            <StatusBadge
+              label={formatFinancialStatus(order.financialStatus)}
+              variant={getFinancialVariant(order.financialStatus)}
+            />
+            <StatusBadge
+              label={formatFulfillmentStatus(order.fulfillmentStatus)}
+              variant={getFulfillmentVariant(order.fulfillmentStatus)}
+            />
           </div>
         </div>
       </div>
+ 
+      {/* ── Body ─────────────────────────────────────────────────── */}
+      <div className="px-6 lg:px-10 py-8 lg:py-10">
+        <div className="grid lg:grid-cols-3 gap-8 lg:gap-10">
+ 
+          {/* ── Left: line items ─────────────────────────────────── */}
+          <div className="lg:col-span-2 space-y-4">
+            <p
+              className="font-sans font-semibold text-navy-900 mb-5"
+              style={{
+                fontSize:      '0.7rem',
+                letterSpacing: '0.16em',
+                textTransform: 'uppercase',
+              }}
+            >
+              {order.lineItems.nodes.length}{' '}
+              {order.lineItems.nodes.length === 1 ? 'Piece' : 'Pieces'}
+            </p>
+ 
+            {order.lineItems.nodes.map((item, i) => (
+              <LineItemCard key={i} item={item} index={i} />
+            ))}
+          </div>
+ 
+          {/* ── Right: summary + address ─────────────────────────── */}
+          <div className="space-y-5">
+ 
+            {/* Order Summary */}
+            <div
+              className="bg-white rounded-2xl border border-pearl overflow-hidden"
+              style={{
+                animation:      'itemEnter 0.5s cubic-bezier(0.16,1,0.3,1) 0.1s both',
+              }}
+            >
+              {/* Header */}
+              <div className="px-6 pt-5 pb-4 border-b border-pearl">
+                <h2
+                  className="font-serif text-navy-900 font-light"
+                  style={{fontSize: '1.25rem'}}
+                >
+                  Order Summary
+                </h2>
+              </div>
+ 
+              {/* Line items */}
+              <div className="px-6 py-5 space-y-3">
+                <div className="flex justify-between">
+                  <span className="font-sans text-ink-soft" style={{fontSize: '0.875rem'}}>
+                    Subtotal
+                  </span>
+                  <span className="font-sans text-navy-900" style={{fontSize: '0.875rem'}}>
+                    {formatPrice(order.currentSubtotalPrice)}
+                  </span>
+                </div>
+ 
+                {discountStr && (
+                  <div className="flex justify-between">
+                    <span className="font-sans text-ink-soft" style={{fontSize: '0.875rem'}}>
+                      Discount
+                    </span>
+                    <span className="font-sans text-gold-700" style={{fontSize: '0.875rem'}}>
+                      {discountStr}
+                    </span>
+                  </div>
+                )}
+ 
+                <div className="flex justify-between">
+                  <span className="font-sans text-ink-soft" style={{fontSize: '0.875rem'}}>
+                    Tax
+                  </span>
+                  <span className="font-sans text-navy-900" style={{fontSize: '0.875rem'}}>
+                    {formatPrice(order.currentTotalTax)}
+                  </span>
+                </div>
+ 
+                {/* Gold rule */}
+                <div className="h-px bg-gradient-to-r from-transparent via-gold-500/30 to-transparent my-1" />
+ 
+                {/* Total */}
+                <div className="flex items-baseline justify-between">
+                  <span
+                    className="font-sans font-medium text-navy-900"
+                    style={{fontSize: '0.875rem'}}
+                  >
+                    Total
+                  </span>
+                  <span
+                    className="font-serif text-navy-900 font-light"
+                    style={{fontSize: '1.375rem'}}
+                  >
+                    {formatPrice(order.currentTotalPrice)}
+                  </span>
+                </div>
+              </div>
+ 
+              {/* Track Order */}
+              {order.statusUrl && (
+                <div className="px-6 pb-6">
+                  <a
+                    href={order.statusUrl}
+                    target="_blank"
+                    rel="noreferrer"
+                    className="group flex items-center justify-center gap-2 w-full py-3.5 bg-navy-900 hover:bg-navy-800 text-ivory rounded-xl font-sans font-semibold tracking-wider uppercase transition-all duration-300 hover:-translate-y-0.5"
+                    style={{fontSize: '0.75rem', letterSpacing: '0.15em'}}
+                  >
+                    Track Order
+                    <ExternalLink
+                      size={13}
+                      className="opacity-60 group-hover:opacity-100 transition-opacity"
+                      strokeWidth={1.5}
+                    />
+                  </a>
+                </div>
+              )}
+            </div>
+ 
+            {/* Shipping Address */}
+            <div
+              className="bg-white rounded-2xl border border-pearl overflow-hidden"
+              style={{
+                animation:      'itemEnter 0.5s cubic-bezier(0.16,1,0.3,1) 0.18s both',
+              }}
+            >
+              {/* Header */}
+              <div className="px-6 pt-5 pb-4 border-b border-pearl flex items-center gap-2.5">
+                <MapPin size={15} className="text-gold-600" strokeWidth={1.5} />
+                <h2
+                  className="font-serif text-navy-900 font-light"
+                  style={{fontSize: '1.25rem'}}
+                >
+                  Shipping Address
+                </h2>
+              </div>
+ 
+              <div className="px-6 py-5">
+                {order.shippingAddress ? (
+                  <address
+                    className="not-italic font-sans text-ink-soft space-y-1"
+                    style={{fontSize: '0.875rem', lineHeight: 1.65}}
+                  >
+                    {(order.shippingAddress.firstName || order.shippingAddress.lastName) && (
+                      <p className="text-navy-900 font-medium">
+                        {[order.shippingAddress.firstName, order.shippingAddress.lastName]
+                          .filter(Boolean)
+                          .join(' ')}
+                      </p>
+                    )}
+                    {order.shippingAddress.address1 && (
+                      <p>{order.shippingAddress.address1}</p>
+                    )}
+                    {order.shippingAddress.address2 && (
+                      <p>{order.shippingAddress.address2}</p>
+                    )}
+                    {(order.shippingAddress.city || order.shippingAddress.province) && (
+                      <p>
+                        {[order.shippingAddress.city, order.shippingAddress.province]
+                          .filter(Boolean)
+                          .join(', ')}
+                      </p>
+                    )}
+                    {(order.shippingAddress.country || order.shippingAddress.zip) && (
+                      <p>
+                        {[order.shippingAddress.country, order.shippingAddress.zip]
+                          .filter(Boolean)
+                          .join(' ')}
+                      </p>
+                    )}
+                    {order.shippingAddress.phone && (
+                      <p className="text-ink-muted pt-1">{order.shippingAddress.phone}</p>
+                    )}
+                  </address>
+                ) : (
+                  <p
+                    className="font-sans text-ink-muted italic"
+                    style={{fontSize: '0.875rem'}}
+                  >
+                    No shipping address recorded.
+                  </p>
+                )}
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+ 
+      <style>{`
+        @keyframes itemEnter {
+          from { opacity: 0; transform: translateY(10px); }
+          to   { opacity: 1; transform: translateY(0); }
+        }
+      `}</style>
     </div>
   );
 }

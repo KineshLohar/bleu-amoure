@@ -87,11 +87,30 @@ interface CustomerDashboardResponse {
     } | null;
   }
   
+  type CustomerAddress = {
+    id: string;
+    firstName?: string | null;
+    lastName?: string | null;
+    address1?: string | null;
+    address2?: string | null;
+    city?: string | null;
+    province?: string | null;
+    country?: string | null;
+    zip?: string | null;
+    phone?: string | null;
+  };
+  
   interface CustomerAddressesResponse {
     customer: {
       id: string;
-      defaultAddress?: unknown;
-      addresses?: unknown;
+  
+      defaultAddress: {
+        id: string;
+      } | null;
+  
+      addresses: {
+        nodes: CustomerAddress[];
+      };
     } | null;
   }
   
