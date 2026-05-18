@@ -19,6 +19,16 @@ export default async function handleRequest(
       checkoutDomain: context.env.PUBLIC_CHECKOUT_DOMAIN,
       storeDomain: context.env.PUBLIC_STORE_DOMAIN,
     },
+    imgSrc: [
+      "'self'",
+      'data:',
+      'blob:',
+      'https://cdn.shopify.com',
+      'https://images.unsplash.com',
+      'https://plus.unsplash.com',
+      'https://source.unsplash.com',
+    ],
+    
   });
 
   const body = await renderToReadableStream(
@@ -45,10 +55,10 @@ export default async function handleRequest(
 
   responseHeaders.set('Content-Type', 'text/html');
   responseHeaders.set('Content-Security-Policy', header);
-  responseHeaders.set(
-    'Content-Security-Policy',
-    "img-src 'self' https://images.unsplash.com data:;"
-  );
+  // responseHeaders.set(
+  //   'Content-Security-Policy',
+  //   "img-src 'self' https://images.unsplash.com data:;"
+  // );
 
   return new Response(body, {
     headers: responseHeaders,

@@ -6,11 +6,23 @@
 
 import {Link} from 'react-router';
 import {ProductCard} from './ProductCard';
-import {MOCK_BESTSELLERS} from '~/data/mock-products';
+import type { ProductCardModel } from '~/lib/product/product.types';
 
-export function BestsellersGrid() {
+interface BestsellersGridProps {
+  products: ProductCardModel[];
+}
+
+export function BestsellersGrid({
+  products,
+}: BestsellersGridProps) {
+  console.log("BEST", products);
+  if (!products?.length) {
+    return null;
+  }
   // First 8 products — asymmetric: 1 large + 7 standard
-  const [hero, ...rest] = MOCK_BESTSELLERS.slice(0, 8);
+  // const [hero, ...rest] = MOCK_BESTSELLERS.slice(0, 8);
+
+  
 
   return (
     <section className="bg-ivory py-24 lg:py-32">
@@ -51,7 +63,7 @@ export function BestsellersGrid() {
 
         {/* ── Desktop: asymmetric 4-col grid ──────────────────── */}
         <div className="hidden lg:grid grid-cols-4 gap-x-6 gap-y-14">
-          {MOCK_BESTSELLERS.slice(0, 8).map((product, i) => (
+          {products.map((product, i) => (
             <ProductCard
               key={product.id}
               product={product}
@@ -64,7 +76,7 @@ export function BestsellersGrid() {
 
         {/* ── Mobile: 2-col grid ───────────────────────────────── */}
         <div className="lg:hidden grid grid-cols-2 gap-x-4 gap-y-10">
-          {MOCK_BESTSELLERS.slice(0, 6).map((product, i) => (
+          {products.map((product, i) => (
             <ProductCard
               key={product.id}
               product={product}

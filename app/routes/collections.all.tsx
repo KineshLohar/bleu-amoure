@@ -1,202 +1,160 @@
-/**
- * /collections/all — Bleu Amoure
- *
- * URL is the single source of truth. No useState for filters.
- * Every filter read comes from useSearchParams.
- * Every filter write calls setSearchParams.
- *
- * URL params:
- *   ?category=earrings
- *   ?collection=kundan          (multi: ?collection=kundan&collection=polki)
- *   ?price=under-10k|10k-25k|25k-50k|above-50k
- *   ?special=new|bestseller|sale
- *   ?sort=featured|price-asc|price-desc|newest|name-asc
- *   ?page=1
- */
+import {Link, useLoaderData} from 'react-router';
+import type {Route} from './+types/collections.all';
 
-import {useMemo, useState} from 'react';
-import {useSearchParams} from 'react-router';
-import { FilterSidebar } from '~/components/collection/FilterSidebar';
-import { SortBar } from '~/components/collection/Sortbar';
-import { ProductCard } from '~/components/home/ProductCard';
+import {FilterSidebar} from '~/components/collection/FilterSidebar';
+import {SortBar} from '~/components/collection/Sortbar';
+import {ProductCard} from '~/components/home/ProductCard';
+
 import {
-  ALL_PRODUCTS,
-  filterAndSort,
-  CATEGORIES,
-  type FilterState,
-} from '~/data/mock-products';
-import {
-  PAGE_SIZE,
-  readFiltersFromUrl,
-  filtersToParams,
-  Pagination,
+  buildNextPageUrl,
+  buildPreviousPageUrl,
   CollectionEndOrnament,
   EmptyState,
 } from '~/lib/collection-utils';
+
 import {cn} from '~/lib/utils';
 
-// ── Page ──────────────────────────────────────────────────────────────────────
+import {getCollectionListing} from '~/lib/product/product.service.server';
+
+
+export const meta: Route.MetaFunction =
+  () => {
+    return [
+      {
+        title:
+          'Bleu Amoure | Collections',
+      },
+    ];
+  };
+
+export async function loader({
+  context,
+  request,
+}: Route.LoaderArgs) {
+  return getCollectionListing(
+    context,
+    request,
+    'all',
+  );
+}
 
 export default function CollectionsAll() {
-  const [searchParams, setSearchParams] = useSearchParams();
-  const [mobileFilterOpen, setMobileFilterOpen] = useState(false);
-  const [gridCols, setGridCols] = useState<3 | 4>(4);
+  const data =
+    useLoaderData<
+      typeof loader
+    >();
 
-  // ── Filters — read directly from URL ────────────────────────────────────
-  const filters = useMemo(
-    () => readFiltersFromUrl(searchParams),
-    [searchParams],
-  );
+  const {
+    products,
+    filters,
+    pageInfo,
+  } = data;
 
-  const currentPage = Math.max(1, parseInt(searchParams.get('page') ?? '1', 10));
+  console.log("PRO", products);
+  
 
-  // ── Write filters to URL (replace so back button works at page level) ───
-  const setFilters = (next: Partial<FilterState>, resetPage = true) => {
-    const merged: FilterState = {...filters, ...next};
-    const page = resetPage ? 1 : currentPage;
-    setSearchParams(filtersToParams(merged, page), {replace: true});
-  };
+  const pathname =
+    '/collections/all';
 
-  const clearFilters = () => setSearchParams({}, {replace: true});
+  const nextPageUrl =
+    pageInfo.hasNextPage &&
+    pageInfo.endCursor
+      ? buildNextPageUrl(
+          pathname,
+          filters,
+          pageInfo.endCursor,
+        )
+      : null;
 
-  // removeFilter is called by SortBar pills
-  // key is already 'category' | 'priceRange' | 'special' | 'sort'
-  // because SortBar never passes 'collections' directly on the all page —
-  // it passes individual collection values via the value param
-  const removeFilter = (key: keyof FilterState, value?: string) => {
-    if (key === 'collections') {
-      // Remove one collection from the multi-select array
-      const next = value
-        ? filters.collections.filter((c) => c !== value)
-        : [];
-      setFilters({collections: next});
-    } else {
-      // category, priceRange, special, sort — just null them out
-      setFilters({[key]: null} as Partial<FilterState>);
-    }
-  };
-
-  // ── Computed results ─────────────────────────────────────────────────────
-  const allResults = useMemo(
-    () => filterAndSort(ALL_PRODUCTS, filters),
-    [filters],
-  );
-
-  const totalPages = Math.max(1, Math.ceil(allResults.length / PAGE_SIZE));
-  const safePage = Math.min(currentPage, totalPages);
-
-  const pageResults = useMemo(
-    () => allResults.slice((safePage - 1) * PAGE_SIZE, safePage * PAGE_SIZE),
-    [allResults, safePage],
-  );
-
-  const setPage = (page: number) => {
-    // Push so back button steps through pages
-    setSearchParams(filtersToParams(filters, page), {replace: false});
-    window.scrollTo({top: 0, behavior: 'smooth'});
-  };
-
-  // ── Hero heading ─────────────────────────────────────────────────────────
-  const headingLabel = filters.category
-    ? (CATEGORIES.find((c) => c.id === filters.category)?.label ?? 'All Jewelry')
-    : 'All Jewelry';
-
-  const eyebrow =
-    filters.special === 'new'        ? 'New Arrivals' :
-    filters.special === 'bestseller' ? 'The Edit'     :
-    filters.collections.length === 1
-      ? filters.collections[0].charAt(0).toUpperCase() + filters.collections[0].slice(1)
-      : 'The Collection';
+  const previousPageUrl =
+    pageInfo.hasPreviousPage &&
+    pageInfo.startCursor
+      ? buildPreviousPageUrl(
+          pathname,
+          filters,
+          pageInfo.startCursor,
+        )
+      : null;
 
   return (
     <div className="min-h-screen bg-ivory">
-
-      {/* ── Page hero ──────────────────────────────────────────────── */}
-      {/* <div className="bg-ivory-dark border-b border-pearl">
-        <div className="container-bleu py-16 lg:py-20">
-          <div className="max-w-2xl">
-            <span
-              className="block font-sans text-gold-600 mb-4"
-              style={{fontSize: '0.625rem', letterSpacing: '0.25em', textTransform: 'uppercase'}}
-            >
-              {eyebrow}
-            </span>
-            <h1
-              className="font-serif text-navy-900 font-light tracking-tight"
-              style={{fontSize: 'clamp(2.5rem, 5vw, 4.5rem)', lineHeight: 1.05}}
-            >
-              {headingLabel}
-            </h1>
-            <p className="mt-4 font-sans text-ink-muted" style={{fontSize: '0.875rem'}}>
-              {allResults.length} {allResults.length === 1 ? 'piece' : 'pieces'}
-              {totalPages > 1 && (
-                <span className="ml-2 text-ink-muted/60">
-                  — page {safePage} of {totalPages}
-                </span>
-              )}
-            </p>
-          </div>
-        </div>
-      </div> */}
-
-      {/* ── Body ───────────────────────────────────────────────────── */}
       <div className="container-bleu py-6 lg:py-14-">
-        <div className="flex gap-10 lg:gap-14 items-start">
-
-          {/* Sidebar */}
+        <div className="flex gap-10 lg:gap-14- items-start">
           <FilterSidebar
             filters={filters}
-            onChange={(next) => setFilters(next)}
-            onClear={clearFilters}
-            totalResults={allResults.length}
-            open={mobileFilterOpen}
-            onClose={() => setMobileFilterOpen(false)}
           />
 
-          {/* Main */}
           <div className="flex-1 min-w-0">
-
             <SortBar
               filters={filters}
-              onSortChange={(sort) => setFilters({sort})}
-              onRemoveFilter={removeFilter}
-              totalResults={allResults.length}
-              gridCols={gridCols}
-              onGridToggle={() => setGridCols((v) => (v === 4 ? 3 : 4))}
-              onFilterOpen={() => setMobileFilterOpen(true)}
             />
 
-            {pageResults.length === 0 ? (
-              <EmptyState onClear={clearFilters} />
+            {products.length ===
+            0 ? (
+              <EmptyState />
             ) : (
               <>
                 <div
                   className={cn(
                     'grid gap-x-5 gap-y-12',
-                    gridCols === 4
-                      ? 'grid-cols-2 lg:grid-cols-4'
-                      : 'grid-cols-2 lg:grid-cols-3',
+                    'grid-cols-2 lg:grid-cols-4',
                   )}
                 >
-                  {pageResults.map((product, i) => (
-                    <ProductCard
-                      key={product.id}
-                      product={product}
-                      index={i}
-                      loading={i < 8 ? 'eager' : 'lazy'}
-                    />
-                  ))}
+                  {products.map(
+                    (
+                      product,
+                      i,
+                    ) => (
+                      <ProductCard
+                        key={
+                          product.id
+                        }
+                        product={
+                          product
+                        }
+                        index={i}
+                        loading={
+                          i < 8
+                            ? 'eager'
+                            : 'lazy'
+                        }
+                      />
+                    ),
+                  )}
                 </div>
 
-                <Pagination
-                  current={safePage}
-                  total={totalPages}
-                  onChange={setPage}
-                />
+                {(previousPageUrl ||
+                  nextPageUrl) && (
+                  <div className="mt-16 flex items-center justify-center gap-4">
+                    {previousPageUrl ? (
+                      <Link
+                        to={
+                          previousPageUrl
+                        }
+                        prefetch="intent"
+                        className="inline-flex items-center px-6 py-3 border border-black/10 text-sm uppercase tracking-[0.15em]"
+                      >
+                        Previous
+                      </Link>
+                    ) : null}
 
-                {safePage === totalPages && (
+                    {nextPageUrl ? (
+                      <Link
+                        to={
+                          nextPageUrl
+                        }
+                        prefetch="intent"
+                        className="inline-flex items-center px-6 py-3 border border-black/10 text-sm uppercase tracking-[0.15em]"
+                      >
+                        Next
+                      </Link>
+                    ) : null}
+                  </div>
+                )}
+
+                {!pageInfo.hasNextPage && (
                   <CollectionEndOrnament
-                    label={`${allResults.length} pieces in the collection`}
+                    label={`${products.length} pieces in the collection`}
                   />
                 )}
               </>
@@ -207,8 +165,6 @@ export default function CollectionsAll() {
     </div>
   );
 }
-
-
 
 
 

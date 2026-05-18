@@ -6,6 +6,8 @@
 
 import {cn} from '~/lib/utils';
 import type {FilterState} from '~/data/mock-products';
+import type { CollectionListingFilters } from './product/product.types';
+import { Link } from 'react-router';
 
 // ── Constants ─────────────────────────────────────────────────────────────────
 
@@ -166,7 +168,13 @@ export function CollectionEndOrnament({label}: {label: string}) {
 
 // ── Empty state ───────────────────────────────────────────────────────────────
 
-export function EmptyState({onClear}: {onClear: () => void}) {
+interface EmptyStateProps {
+  clearUrl?: string;
+}
+
+export function EmptyState({
+  clearUrl = '/collections/all',
+}: EmptyStateProps) {
   return (
     <div className="flex flex-col items-center justify-center py-36 text-center">
       <div className="mb-8 opacity-10">
@@ -188,13 +196,160 @@ export function EmptyState({onClear}: {onClear: () => void}) {
       <p className="text-ink-muted font-sans mb-8" style={{fontSize: '0.9rem'}}>
         Try a different filter or browse the full collection.
       </p>
-      <button
-        onClick={onClear}
+      <Link
+        to={clearUrl}
+        prefetch="intent"
         className="font-sans text-gold-700 hover:text-gold-600 border-b border-gold-500/40 hover:border-gold-500 pb-px transition-all"
-        style={{fontSize: '0.75rem', letterSpacing: '0.12em', textTransform: 'uppercase'}}
+        style={{
+          fontSize: '0.75rem',
+          letterSpacing:
+            '0.12em',
+          textTransform:
+            'uppercase',
+        }}
       >
         Clear All Filters
-      </button>
+      </Link>
     </div>
+  );
+}
+
+
+function setCsvParam(
+  params: URLSearchParams,
+  key: string,
+  values: string[],
+) {
+  if (!values.length) {
+    return;
+  }
+
+  params.set(key, values.join(','));
+}
+
+export function buildCollectionUrl(
+  pathname: string,
+  filters: CollectionListingFilters,
+  overrides?: Partial<CollectionListingFilters>,
+) {
+  const next = {
+    ...filters,
+    ...overrides,
+  };
+
+  const params = new URLSearchParams();
+
+  setCsvParam(params, 'type', next.type);
+  setCsvParam(
+    params,
+    'category',
+    next.category,
+  );
+  setCsvParam(
+    params,
+    'region',
+    next.region,
+  );
+  setCsvParam(
+    params,
+    'theme',
+    next.theme,
+  );
+  setCsvParam(
+    params,
+    'material',
+    next.material,
+  );
+  setCsvParam(
+    params,
+    'special',
+    next.special,
+  );
+
+  if (
+    next.minPrice !== null
+  ) {
+    params.set(
+      'minPrice',
+      String(next.minPrice),
+    );
+  }
+
+  if (
+    next.maxPrice !== null
+  ) {
+    params.set(
+      'maxPrice',
+      String(next.maxPrice),
+    );
+  }
+
+  if (
+    next.available !== null
+  ) {
+    params.set(
+      'available',
+      String(next.available),
+    );
+  }
+
+  if (next.sort) {
+    params.set('sort', next.sort);
+  }
+
+  if (next.after) {
+    params.set('after', next.after);
+  }
+
+  if (next.before) {
+    params.set(
+      'before',
+      next.before,
+    );
+  }
+
+  const query =
+    params.toString();
+
+  return query
+    ? `${pathname}?${query}`
+    : pathname;
+}
+
+export function buildNextPageUrl(
+  pathname: string,
+  filters: CollectionListingFilters,
+  cursor: string,
+) {
+  return buildCollectionUrl(
+    pathname,
+    {
+      ...filters,
+      after: null,
+      before: null,
+    },
+    {
+      after: cursor,
+      before: null,
+    },
+  );
+}
+
+export function buildPreviousPageUrl(
+  pathname: string,
+  filters: CollectionListingFilters,
+  cursor: string,
+) {
+  return buildCollectionUrl(
+    pathname,
+    {
+      ...filters,
+      after: null,
+      before: null,
+    },
+    {
+      before: cursor,
+      after: null,
+    },
   );
 }

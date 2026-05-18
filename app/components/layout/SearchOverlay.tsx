@@ -59,9 +59,9 @@ const SUGGESTIONS = [
   {label: 'Kundan',        href: '/collections/kundan'},
   {label: 'Bridal Sets',   href: '/collections/ethnic-bridal'},
   {label: 'Earrings',      href: '/collections/all?category=earrings'},
-  {label: 'New Arrivals',  href: '/collections/all?filter=new'},
+  {label: 'New Arrivals',  href: '/collections/all?special=new'},
   {label: 'Silver',        href: '/collections/silver'},
-  {label: 'The Edit',      href: '/collections/all?filter=bestseller'},
+  {label: 'Best Sellers',      href: '/collections/all?special=bestseller'},
 ];
 
 // ── Overlay component ─────────────────────────────────────────────────────────

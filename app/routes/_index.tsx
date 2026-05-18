@@ -10,13 +10,33 @@ import { CraftStory } from "~/components/home/CraftStory";
 import { HeroCarousel } from "~/components/home/Herocarousel";
 import { NewsletterSection } from "~/components/home/NewsletterSection";
 import { Testimonials } from "~/components/home/Testimonials";
+import type { Route } from "./+types/$";
+import { data, useLoaderData } from "react-router";
+
+export async function loader({context}: Route.LoaderArgs) {
+  const {getHomepageBestsellers} =
+  await import(
+    '~/lib/product/product.service.server'
+  );
+
+const bestsellers =
+  await getHomepageBestsellers(
+    context,
+  );
+
+return data({
+  bestsellers,
+});
+}
 
 export default function Index() {
+  const {bestsellers} =
+    useLoaderData<typeof loader>();
   return (
     <>
     <HeroCarousel />
     <CategoryRail />
-    <BestsellersGrid />
+    <BestsellersGrid products={bestsellers} />
     <CraftStory />
     <CollectionPreview />
     <Testimonials />
