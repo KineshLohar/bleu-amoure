@@ -82,7 +82,7 @@ export interface MenuItem {
           tags: [],
           title: 'New Arrivals',
           type: 'HTTP',
-          url: '/collections/all?special=new',
+          url: '/collections/all?special=new-arrival',
           items: [],
         },
         {

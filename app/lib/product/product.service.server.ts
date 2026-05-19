@@ -1,8 +1,8 @@
-import {captureException} from '~/lib/infrastructure/monitoring.server';
-import type {RouteContext} from '~/lib/types/route-context';
+import { captureException } from '~/lib/infrastructure/monitoring.server';
+import type { RouteContext } from '~/lib/types/route-context';
 
 
-import {parseBestsellerOptionsSafe} from './product.validation';
+import { parseBestsellerOptionsSafe } from './product.validation';
 import { fetchAllProducts, fetchBestsellersByTag, fetchBestsellersFallback, fetchCollectionProducts } from './product.repository.service';
 import { mapAllProductsListing, mapCollectionListing, mapProductCard } from './product.mapper';
 import { parseCollectionListingFilters } from './product.schemas';
@@ -11,7 +11,7 @@ import { buildCollectionFilters, buildCollectionSort, buildPagination, buildShop
 export async function getHomepageBestsellers(
   context: RouteContext,
 ) {
-  const {first, tag} =
+  const { first, tag } =
     parseBestsellerOptionsSafe({
       first: 8,
       tag: 'bestseller',
@@ -29,9 +29,9 @@ export async function getHomepageBestsellers(
       tagged.length > 0
         ? tagged
         : await fetchBestsellersFallback(
-            context,
-            first,
-          );
+          context,
+          first,
+        );
 
     return products.map(
       mapProductCard,
@@ -61,11 +61,6 @@ export async function getCollectionListing(
         url.searchParams,
       );
 
-    const filters =
-      buildCollectionFilters(
-        parsedFilters,
-      );
-
     const sort =
       buildCollectionSort(
         parsedFilters.sort,
@@ -76,60 +71,63 @@ export async function getCollectionListing(
         parsedFilters,
       );
 
-      let result;
-
-      if (handle === 'all') {
-        result =
-          await fetchAllProducts(
-            context,
-            {
-              query:
-  buildShopifySearchQuery(
-    parsedFilters,
-  ),
-              sortKey:
-                sort.sortKey as any,
-              reverse:
-                sort.reverse,
-              ...pagination,
-            },
-          );
-      
-        return mapAllProductsListing(
-          result,
-          parsedFilters,
-        );
-      }
-      
-      result =
-        await fetchCollectionProducts(
+    if (handle === 'all') {
+      const result =
+        await fetchAllProducts(
           context,
           {
-            handle,
-            filters,
+            query:
+              buildShopifySearchQuery(
+                parsedFilters,
+              ),
             sortKey:
-              sort.sortKey,
+              sort.allProductsSortKey as any,
             reverse:
               sort.reverse,
             ...pagination,
           },
         );
-      
-      if (!result?.collection) {
-        throw new Response(null, {
-          status: 404,
-        });
-      }
-      
-      return mapCollectionListing(
+
+      return mapAllProductsListing(
         result,
         parsedFilters,
       );
-   
+    }
+
+    const filters =
+      buildCollectionFilters(
+        parsedFilters,
+      );
+
+    const result =
+      await fetchCollectionProducts(
+        context,
+        {
+          handle,
+          filters,
+          sortKey:
+            sort.collectionSortKey,
+          reverse:
+            sort.reverse,
+          ...pagination,
+        },
+      );
+
+    if (!result?.collection) {
+      throw new Response(null, {
+        status: 404,
+      });
+    }
+
+    return mapCollectionListing(
+      result,
+      parsedFilters,
+    );
+
   } catch (error) {
 
     console.log("ERR", JSON.stringify(error));
-    
+
     if (error instanceof Response) {
       throw error;
     }
@@ -146,6 +144,20 @@ export async function getCollectionListing(
         id: '',
         title: '',
         handle,
+        description: '',
+        image: null,
+
+        seo: {
+          title: null,
+          description:
+            null,
+        },
+
+        philosophy:
+          null,
+
+        subtitle:
+          null,
       },
 
       products: [],

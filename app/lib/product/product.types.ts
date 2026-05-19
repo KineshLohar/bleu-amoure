@@ -53,6 +53,22 @@ export interface CollectionListingModel {
     id: string;
     title: string;
     handle: string;
+    description: string;
+
+  image: {
+    url: string;
+    altText: string | null;
+    width: number | null;
+    height: number | null;
+  } | null;
+
+  seo: {
+    title: string | null;
+    description: string | null;
+  };
+
+  philosophy: string | null;
+  subtitle: string | null;
   };
 
   products: ProductCardModel[];
@@ -66,6 +82,18 @@ export interface CollectionListingModel {
   >;
 
   filters: CollectionListingFilters;
+
+  availableFilters: {
+    id: string;
+    label: string;
+    type: string;
+  
+    values: {
+      id: string;
+      label: string;
+      count: number;
+    }[];
+  }[];
 }
 
 // /**

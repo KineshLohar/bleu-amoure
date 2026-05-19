@@ -108,7 +108,7 @@ export function ProductCard({
               : 'Add to wishlist'
           }
           className={cn(
-            'absolute top-4 right-4 w-9 h-9 rounded-full flex items-center justify-center transition-all duration-300',
+            'absolute top-4 right-4 w-9 h-9 cursor-pointer hover:border border-neutral-200 rounded-full flex items-center justify-center transition-all duration-300',
             'opacity-0 group-hover:opacity-100 translate-y-1 group-hover:translate-y-0',
             wishlisted
               ? 'bg-gold-500 text-navy-900 opacity-100 translate-y-0'
@@ -126,14 +126,14 @@ export function ProductCard({
           />
         </button>
 
-        {onSale && (
+        {/* {onSale && (
           <div className="absolute top-4 left-4">
             <div
               className="w-2 h-2 rounded-full bg-gold-500"
               title="On Sale"
             />
           </div>
-        )}
+        )} */}
 
         <div
           className={cn(

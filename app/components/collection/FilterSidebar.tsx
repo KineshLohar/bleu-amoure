@@ -1,8 +1,8 @@
-import {X, ChevronDown} from 'lucide-react';
-import {useState} from 'react';
-import {Link} from 'react-router';
+import { X, ChevronDown } from 'lucide-react';
+import { useState } from 'react';
+import { Link } from 'react-router';
 
-import {cn} from '~/lib/utils';
+import { cn } from '~/lib/utils';
 
 import type {
   CollectionListingFilters,
@@ -11,66 +11,66 @@ import { buildCollectionUrl } from '~/lib/collection-utils';
 
 
 const CATEGORIES = [
-  {id: 'earrings', label: 'Earrings'},
-  {id: 'necklace', label: 'Necklace'},
-  {id: 'choker', label: 'Choker'},
-  {id: 'pendant', label: 'Pendant'},
-  {id: 'ring', label: 'Ring'},
-  {id: 'bracelet', label: 'Bracelet'},
-  {id: 'set', label: 'Jewellery Set'},
-  {id: 'maang-tikka', label: 'Maang Tikka'},
-  {id: 'matha-patti', label: 'Matha Patti'},
-  {id: 'nose-ring', label: 'Nose Ring'},
-  {id: 'anklet', label: 'Anklet'},
+  { id: 'earrings', label: 'Earrings' },
+  { id: 'necklace', label: 'Necklace' },
+  { id: 'choker', label: 'Choker' },
+  { id: 'pendant', label: 'Pendant' },
+  { id: 'ring', label: 'Ring' },
+  { id: 'bracelet', label: 'Bracelet' },
+  { id: 'set', label: 'Jewellery Set' },
+  { id: 'maang-tikka', label: 'Maang Tikka' },
+  { id: 'matha-patti', label: 'Matha Patti' },
+  { id: 'nose-ring', label: 'Nose Ring' },
+  { id: 'anklet', label: 'Anklet' },
 ];
 
 const TYPES = [
-  {id: 'kundan', label: 'Kundan'},
-  {id: 'polki', label: 'Polki'},
-  {id: 'temple', label: 'Temple'},
-  {id: 'navratna', label: 'Navratna'},
-  {id: 'silver', label: 'Silver'},
-  {id: 'modern', label: 'Modern'},
-  {id: 'meenakari', label: 'Meenakari'},
-  {id: 'pearl', label: 'Pearl'},
+  { id: 'kundan', label: 'Kundan' },
+  { id: 'polki', label: 'Polki' },
+  { id: 'temple', label: 'Temple' },
+  { id: 'navratna', label: 'Navratna' },
+  { id: 'silver', label: 'Silver' },
+  { id: 'modern', label: 'Modern' },
+  { id: 'meenakari', label: 'Meenakari' },
+  { id: 'pearl', label: 'Pearl' },
 ];
 
 const REGIONS = [
-  {id: 'rajasthani', label: 'Rajasthani'},
-  {id: 'jodhpuri', label: 'Jodhpuri'},
-  {id: 'jaipuri', label: 'Jaipuri'},
-  {id: 'udaipuri', label: 'Udaipuri'},
-  {id: 'kashmiri', label: 'Kashmiri'},
-  {id: 'maharashtrian', label: 'Maharashtrian'},
-  {id: 'mughal', label: 'Mughal'},
-  {id: 'south-indian', label: 'South Indian'},
+  { id: 'rajasthani', label: 'Rajasthani' },
+  { id: 'jodhpuri', label: 'Jodhpuri' },
+  { id: 'jaipuri', label: 'Jaipuri' },
+  { id: 'udaipuri', label: 'Udaipuri' },
+  { id: 'kashmiri', label: 'Kashmiri' },
+  { id: 'maharashtrian', label: 'Maharashtrian' },
+  { id: 'mughal', label: 'Mughal' },
+  { id: 'south-indian', label: 'South Indian' },
 ];
 
 const THEMES = [
-  {id: 'royal', label: 'Royal'},
-  {id: 'heritage', label: 'Heritage'},
-  {id: 'bridal', label: 'Bridal'},
-  {id: 'modern', label: 'Modern'},
-  {id: 'ethnic', label: 'Ethnic'},
-  {id: 'festive', label: 'Festive'},
-  {id: 'minimal', label: 'Minimal'},
-  {id: 'statement', label: 'Statement'},
+  { id: 'royal', label: 'Royal' },
+  { id: 'heritage', label: 'Heritage' },
+  { id: 'bridal', label: 'Bridal' },
+  { id: 'modern', label: 'Modern' },
+  { id: 'ethnic', label: 'Ethnic' },
+  { id: 'festive', label: 'Festive' },
+  { id: 'minimal', label: 'Minimal' },
+  { id: 'statement', label: 'Statement' },
 ];
 
 const MATERIALS = [
-  {id: 'imitation', label: 'Imitation'},
-  {id: 'silver', label: 'Silver'},
-  {id: 'gold-plated', label: 'Gold Plated'},
-  {id: 'oxidised', label: 'Oxidised'},
-  {id: 'rose-gold', label: 'Rose Gold'},
-  {id: 'rhodium', label: 'Rhodium'},
+  { id: 'imitation', label: 'Imitation' },
+  { id: 'silver', label: 'Silver' },
+  { id: 'gold-plated', label: 'Gold Plated' },
+  { id: 'oxidised', label: 'Oxidised' },
+  { id: 'rose-gold', label: 'Rose Gold' },
+  { id: 'rhodium', label: 'Rhodium' },
 ];
 
 const SPECIALS = [
-  {id: 'bestseller', label: 'Best Sellers'},
-  {id: 'new-arrival', label: 'New Arrivals'},
-  {id: 'sale', label: 'On Sale'},
-  {id: 'exclusive', label: 'Exclusive'},
+  { id: 'bestseller', label: 'Best Sellers' },
+  { id: 'new-arrival', label: 'New Arrivals' },
+  { id: 'sale', label: 'On Sale' },
+  { id: 'exclusive', label: 'Exclusive' },
 ];
 
 interface FilterSidebarProps {
@@ -78,6 +78,7 @@ interface FilterSidebarProps {
   pathname?: string;
   open?: boolean;
   onClose?: () => void;
+  isCollectionPage?: boolean
 }
 
 function toggleValue(
@@ -86,8 +87,8 @@ function toggleValue(
 ) {
   return current.includes(value)
     ? current.filter(
-        (item) => item !== value,
-      )
+      (item) => item !== value,
+    )
     : [...current, value];
 }
 
@@ -109,7 +110,7 @@ function FilterSection({
         onClick={() =>
           setOpen((v) => !v)
         }
-        className="w-full flex items-center justify-between group"
+        className="w-full flex items-center justify-between group cursor-pointer"
       >
         <span
           className="font-sans font-medium text-navy-900 group-hover:text-gold-700 transition-colors"
@@ -129,7 +130,7 @@ function FilterSection({
           className={cn(
             'text-ink-muted transition-transform duration-300',
             open &&
-              'rotate-180',
+            'rotate-180',
           )}
         />
       </button>
@@ -141,6 +142,7 @@ function FilterSection({
             ? 'max-h-[1000px] mt-4'
             : 'max-h-0',
         )}
+        style={{ transitionDuration: '350ms', transitionTimingFunction: 'cubic-bezier(0.16,1,0.3,1)' }}
       >
         {children}
       </div>
@@ -161,12 +163,12 @@ function MultiSelectGroup({
   }[];
   selected: string[];
   filterKey:
-    | 'category'
-    | 'type'
-    | 'region'
-    | 'theme'
-    | 'material'
-    | 'special';
+  | 'category'
+  | 'type'
+  | 'region'
+  | 'theme'
+  | 'material'
+  | 'special';
   filters: CollectionListingFilters;
   pathname: string;
 }) {
@@ -198,6 +200,7 @@ function MultiSelectGroup({
             key={item.id}
             to={href}
             prefetch="intent"
+            preventScrollReset
             className={cn(
               'w-full flex items-center justify-between px-3 py-2.5 rounded-lg transition-all duration-200',
               active
@@ -229,10 +232,12 @@ function SidebarBody({
   filters,
   pathname,
   onClose,
+  isCollectionPage
 }: {
   filters: CollectionListingFilters;
   pathname: string;
   onClose?: () => void;
+  isCollectionPage?: boolean
 }) {
   const clearUrl =
     buildCollectionUrl(
@@ -252,6 +257,14 @@ function SidebarBody({
         before: null,
       },
     );
+
+  // const hasFilters =
+  // filters.category.length > 0 ||
+  // filters.type.length     > 0 ||
+  // filters.region.length   > 0 ||
+  // filters.theme.length    > 0 ||
+  // filters.material.length > 0 ||
+  // filters.special.length  > 0;
 
   return (
     <div className="flex flex-col h-full">
@@ -273,6 +286,7 @@ function SidebarBody({
         <div className="flex items-center gap-3">
           <Link
             to={clearUrl}
+            preventScrollReset
             prefetch="intent"
             className="font-sans text-gold-700 hover:text-gold-600 transition-colors"
             style={{
@@ -311,15 +325,16 @@ function SidebarBody({
           />
         </FilterSection>
 
-        <FilterSection title="Style">
-          <MultiSelectGroup
-            items={TYPES}
-            selected={filters.type}
-            filterKey="type"
-            filters={filters}
-            pathname={pathname}
-          />
-        </FilterSection>
+        {!isCollectionPage && (
+          <FilterSection title="Style">
+            <MultiSelectGroup
+              items={TYPES}
+              selected={filters.type}
+              filterKey="type"
+              filters={filters}
+              pathname={pathname}
+            />
+          </FilterSection>)}
 
         <FilterSection title="Region">
           <MultiSelectGroup
@@ -358,7 +373,7 @@ function SidebarBody({
         </FilterSection>
 
         <FilterSection
-          title="Shop"
+          title="Special"
           defaultOpen={false}
         >
           <MultiSelectGroup
@@ -371,6 +386,122 @@ function SidebarBody({
             pathname={pathname}
           />
         </FilterSection>
+
+        <FilterSection title="Availability">
+          <Link
+          preventScrollReset
+            to={buildCollectionUrl(
+              pathname,
+              filters,
+              {
+                available:
+                  filters.available === true
+                    ? null
+                    : true,
+                after: null,
+                before: null,
+              },
+            )}
+            prefetch="intent"
+            className={cn(
+              'w-full flex items-center justify-between px-3 py-2.5 rounded-lg transition-all duration-200',
+              filters.available === true
+                ? 'bg-navy-900 text-ivory'
+                : 'hover:bg-navy-900/4 text-ink-soft hover:text-navy-900',
+            )}
+          >
+            <span
+              className="font-sans"
+              style={{
+                fontSize:
+                  '0.8125rem',
+              }}
+            >
+              Available Now
+            </span>
+
+            {filters.available === true && (
+              <div className="w-1.5 h-1.5 rounded-full bg-gold-400" />
+            )}
+          </Link>
+        </FilterSection>
+
+        <FilterSection title="Price">
+          <div className="space-y-0.5">
+            {[
+              {
+                label:
+                  'Under ₹10,000',
+                min: null,
+                max: 10000,
+              },
+              {
+                label:
+                  '₹10,000 – ₹25,000',
+                min: 10000,
+                max: 25000,
+              },
+              {
+                label:
+                  '₹25,000 – ₹50,000',
+                min: 25000,
+                max: 50000,
+              },
+              {
+                label:
+                  'Above ₹50,000',
+                min: 50000,
+                max: null,
+              },
+            ].map((range) => {
+              const active =
+                filters.minPrice ===
+                range.min &&
+                filters.maxPrice ===
+                range.max;
+
+              return (
+                <Link
+                  key={range.label}
+                  preventScrollReset
+                  to={buildCollectionUrl(
+                    pathname,
+                    filters,
+                    {
+                      minPrice:
+                        range.min,
+                      maxPrice:
+                        range.max,
+                      after: null,
+                      before: null,
+                    },
+                  )}
+                  prefetch="intent"
+                  className={cn(
+                    'w-full flex items-center justify-between px-3 py-2.5 rounded-lg transition-all duration-200',
+                    active
+                      ? 'bg-navy-900 text-ivory'
+                      : 'hover:bg-navy-900/4 text-ink-soft hover:text-navy-900',
+                  )}
+                >
+                  <span
+                    className="font-sans"
+                    style={{
+                      fontSize:
+                        '0.8125rem',
+                    }}
+                  >
+                    {range.label}
+                  </span>
+
+                  {active && (
+                    <div className="w-1.5 h-1.5 rounded-full bg-gold-400" />
+                  )}
+                </Link>
+              );
+            })}
+          </div>
+        </FilterSection>
       </div>
     </div>
   );
@@ -381,6 +512,8 @@ export function FilterSidebar({
   pathname = '/collections/all',
   open = false,
   onClose,
+  isCollectionPage =
+  false,
 }: FilterSidebarProps) {
   return (
     <>
@@ -388,6 +521,7 @@ export function FilterSidebar({
         <SidebarBody
           filters={filters}
           pathname={pathname}
+          isCollectionPage={isCollectionPage}
         />
       </aside>
 
@@ -422,6 +556,14 @@ export function FilterSidebar({
             onClose={onClose}
           />
         </div>
+
+        <button
+          onClick={onClose}
+          className="mt-5 flex-shrink-0 w-full py-4 bg-navy-900 hover:bg-navy-800 text-ivory rounded-xl font-sans font-semibold tracking-wider uppercase transition-colors"
+          style={{ fontSize: '0.75rem', letterSpacing: '0.15em' }}
+        >
+          View Results
+        </button>
       </div>
     </>
   );

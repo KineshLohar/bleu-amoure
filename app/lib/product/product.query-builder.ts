@@ -1,10 +1,12 @@
 import type {
     ProductCollectionSortKeys,
     ProductFilter,
+    ProductSortKeys,
   } from '@shopify/hydrogen/storefront-api-types';
   
   import type {
     CollectionListingFilters,
+    CollectionSortOption,
   } from './product.types';
   
   const CATEGORY_MAP: Record<
@@ -24,10 +26,15 @@ import type {
     anklet: 'Anklet',
   };
   
-  type ShopifySortConfig = {
-    sortKey: ProductCollectionSortKeys;
+  interface ShopifySortConfig {
+    collectionSortKey:
+      ProductCollectionSortKeys;
+  
+    allProductsSortKey:
+      ProductSortKeys;
+  
     reverse: boolean;
-  };
+  }
   
   function buildMetafieldFilter(
     key: string,
@@ -42,135 +49,74 @@ import type {
     };
   }
   
-  export function buildCollectionFilters(
-    filters: CollectionListingFilters,
-  ): ProductFilter[] {
-    const productFilters: ProductFilter[] =
-      [];
-  
-    for (const category of filters.category) {
-      const mapped =
-        CATEGORY_MAP[category];
-  
-      if (!mapped) {
-        continue;
-      }
-  
-      productFilters.push({
-        productType: mapped,
-      });
-    }
-  
-    for (const type of filters.type) {
-      productFilters.push(
-        buildMetafieldFilter(
-          'style_family',
-          type,
-        ),
-      );
-    }
-  
-    for (const region of filters.region) {
-      productFilters.push(
-        buildMetafieldFilter(
-          'region',
-          region,
-        ),
-      );
-    }
-  
-    for (const theme of filters.theme) {
-      productFilters.push(
-        buildMetafieldFilter(
-          'theme',
-          theme,
-        ),
-      );
-    }
-  
-    for (const material of filters.material) {
-      productFilters.push(
-        buildMetafieldFilter(
-          'material',
-          material,
-        ),
-      );
-    }
-  
-    for (const special of filters.special) {
-      productFilters.push({
-        tag: special,
-      });
-    }
-  
-    if (
-      filters.minPrice !== null ||
-      filters.maxPrice !== null
-    ) {
-      productFilters.push({
-        price: {
-          min:
-            filters.minPrice ??
-            undefined,
-  
-          max:
-            filters.maxPrice ??
-            undefined,
-        },
-      });
-    }
-  
-    if (
-      filters.available !== null
-    ) {
-      productFilters.push({
-        available:
-          filters.available,
-      });
-    }
-  
-    return productFilters;
-  }
-  
   export function buildCollectionSort(
-    sort: CollectionListingFilters['sort'],
+    sort: CollectionSortOption,
   ): ShopifySortConfig {
     switch (sort) {
       case 'price-asc':
         return {
-          sortKey: 'PRICE',
+          collectionSortKey:
+            'PRICE',
+  
+          allProductsSortKey:
+            'PRICE',
+  
           reverse: false,
         };
   
       case 'price-desc':
         return {
-          sortKey: 'PRICE',
+          collectionSortKey:
+            'PRICE',
+  
+          allProductsSortKey:
+            'PRICE',
+  
           reverse: true,
         };
   
       case 'newest':
         return {
-          sortKey: 'CREATED',
+          collectionSortKey:
+            'CREATED',
+  
+          allProductsSortKey:
+            'CREATED_AT',
+  
           reverse: true,
         };
   
       case 'name-asc':
         return {
-          sortKey: 'TITLE',
+          collectionSortKey:
+            'TITLE',
+  
+          allProductsSortKey:
+            'TITLE',
+  
           reverse: false,
         };
   
       case 'name-desc':
         return {
-          sortKey: 'TITLE',
+          collectionSortKey:
+            'TITLE',
+  
+          allProductsSortKey:
+            'TITLE',
+  
           reverse: true,
         };
   
       case 'featured':
       default:
         return {
-          sortKey:
+          collectionSortKey:
             'BEST_SELLING',
+  
+          allProductsSortKey:
+            'BEST_SELLING',
+  
           reverse: false,
         };
     }
@@ -350,4 +296,102 @@ import type {
     return clauses.join(
       ' AND ',
     );
+  }
+
+  export function buildCollectionFilters(
+    filters: CollectionListingFilters,
+  ): ProductFilter[] {
+    const productFilters:
+      ProductFilter[] = [];
+  
+    if (
+      filters.category.length
+    ) {
+      filters.category.forEach(
+        (category) => {
+          productFilters.push({
+            productType:
+          category.charAt(0).toUpperCase() +
+          category.slice(1),
+          });
+        },
+      );
+    }
+  
+    if (
+      filters.theme.length
+    ) {
+      filters.theme.forEach(
+        (theme) => {
+          productFilters.push({
+            tag: theme,
+          });
+        },
+      );
+    }
+  
+    if (
+      filters.region.length
+    ) {
+      filters.region.forEach(
+        (region) => {
+          productFilters.push({
+            tag: region,
+          });
+        },
+      );
+    }
+  
+    if (
+      filters.material.length
+    ) {
+      filters.material.forEach(
+        (material) => {
+          productFilters.push({
+            tag: material,
+          });
+        },
+      );
+    }
+  
+    if (
+      filters.special.length
+    ) {
+      filters.special.forEach(
+        (special) => {
+          productFilters.push({
+            tag: special,
+          });
+        },
+      );
+    }
+  
+    if (
+      filters.available ===
+      true
+    ) {
+      productFilters.push({
+        available: true,
+      });
+    }
+  
+    if (
+      filters.minPrice !==
+        null ||
+      filters.maxPrice !==
+        null
+    ) {
+      productFilters.push({
+        price: {
+          min:
+            filters.minPrice ??
+            undefined,
+          max:
+            filters.maxPrice ??
+            undefined,
+        },
+      });
+    }
+  
+    return productFilters;
   }

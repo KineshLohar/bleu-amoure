@@ -20,15 +20,15 @@
  *   6. Related collections
  */
 
-import {useMemo, useState} from 'react';
-import {Link, useParams, useSearchParams} from 'react-router';
+import { useMemo, useState } from 'react';
+import { isRouteErrorResponse, Link, useLoaderData, useParams, useRouteError, useSearchParams } from 'react-router';
 import {
   ALL_PRODUCTS,
   filterAndSort,
   CATEGORIES,
   type FilterState,
 } from '~/data/mock-products';
-import {COLLECTION_META, FALLBACK_COLLECTION} from '~/data/mock-collections';
+import { COLLECTION_META, FALLBACK_COLLECTION } from '~/data/mock-collections';
 import {
   PAGE_SIZE,
   readFiltersFromUrl,
@@ -36,163 +36,133 @@ import {
   Pagination,
   CollectionEndOrnament,
   EmptyState,
+  buildNextPageUrl,
+  buildPreviousPageUrl,
 } from '~/lib/collection-utils';
-import {cn} from '~/lib/utils';
+import { cn } from '~/lib/utils';
 import { CollectionHero } from '~/components/collection/CollectionHero';
 import { FilterSidebar } from '~/components/collection/FilterSidebar';
 import { SortBar } from '~/components/collection/Sortbar';
 import { ProductCard } from '~/components/home/ProductCard';
 import { RelatedCollections } from '~/components/collection/RelatedCollections';
+import type { Route } from './+types/collections.$handle';
+import { getCollectionListing } from '~/lib/product/product.service.server';
+import { CategoryNav } from '~/components/collection/CategoryNav';
 
 // ── Category sub-nav ──────────────────────────────────────────────────────────
 
-function CategoryNav({
-  activeCategory,
-  availableCategories,
-  onSelect,
-}: {
-  activeCategory: string | null;
-  availableCategories: string[];
-  onSelect: (cat: string | null) => void;
-}) {
-  const cats = CATEGORIES.filter((c) => availableCategories.includes(c.id));
-  if (cats.length < 2) return null;
+export const meta: Route.MetaFunction = ({
+  data,
+}) => {
+  return [
+    {
+      title:
+        data?.collection
+          ?.seo?.title ??
+        `${data?.collection?.title ?? 'Collection'} | Bleu Amoure`,
+    },
+    {
+      name: 'description',
+      content:
+        data?.collection
+          ?.seo
+          ?.description ??
+        data?.collection
+          ?.description ??
+        '',
+    },
+  ];
+};
 
-  return (
-    <div className="bg-ivory border-b border-pearl sticky top-[72px] z-20">
-      <div className="container-bleu">
-        <div className="flex items-center gap-1.5 overflow-x-auto scrollbar-hide py-3">
-          <button
-            onClick={() => onSelect(null)}
-            className={cn(
-              'flex-shrink-0 px-4 py-2 rounded-full font-sans text-xs tracking-wide transition-all duration-200',
-              !activeCategory
-                ? 'bg-navy-900 text-ivory'
-                : 'text-ink-soft hover:text-navy-900 hover:bg-navy-900/6',
-            )}
-          >
-            All
-          </button>
-          {cats.map((cat) => (
-            <button
-              key={cat.id}
-              onClick={() => onSelect(activeCategory === cat.id ? null : cat.id)}
-              className={cn(
-                'flex-shrink-0 px-4 py-2 rounded-full font-sans text-xs tracking-wide transition-all duration-200',
-                activeCategory === cat.id
-                  ? 'bg-navy-900 text-ivory'
-                  : 'text-ink-soft hover:text-navy-900 hover:bg-navy-900/6',
-              )}
-            >
-              {cat.label}
-            </button>
-          ))}
-        </div>
-      </div>
-    </div>
+export async function loader({
+  context,
+  request,
+  params,
+}: Route.LoaderArgs) {
+  const handle =
+    params.handle;
+
+  if (!handle) {
+    throw new Response(
+      'Collection not found',
+      {
+        status: 404,
+      },
+    );
+  }
+
+  return getCollectionListing(
+    context,
+    request,
+    handle,
   );
 }
 
 // ── Page ──────────────────────────────────────────────────────────────────────
 
 export default function CollectionHandle() {
-  const {handle = ''} = useParams<{handle: string}>();
-  const [searchParams, setSearchParams] = useSearchParams();
-  const [mobileFilterOpen, setMobileFilterOpen] = useState(false);
-  const [gridCols, setGridCols] = useState<3 | 4>(4);
 
-  // ── Resolve collection metadata ──────────────────────────────────────────
-  const collection = useMemo(
-    () =>
-      COLLECTION_META[handle] ?? {
-        ...FALLBACK_COLLECTION,
-        handle,
-        title: handle
-          .split('-')
-          .map((w) => w.charAt(0).toUpperCase() + w.slice(1))
-          .join(' '),
-      },
-    [handle],
-  );
+  const data =
+    useLoaderData<
+      typeof loader
+    >();
 
-  // ── Products in this collection ──────────────────────────────────────────
-  const collectionProducts = useMemo(
-    () => ALL_PRODUCTS.filter((p) => p.tags.includes(handle)),
-    [handle],
-  );
+  const {
+    collection,
+    products,
+    filters,
+    pageInfo,
+    // availableFilters
+  } = data;
 
-  // Categories that actually exist in this collection
-  const availableCategories = useMemo(
-    () => [...new Set(collectionProducts.map((p) => p.productType))],
-    [collectionProducts],
-  );
+  const pathname = `/collections/${collection.handle}`;
 
-  // ── Filters — read from URL, locked collection ───────────────────────────
-  const filters = useMemo(
-    () => readFiltersFromUrl(searchParams, handle),
-    [searchParams, handle],
-  );
+  const nextPageUrl =
+    pageInfo.hasNextPage &&
+      pageInfo.endCursor
+      ? buildNextPageUrl(
+        pathname,
+        filters,
+        pageInfo.endCursor,
+      )
+      : null;
 
-  const currentPage = Math.max(1, parseInt(searchParams.get('page') ?? '1', 10));
-
-  // ── Write filters back to URL ────────────────────────────────────────────
-  const setFilters = (next: Partial<FilterState>, resetPage = true) => {
-    // Always keep collections locked to this handle
-    const merged: FilterState = {...filters, ...next, collections: [handle]};
-    const page = resetPage ? 1 : currentPage;
-    setSearchParams(filtersToParams(merged, page, handle), {replace: true});
-  };
-
-  const clearFilters = () => setSearchParams({}, {replace: true});
-
-  /**
-   * removeFilter — called by SortBar when user clicks × on a filter pill.
-   *
-   * key is keyof FilterState: 'category' | 'collections' | 'priceRange' | 'special' | 'sort'
-   *
-   * On the handle page, 'collections' is locked — we silently ignore it.
-   * TypeScript correctly narrows that after the `if (key === 'collections') return`
-   * guard, key can only be 'category' | 'priceRange' | 'special' | 'sort',
-   * so the `setFilters({[key]: null})` call is safe.
-   */
-  const removeFilter = (key: keyof FilterState, _value?: string) => {
-    // Collections are locked to this route — cannot be removed
-    if (key === 'collections') return;
-
-    // For all other keys, null them out
-    setFilters({[key]: null} as Partial<FilterState>);
-  };
-
-  const setPage = (page: number) => {
-    setSearchParams(filtersToParams(filters, page, handle), {replace: false});
-    window.scrollTo({top: 0, behavior: 'smooth'});
-  };
-
-  // ── Computed results ─────────────────────────────────────────────────────
-  const allResults = useMemo(
-    () => filterAndSort(collectionProducts, filters),
-    [collectionProducts, filters],
-  );
-
-  const totalPages = Math.max(1, Math.ceil(allResults.length / PAGE_SIZE));
-  const safePage = Math.min(currentPage, totalPages);
-
-  const pageResults = useMemo(
-    () => allResults.slice((safePage - 1) * PAGE_SIZE, safePage * PAGE_SIZE),
-    [allResults, safePage],
-  );
+  const previousPageUrl =
+    pageInfo.hasPreviousPage &&
+      pageInfo.startCursor
+      ? buildPreviousPageUrl(
+        pathname,
+        filters,
+        pageInfo.startCursor,
+      )
+      : null;
 
   return (
     <div className="min-h-screen bg-ivory">
 
-      {/* ── 1. Cinematic hero ────────────────────────────────────────── */}
       <CollectionHero
-        collection={collection}
-        productCount={collectionProducts.length}
+        collection={{
+          title:
+            collection.title,
+
+          description:
+            collection.description,
+
+          subtitle:
+            collection.subtitle,
+
+          philosophy:
+            collection.philosophy,
+
+          image:
+            collection.image,
+        }}
+        // productCount={
+        //   products.length
+        // }
       />
 
-      {/* ── 2. Philosophy strip ──────────────────────────────────────── */}
-      <div className="bg-white border-b border-pearl">
+      {/* <div className="bg-white border-b border-pearl">
         <div className="container-bleu py-7 lg:py-8">
           <div className="flex flex-col md:flex-row md:items-center justify-between gap-5">
             <p
@@ -220,29 +190,25 @@ export default function CollectionHandle() {
             </Link>
           </div>
         </div>
-      </div>
+      </div> */}
 
-      {/* ── 3. Category sub-nav (sticky) ─────────────────────────────── */}
-      <CategoryNav
-        activeCategory={filters.category}
-        availableCategories={availableCategories}
-        onSelect={(cat) => setFilters({category: cat})}
-      />
+      {/* <CategoryNav
+        pathname={pathname}
+        currentCategory={
+          filters.category
+        }
+        availableFilters={
+          availableFilters
+        }
+      /> */}
 
-      {/* ── 4. Sidebar + grid ────────────────────────────────────────── */}
-      <div className="container-bleu py-10 lg:py-12">
-        <div className="flex gap-10 lg:gap-12 items-start">
+      <div className="container-bleu py-10 lg:py-12-">
+        <div className="flex gap-10 lg:gap-12- items-start">
 
-          {/* Sidebar — hideCollections + only show categories in this collection */}
           <FilterSidebar
             filters={filters}
-            onChange={(next) => setFilters(next)}
-            onClear={clearFilters}
-            totalResults={allResults.length}
-            hideCollections={true}
-            availableCategories={availableCategories}
-            open={mobileFilterOpen}
-            onClose={() => setMobileFilterOpen(false)}
+            isCollectionPage
+            pathname={pathname}
           />
 
           {/* Main content */}
@@ -250,37 +216,27 @@ export default function CollectionHandle() {
 
             <SortBar
               filters={filters}
-              onSortChange={(sort) => setFilters({sort})}
-              onRemoveFilter={removeFilter}
-              totalResults={allResults.length}
-              gridCols={gridCols}
-              onGridToggle={() => setGridCols((v) => (v === 4 ? 3 : 4))}
-              onFilterOpen={() => setMobileFilterOpen(true)}
+              pathname={pathname}
+              // isCollectionPage
             />
 
-            {/* Pagination context */}
-            {allResults.length > PAGE_SIZE && (
-              <p
-                className="font-sans text-ink-muted mb-6 -mt-2"
-                style={{fontSize: '0.8rem'}}
-              >
-                Page {safePage} of {totalPages} · {allResults.length} pieces
-              </p>
-            )}
 
-            {pageResults.length === 0 ? (
-              <EmptyState onClear={clearFilters} />
+            {products.length ===
+              0 ? (
+              <EmptyState
+                clearUrl={
+                  pathname
+                }
+              />
             ) : (
               <>
                 <div
                   className={cn(
                     'grid gap-x-5 gap-y-12',
-                    gridCols === 4
-                      ? 'grid-cols-2 lg:grid-cols-4'
-                      : 'grid-cols-2 lg:grid-cols-3',
+                    'grid-cols-2 lg:grid-cols-4',
                   )}
                 >
-                  {pageResults.map((product, i) => (
+                  {products.map((product, i) => (
                     <ProductCard
                       key={product.id}
                       product={product}
@@ -290,15 +246,37 @@ export default function CollectionHandle() {
                   ))}
                 </div>
 
-                <Pagination
-                  current={safePage}
-                  total={totalPages}
-                  onChange={setPage}
-                />
+                {(previousPageUrl ||
+                  nextPageUrl) && (
+                    <div className="mt-16 flex items-center justify-center gap-4">
+                      {previousPageUrl ? (
+                        <Link
+                          to={
+                            previousPageUrl
+                          }
+                          prefetch="intent"
+                          className="inline-flex items-center px-6 py-3 border border-black/10 text-sm uppercase tracking-[0.15em]"
+                        >
+                          Previous
+                        </Link>
+                      ) : null}
 
-                {safePage === totalPages && (
+                      {nextPageUrl ? (
+                        <Link
+                          to={
+                            nextPageUrl
+                          }
+                          prefetch="intent"
+                          className="inline-flex items-center px-6 py-3 border border-black/10 text-sm uppercase tracking-[0.15em]"
+                        >
+                          Next
+                        </Link>
+                      ) : null}
+                    </div>
+                  )}
+                {!pageInfo.hasNextPage && (
                   <CollectionEndOrnament
-                    label={`${allResults.length} pieces in ${collection.title}`}
+                    label={`${products.length} pieces in ${collection.title}`}
                   />
                 )}
               </>
@@ -308,19 +286,70 @@ export default function CollectionHandle() {
       </div>
 
       {/* ── 5. Related collections ────────────────────────────────────── */}
-      <RelatedCollections
+      {/* <RelatedCollections
         handles={collection.related}
         currentHandle={handle}
-      />
+      /> */}
     </div>
   );
 }
 
+export function ErrorBoundary() {
+  const error =
+    useRouteError();
 
+  if (
+    isRouteErrorResponse(
+      error,
+    )
+  ) {
+    if (
+      error.status === 404
+    ) {
+      return (
+        <div className="min-h-screen flex items-center justify-center bg-ivory px-6">
+          <div className="text-center max-w-xl">
+            <h1 className="font-serif text-5xl text-navy-900 mb-6">
+              Collection Not Found
+            </h1>
 
+            <p className="text-ink-muted mb-10">
+              The curation you’re seeking is unavailable.
+            </p>
 
+            <Link
+              to="/collections/all"
+              className="inline-flex items-center px-8 py-4 border border-black/10 text-sm uppercase tracking-[0.15em]"
+            >
+              View Collections
+            </Link>
+          </div>
+        </div>
+      );
+    }
+  }
 
+  return (
+    <div className="min-h-screen flex items-center justify-center bg-ivory px-6">
+      <div className="text-center max-w-xl">
+        <h1 className="font-serif text-5xl text-navy-900 mb-6">
+          Something Went Wrong
+        </h1>
 
+        <p className="text-ink-muted mb-4">
+          Please try again shortly.
+        </p>
+
+        <Link
+          to="/collections/all"
+          className="inline-flex items-center px-8 py-4 border border-black/10 text-sm uppercase tracking-[0.15em]"
+        >
+          View Collections
+        </Link>
+      </div>
+    </div>
+  );
+}
 
 // import {redirect, useLoaderData} from 'react-router';
 // import type {Route} from './+types/collections.$handle';

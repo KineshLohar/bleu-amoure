@@ -26,15 +26,15 @@ import type {
   AllProductsQuery
 } from 'storefrontapi.generated';
 import { ALL_PRODUCTS_QUERY, COLLECTION_PRODUCTS_QUERY } from './product.collection.query';
-import type { ProductSortKeys } from '@shopify/hydrogen/storefront-api-types';
+import type { ProductCollectionSortKeys, ProductFilter, ProductSortKeys } from '@shopify/hydrogen/storefront-api-types';
 
 // ── Bestsellers by tag ────────────────────────────────────────────────────────
 
 interface FetchCollectionProductsInput {
   handle: string;
-  filters: CollectionProductsQueryVariables['filters'];
-  sortKey: CollectionProductsQueryVariables['sortKey'];
-  reverse: CollectionProductsQueryVariables['reverse'];
+  filters?: ProductFilter[];
+  sortKey?: ProductCollectionSortKeys;
+  reverse?: boolean;
 
   first?: number;
   last?: number;
@@ -139,6 +139,8 @@ export async function fetchAllProducts(
   context: RouteContext,
   input: FetchAllProductsInput,
 ) {
+  console.log("INPUT", JSON.stringify(input));
+  
   return executeShopifyQuery<AllProductsQuery>(
     context,
     ALL_PRODUCTS_QUERY,
@@ -149,7 +151,7 @@ export async function fetchAllProducts(
       language:
         context.storefront.i18n.language,
 
-      filters: input.query,
+      query: input.query,
 
       sortKey: input.sortKey,
       reverse: input.reverse,

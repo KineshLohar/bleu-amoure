@@ -1,9 +1,9 @@
-import {Link, useLoaderData} from 'react-router';
-import type {Route} from './+types/collections.all';
+import { Link, useLoaderData } from 'react-router';
+import type { Route } from './+types/collections.all';
 
-import {FilterSidebar} from '~/components/collection/FilterSidebar';
-import {SortBar} from '~/components/collection/Sortbar';
-import {ProductCard} from '~/components/home/ProductCard';
+import { FilterSidebar } from '~/components/collection/FilterSidebar';
+import { SortBar } from '~/components/collection/Sortbar';
+import { ProductCard } from '~/components/home/ProductCard';
 
 import {
   buildNextPageUrl,
@@ -12,9 +12,9 @@ import {
   EmptyState,
 } from '~/lib/collection-utils';
 
-import {cn} from '~/lib/utils';
+import { cn } from '~/lib/utils';
 
-import {getCollectionListing} from '~/lib/product/product.service.server';
+import { getCollectionListing } from '~/lib/product/product.service.server';
 
 
 export const meta: Route.MetaFunction =
@@ -38,6 +38,65 @@ export async function loader({
   );
 }
 
+function CollectionPagination({
+  previousUrl,
+  nextUrl,
+}: {
+  previousUrl: string | null;
+  nextUrl: string | null;
+}) {
+  if (!previousUrl && !nextUrl) return null;
+
+  return (
+    <div className="flex items-center justify-end gap-3 mt-16 pt-10 border-t border-pearl">
+      <Link
+        to={previousUrl ?? '#'}
+        prefetch="intent"
+        aria-disabled={!previousUrl}
+        className={cn(
+          'flex items-center gap-2 px-6 py-3 rounded-md border font-sans transition-all duration-200',
+          previousUrl
+            ? 'border-pearl hover:border-navy-900/30 text-ink-soft hover:text-navy-900'
+            : 'border-pearl/40 text-ink-muted/30 pointer-events-none cursor-not-allowed',
+        )}
+        style={{ fontSize: '0.775rem', letterSpacing: '0.08em', textTransform: 'uppercase' }}
+      >
+        <svg width="14" height="8" viewBox="0 0 14 8" fill="none">
+          <path d="M14 4H2M5.5 1L1 4L5.5 7" stroke="currentColor" strokeWidth="0.9" strokeLinecap="round" strokeLinejoin="round" />
+        </svg>
+        Previous
+      </Link>
+
+      {/* End ornament between */}
+      {/* <div className="flex items-center gap-2 px-3 opacity-20">
+        <div className="h-px w-5 bg-gold-500" />
+        <svg width="10" height="10" viewBox="0 0 10 10" fill="none">
+          <path d="M5 1L6 3.5H9L7 5.5L8 8L5 6.5L2 8L3 5.5L1 3.5H4L5 1Z" stroke="#C9A84C" strokeWidth="0.75" fill="none" />
+        </svg>
+        <div className="h-px w-5 bg-gold-500" />
+      </div> */}
+
+      <Link
+        to={nextUrl ?? '#'}
+        prefetch="intent"
+        aria-disabled={!nextUrl}
+        className={cn(
+          'flex items-center gap-2 px-6 py-3 rounded-md border font-sans transition-all duration-200',
+          nextUrl
+            ? 'border-pearl hover:border-navy-900/30 text-ink-soft hover:text-navy-900'
+            : 'border-pearl/40 text-ink-muted/30 pointer-events-none cursor-not-allowed',
+        )}
+        style={{ fontSize: '0.775rem', letterSpacing: '0.08em', textTransform: 'uppercase' }}
+      >
+        Next
+        <svg width="14" height="8" viewBox="0 0 14 8" fill="none">
+          <path d="M0 4H12M8.5 1L13 4L8.5 7" stroke="currentColor" strokeWidth="0.9" strokeLinecap="round" strokeLinejoin="round" />
+        </svg>
+      </Link>
+    </div>
+  );
+}
+
 export default function CollectionsAll() {
   const data =
     useLoaderData<
@@ -50,31 +109,38 @@ export default function CollectionsAll() {
     pageInfo,
   } = data;
 
-  console.log("PRO", products);
-  
-
   const pathname =
     '/collections/all';
 
   const nextPageUrl =
     pageInfo.hasNextPage &&
-    pageInfo.endCursor
+      pageInfo.endCursor
       ? buildNextPageUrl(
-          pathname,
-          filters,
-          pageInfo.endCursor,
-        )
+        pathname,
+        filters,
+        pageInfo.endCursor,
+      )
       : null;
 
   const previousPageUrl =
     pageInfo.hasPreviousPage &&
-    pageInfo.startCursor
+      pageInfo.startCursor
       ? buildPreviousPageUrl(
-          pathname,
-          filters,
-          pageInfo.startCursor,
-        )
+        pathname,
+        filters,
+        pageInfo.startCursor,
+      )
       : null;
+
+  const activeCategory = filters.category[0];
+  const activeSpecial = filters.special[0];
+  const heading =
+    activeSpecial === 'bestseller' ? 'Best Sellers' :
+      activeSpecial === 'new-arrival' ? 'New Arrivals' :
+        activeSpecial === 'sale' ? 'On Sale' :
+          activeCategory ? activeCategory.replace(/-/g, ' ') :
+            'All Jewelry';
+
 
   return (
     <div className="min-h-screen bg-ivory">
@@ -82,15 +148,18 @@ export default function CollectionsAll() {
         <div className="flex gap-10 lg:gap-14- items-start">
           <FilterSidebar
             filters={filters}
+            pathname={pathname}
           />
 
           <div className="flex-1 min-w-0">
             <SortBar
               filters={filters}
+              totalResults={products.length}
+              pathname={pathname}
             />
 
             {products.length ===
-            0 ? (
+              0 ? (
               <EmptyState />
             ) : (
               <>
@@ -123,39 +192,25 @@ export default function CollectionsAll() {
                   )}
                 </div>
 
-                {(previousPageUrl ||
-                  nextPageUrl) && (
-                  <div className="mt-16 flex items-center justify-center gap-4">
-                    {previousPageUrl ? (
-                      <Link
-                        to={
-                          previousPageUrl
-                        }
-                        prefetch="intent"
-                        className="inline-flex items-center px-6 py-3 border border-black/10 text-sm uppercase tracking-[0.15em]"
-                      >
-                        Previous
-                      </Link>
-                    ) : null}
+                <CollectionPagination
+                  previousUrl={previousPageUrl}
+                  nextUrl={nextPageUrl}
+                />
 
-                    {nextPageUrl ? (
-                      <Link
-                        to={
-                          nextPageUrl
-                        }
-                        prefetch="intent"
-                        className="inline-flex items-center px-6 py-3 border border-black/10 text-sm uppercase tracking-[0.15em]"
-                      >
-                        Next
-                      </Link>
-                    ) : null}
+                {!pageInfo.hasNextPage && products.length > 0 && (
+                  <div className="text-center mt-10">
+                    <div className="flex items-center justify-center gap-4 opacity-20">
+                      <div className="h-px w-14 bg-gold-500" />
+                      <svg width="12" height="12" viewBox="0 0 12 12" fill="none">
+                        <path d="M6 1L7 4.5H11L8 6.5L9 10L6 8L3 10L4 6.5L1 4.5H5L6 1Z"
+                          stroke="#C9A84C" strokeWidth="0.75" fill="none" />
+                      </svg>
+                      <div className="h-px w-14 bg-gold-500" />
+                    </div>
+                    <p className="mt-3 font-sans text-ink-muted" style={{ fontSize: '0.8rem' }}>
+                      {products.length} {products.length === 1 ? 'piece' : 'pieces'}
+                    </p>
                   </div>
-                )}
-
-                {!pageInfo.hasNextPage && (
-                  <CollectionEndOrnament
-                    label={`${products.length} pieces in the collection`}
-                  />
                 )}
               </>
             )}

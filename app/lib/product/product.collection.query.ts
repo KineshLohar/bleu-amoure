@@ -21,6 +21,33 @@ export const COLLECTION_PRODUCTS_QUERY = `#graphql
       id
       title
       handle
+      description
+
+      image {
+        url
+        altText
+        width
+        height
+      }
+
+      seo {
+        title
+        description
+      }
+
+      philosophy: metafield(
+        namespace: "custom"
+        key: "philosophy"
+      ) {
+        value
+      }
+
+      subtitle: metafield(
+        namespace: "custom"
+        key: "subtitle"
+      ) {
+        value
+      }
 
       products(
         filters: $filters
@@ -40,6 +67,19 @@ export const COLLECTION_PRODUCTS_QUERY = `#graphql
           hasPreviousPage
           startCursor
           endCursor
+        }
+
+        filters {
+          id
+          label
+          type
+
+          values {
+            id
+            label
+            count
+            input
+          }
         }
       }
     }
