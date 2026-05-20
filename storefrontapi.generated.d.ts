@@ -714,6 +714,145 @@ export type FooterQuery = {
   >;
 };
 
+export type ProductDetailMediaFragment = Pick<
+  StorefrontAPI.MediaImage,
+  'id'
+> & {
+  image?: StorefrontAPI.Maybe<
+    Pick<StorefrontAPI.Image, 'id' | 'url' | 'altText' | 'width' | 'height'>
+  >;
+};
+
+export type ProductDetailVariantFragment = Pick<
+  StorefrontAPI.ProductVariant,
+  'id' | 'title' | 'sku' | 'availableForSale' | 'quantityAvailable'
+> & {
+  price: Pick<StorefrontAPI.MoneyV2, 'amount' | 'currencyCode'>;
+  compareAtPrice?: StorefrontAPI.Maybe<
+    Pick<StorefrontAPI.MoneyV2, 'amount' | 'currencyCode'>
+  >;
+  selectedOptions: Array<Pick<StorefrontAPI.SelectedOption, 'name' | 'value'>>;
+  image?: StorefrontAPI.Maybe<
+    Pick<StorefrontAPI.Image, 'id' | 'url' | 'altText' | 'width' | 'height'>
+  >;
+};
+
+export type ProductDetailQueryVariables = StorefrontAPI.Exact<{
+  country?: StorefrontAPI.InputMaybe<StorefrontAPI.CountryCode>;
+  language?: StorefrontAPI.InputMaybe<StorefrontAPI.LanguageCode>;
+  handle: StorefrontAPI.Scalars['String']['input'];
+}>;
+
+export type ProductDetailQuery = {
+  product?: StorefrontAPI.Maybe<
+    Pick<
+      StorefrontAPI.Product,
+      | 'id'
+      | 'handle'
+      | 'title'
+      | 'vendor'
+      | 'productType'
+      | 'tags'
+      | 'description'
+      | 'descriptionHtml'
+      | 'availableForSale'
+    > & {
+      seo: Pick<StorefrontAPI.Seo, 'title' | 'description'>;
+      media: {
+        nodes: Array<
+          Pick<StorefrontAPI.MediaImage, 'id'> & {
+            image?: StorefrontAPI.Maybe<
+              Pick<
+                StorefrontAPI.Image,
+                'id' | 'url' | 'altText' | 'width' | 'height'
+              >
+            >;
+          }
+        >;
+      };
+      options: Array<
+        Pick<StorefrontAPI.ProductOption, 'name'> & {
+          optionValues: Array<Pick<StorefrontAPI.ProductOptionValue, 'name'>>;
+        }
+      >;
+      variants: {
+        nodes: Array<
+          Pick<
+            StorefrontAPI.ProductVariant,
+            'id' | 'title' | 'sku' | 'availableForSale' | 'quantityAvailable'
+          > & {
+            price: Pick<StorefrontAPI.MoneyV2, 'amount' | 'currencyCode'>;
+            compareAtPrice?: StorefrontAPI.Maybe<
+              Pick<StorefrontAPI.MoneyV2, 'amount' | 'currencyCode'>
+            >;
+            selectedOptions: Array<
+              Pick<StorefrontAPI.SelectedOption, 'name' | 'value'>
+            >;
+            image?: StorefrontAPI.Maybe<
+              Pick<
+                StorefrontAPI.Image,
+                'id' | 'url' | 'altText' | 'width' | 'height'
+              >
+            >;
+          }
+        >;
+      };
+      collections: {
+        nodes: Array<Pick<StorefrontAPI.Collection, 'id' | 'title' | 'handle'>>;
+      };
+      origin?: StorefrontAPI.Maybe<Pick<StorefrontAPI.Metafield, 'value'>>;
+      craftTime?: StorefrontAPI.Maybe<Pick<StorefrontAPI.Metafield, 'value'>>;
+      materials?: StorefrontAPI.Maybe<Pick<StorefrontAPI.Metafield, 'value'>>;
+      careInstructions?: StorefrontAPI.Maybe<
+        Pick<StorefrontAPI.Metafield, 'value'>
+      >;
+      story?: StorefrontAPI.Maybe<Pick<StorefrontAPI.Metafield, 'value'>>;
+      occasion?: StorefrontAPI.Maybe<Pick<StorefrontAPI.Metafield, 'value'>>;
+      dimensions?: StorefrontAPI.Maybe<Pick<StorefrontAPI.Metafield, 'value'>>;
+      weight?: StorefrontAPI.Maybe<Pick<StorefrontAPI.Metafield, 'value'>>;
+    }
+  >;
+};
+
+export type RelatedProductsQueryVariables = StorefrontAPI.Exact<{
+  country?: StorefrontAPI.InputMaybe<StorefrontAPI.CountryCode>;
+  language?: StorefrontAPI.InputMaybe<StorefrontAPI.LanguageCode>;
+  collectionHandle: StorefrontAPI.Scalars['String']['input'];
+  first: StorefrontAPI.Scalars['Int']['input'];
+}>;
+
+export type RelatedProductsQuery = {
+  collection?: StorefrontAPI.Maybe<{
+    products: {
+      nodes: Array<
+        Pick<
+          StorefrontAPI.Product,
+          'id' | 'title' | 'handle' | 'availableForSale'
+        > & {
+          featuredImage?: StorefrontAPI.Maybe<
+            Pick<
+              StorefrontAPI.Image,
+              'id' | 'url' | 'altText' | 'width' | 'height'
+            >
+          >;
+          priceRange: {
+            minVariantPrice: Pick<
+              StorefrontAPI.MoneyV2,
+              'amount' | 'currencyCode'
+            >;
+          };
+          compareAtPriceRange: {
+            minVariantPrice: Pick<
+              StorefrontAPI.MoneyV2,
+              'amount' | 'currencyCode'
+            >;
+          };
+        }
+      >;
+    };
+  }>;
+};
+
 export type CollectionProductsQueryVariables = StorefrontAPI.Exact<{
   country?: StorefrontAPI.InputMaybe<StorefrontAPI.CountryCode>;
   language?: StorefrontAPI.InputMaybe<StorefrontAPI.LanguageCode>;
@@ -994,6 +1133,14 @@ interface GeneratedQueryTypes {
   '#graphql\n  query Footer(\n    $country: CountryCode\n    $footerMenuHandle: String!\n    $language: LanguageCode\n  ) @inContext(language: $language, country: $country) {\n    menu(handle: $footerMenuHandle) {\n      ...Menu\n    }\n  }\n  #graphql\n  fragment MenuItem on MenuItem {\n    id\n    resourceId\n    tags\n    title\n    type\n    url\n  }\n  fragment ChildMenuItem on MenuItem {\n    ...MenuItem\n  }\n  fragment ParentMenuItem on MenuItem {\n    ...MenuItem\n    items {\n      ...ChildMenuItem\n    }\n  }\n  fragment Menu on Menu {\n    id\n    items {\n      ...ParentMenuItem\n    }\n  }\n\n': {
     return: FooterQuery;
     variables: FooterQueryVariables;
+  };
+  '#graphql\n  fragment ProductDetailMedia on MediaImage {\n  id\n  image {\n    id\n    url\n    altText\n    width\n    height\n  }\n}\n\n  fragment ProductDetailVariant on ProductVariant {\n    id\n    title\n    sku\n\n    availableForSale\n    quantityAvailable\n\n    price {\n      amount\n      currencyCode\n    }\n\n    compareAtPrice {\n      amount\n      currencyCode\n    }\n\n    selectedOptions {\n      name\n      value\n    }\n\n    image {\n      id\n      url\n      altText\n      width\n      height\n    }\n  }\n\n  query ProductDetail(\n    $country: CountryCode\n    $language: LanguageCode\n    $handle: String!\n  )\n  @inContext(\n    country: $country\n    language: $language\n  ) {\n    product(handle: $handle) {\n      id\n      handle\n      title\n      vendor\n      productType\n      tags\n\n      description\n      descriptionHtml\n\n      availableForSale\n\n      seo {\n        title\n        description\n      }\n\n      media(first: 20) {\n        nodes {\n          ... on MediaImage {\n            ...ProductDetailMedia\n          }\n        }\n      }\n\n      options {\n        name\n        optionValues {\n          name\n        }\n      }\n\n      variants(first: 100) {\n        nodes {\n          ...ProductDetailVariant\n        }\n      }\n\n      collections(first: 10) {\n        nodes {\n          id\n          title\n          handle\n        }\n      }\n\n      origin: metafield(\n        namespace: "custom"\n        key: "origin"\n      ) {\n        value\n      }\n\n      craftTime: metafield(\n        namespace: "custom"\n        key: "craft_time"\n      ) {\n        value\n      }\n\n      materials: metafield(\n        namespace: "custom"\n        key: "materials"\n      ) {\n        value\n      }\n\n      careInstructions: metafield(\n        namespace: "custom"\n        key: "care_instructions"\n      ) {\n        value\n      }\n\n      story: metafield(\n        namespace: "custom"\n        key: "story"\n      ) {\n        value\n      }\n\n      occasion: metafield(\n        namespace: "custom"\n        key: "occasion"\n      ) {\n        value\n      }\n\n      dimensions: metafield(\n        namespace: "custom"\n        key: "dimensions"\n      ) {\n        value\n      }\n\n      weight: metafield(\n        namespace: "custom"\n        key: "weight"\n      ) {\n        value\n      }\n    }\n  }\n': {
+    return: ProductDetailQuery;
+    variables: ProductDetailQueryVariables;
+  };
+  '#graphql\n  query RelatedProducts(\n    $country: CountryCode\n    $language: LanguageCode\n    $collectionHandle: String!\n    $first: Int!\n  )\n  @inContext(\n    country: $country\n    language: $language\n  ) {\n    collection(\n      handle: $collectionHandle\n    ) {\n      products(\n        first: $first\n      ) {\n        nodes {\n          ...ProductCard\n        }\n      }\n    }\n  }\n\n  #graphql\n  fragment ProductCard on Product {\n    id\n    title\n    handle\n    availableForSale\n    featuredImage {\n      id\n      url\n      altText\n      width\n      height\n    }\n    priceRange {\n      minVariantPrice {\n        amount\n        currencyCode\n      }\n    }\n    compareAtPriceRange {\n      minVariantPrice {\n        amount\n        currencyCode\n      }\n    }\n  }\n\n': {
+    return: RelatedProductsQuery;
+    variables: RelatedProductsQueryVariables;
   };
   '#graphql\n  query CollectionProducts(\n    $country: CountryCode\n    $language: LanguageCode\n    $handle: String!\n    $filters: [ProductFilter!]\n    $sortKey: ProductCollectionSortKeys\n    $reverse: Boolean\n    $first: Int\n    $last: Int\n    $after: String\n    $before: String\n  )\n  @inContext(\n    country: $country\n    language: $language\n  ) {\n    collection(handle: $handle) {\n      id\n      title\n      handle\n      description\n\n      image {\n        url\n        altText\n        width\n        height\n      }\n\n      seo {\n        title\n        description\n      }\n\n      philosophy: metafield(\n        namespace: "custom"\n        key: "philosophy"\n      ) {\n        value\n      }\n\n      subtitle: metafield(\n        namespace: "custom"\n        key: "subtitle"\n      ) {\n        value\n      }\n\n      products(\n        filters: $filters\n        sortKey: $sortKey\n        reverse: $reverse\n        first: $first\n        last: $last\n        after: $after\n        before: $before\n      ) {\n        nodes {\n          ...ProductCard\n        }\n\n        pageInfo {\n          hasNextPage\n          hasPreviousPage\n          startCursor\n          endCursor\n        }\n\n        filters {\n          id\n          label\n          type\n\n          values {\n            id\n            label\n            count\n            input\n          }\n        }\n      }\n    }\n  }\n\n  #graphql\n  fragment ProductCard on Product {\n    id\n    title\n    handle\n    availableForSale\n    featuredImage {\n      id\n      url\n      altText\n      width\n      height\n    }\n    priceRange {\n      minVariantPrice {\n        amount\n        currencyCode\n      }\n    }\n    compareAtPriceRange {\n      minVariantPrice {\n        amount\n        currencyCode\n      }\n    }\n  }\n\n': {
     return: CollectionProductsQuery;

@@ -132,14 +132,14 @@ export default function CollectionsAll() {
       )
       : null;
 
-  const activeCategory = filters.category[0];
-  const activeSpecial = filters.special[0];
-  const heading =
-    activeSpecial === 'bestseller' ? 'Best Sellers' :
-      activeSpecial === 'new-arrival' ? 'New Arrivals' :
-        activeSpecial === 'sale' ? 'On Sale' :
-          activeCategory ? activeCategory.replace(/-/g, ' ') :
-            'All Jewelry';
+  // const activeCategory = filters.category[0];
+  // const activeSpecial = filters.special[0];
+  // const heading =
+  //   activeSpecial === 'bestseller' ? 'Best Sellers' :
+  //     // activeSpecial === 'new-arrival' ? 'New Arrivals' :
+  //       activeSpecial === 'sale' ? 'On Sale' :
+  //         activeCategory ? activeCategory.replace(/-/g, ' ') :
+  //           'All Jewelry';
 
 
   return (

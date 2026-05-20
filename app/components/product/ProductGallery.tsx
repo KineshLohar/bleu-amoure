@@ -5,21 +5,20 @@
  * Mobile: swipeable horizontal scroll
  */
 
-import {useState, useRef} from 'react';
+import {useState, useRef, useEffect} from 'react';
 import {cn} from '~/lib/utils';
 
-interface GalleryImage {
-  id: string;
-  url: string;
-  altText: string | null;
-}
+import type {
+  ProductMediaModel,
+} from '~/lib/product/detail/product.detail.types';
 
 interface ProductGalleryProps {
-  images: GalleryImage[];
+  images: ProductMediaModel[];
   title: string;
+  selectedImageUrl?: string | null;
 }
 
-export function ProductGallery({images, title}: ProductGalleryProps) {
+export function ProductGallery({images, title, selectedImageUrl}: ProductGalleryProps) {
   const [active, setActive] = useState(0);
   const [zoomed, setZoomed] = useState(false);
   const [zoomPos, setZoomPos] = useState({x: 50, y: 50});
@@ -27,6 +26,28 @@ export function ProductGallery({images, title}: ProductGalleryProps) {
 
   // Touch swipe for mobile
   const touchStart = useRef<number>(0);
+
+  useEffect(() => {
+    if (
+      !selectedImageUrl
+    ) {
+      return;
+    }
+
+    const index =
+      images.findIndex(
+        (img) =>
+          img.url ===
+        selectedImageUrl,
+      );
+
+    if (index >= 0) {
+      setActive(index);
+    }
+  }, [
+    selectedImageUrl,
+    images,
+  ]);
 
   const handleMouseMove = (e: React.MouseEvent<HTMLDivElement>) => {
     if (!mainRef.current) return;

@@ -46,7 +46,7 @@ export function BestsellersGrid({
           </div>
 
           <Link
-            to="/collections/all"
+            to="/collections/all?special=bestseller"
             className="hidden md:flex items-center gap-3 group pb-1"
           >
             <span

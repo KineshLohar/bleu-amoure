@@ -133,8 +133,8 @@ const SPECIAL_LABELS: Record<
 > = {
   bestseller:
     'Best Sellers',
-  'new-arrival':
-    'New Arrivals',
+  // 'new-arrival':
+  //   'New Arrivals',
   sale: 'On Sale',
   exclusive:
     'Exclusive',

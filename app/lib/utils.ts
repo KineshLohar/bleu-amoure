@@ -13,5 +13,5 @@ export function formatPrice(amount: string | number, currency = 'INR'): string {
     currency,
     minimumFractionDigits: 0,
     maximumFractionDigits: 0,
-  }).format(num);
+  }).format(Number(num));
 }

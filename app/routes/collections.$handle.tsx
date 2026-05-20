@@ -20,34 +20,20 @@
  *   6. Related collections
  */
 
-import { useMemo, useState } from 'react';
-import { isRouteErrorResponse, Link, useLoaderData, useParams, useRouteError, useSearchParams } from 'react-router';
-import {
-  ALL_PRODUCTS,
-  filterAndSort,
-  CATEGORIES,
-  type FilterState,
-} from '~/data/mock-products';
-import { COLLECTION_META, FALLBACK_COLLECTION } from '~/data/mock-collections';
-import {
-  PAGE_SIZE,
-  readFiltersFromUrl,
-  filtersToParams,
-  Pagination,
-  CollectionEndOrnament,
-  EmptyState,
-  buildNextPageUrl,
-  buildPreviousPageUrl,
-} from '~/lib/collection-utils';
-import { cn } from '~/lib/utils';
+import { isRouteErrorResponse, Link, useLoaderData, useRouteError } from 'react-router';
 import { CollectionHero } from '~/components/collection/CollectionHero';
 import { FilterSidebar } from '~/components/collection/FilterSidebar';
 import { SortBar } from '~/components/collection/Sortbar';
 import { ProductCard } from '~/components/home/ProductCard';
-import { RelatedCollections } from '~/components/collection/RelatedCollections';
-import type { Route } from './+types/collections.$handle';
+import {
+  buildNextPageUrl,
+  buildPreviousPageUrl,
+  CollectionEndOrnament,
+  EmptyState
+} from '~/lib/collection-utils';
 import { getCollectionListing } from '~/lib/product/product.service.server';
-import { CategoryNav } from '~/components/collection/CategoryNav';
+import { cn } from '~/lib/utils';
+import type { Route } from './+types/collections.$handle';
 
 // ── Category sub-nav ──────────────────────────────────────────────────────────
 

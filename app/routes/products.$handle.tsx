@@ -15,44 +15,119 @@
  *   Replace handleAddToCart with useFetcher pointing to cart action
  */
 
-import {useMemo} from 'react';
-import {Link, useParams} from 'react-router';
+import { data, Link, useLoaderData } from 'react-router';
 import { ProductGallery } from '~/components/product/ProductGallery';
 import { ProductInfo } from '~/components/product/ProductInfo';
-import { RelatedProducts } from '~/components/product/RelatedProducts';
-import {getProductDetail} from '~/data/mock-product-detail';
+import { getProductDetail, getRelatedProducts } from '~/lib/product/detail/product.detail.service.server';
+import type { Route } from './+types/products.$handle';
+
+export const meta: Route.MetaFunction = ({
+  data,
+}) => {
+  if (!data) {
+    return [
+      {
+        title:
+          'Product Not Found | Bleu Amoure',
+      },
+    ];
+  }
+
+  const {
+    product,
+  } = data;
+
+  return [
+    {
+      title:
+        product.seo
+          .title ??
+        product.title,
+    },
+    {
+      name:
+        'description',
+      content:
+        product.seo
+          .description ??
+        product.description,
+    },
+  ];
+};
+
+export async function loader({
+  context,
+  request,
+  params,
+}: Route.LoaderArgs) {
+  const handle =
+    params.handle;
+
+  if (!handle) {
+    throw new Response(
+      null,
+      {
+        status: 404,
+      },
+    );
+  }
+
+  const product =
+    await getProductDetail(
+      context,
+      request,
+      handle,
+    );
+
+  const primaryCollection =
+    product.collections[0];
+
+  const relatedProducts =
+    primaryCollection
+      ? await getRelatedProducts(
+        context,
+        primaryCollection.handle,
+        product.handle,
+      )
+      : [];
+
+  return data({
+    product,
+    relatedProducts,
+  });
+}
 
 // ── 404 state ─────────────────────────────────────────────────────────────────
 
-function ProductNotFound({handle}: {handle: string}) {
-  return (
-    <div className="min-h-screen bg-ivory flex flex-col items-center justify-center text-center px-6 py-24">
-      <div className="mb-8 opacity-10">
-        <svg width="56" height="56" viewBox="0 0 56 56" fill="none">
-          <path d="M28 4L33 20H50L36.5 30L42 46L28 37L14 46L19.5 30L6 20H23L28 4Z"
-            stroke="#0A1628" strokeWidth="1" fill="none" />
-        </svg>
-      </div>
-      <h1 className="font-serif text-navy-900 font-light mb-4" style={{fontSize: '2.5rem'}}>
-        This piece doesn't exist.
-      </h1>
-      <p className="text-ink-muted font-sans mb-10" style={{fontSize: '0.9rem'}}>
-        The handle <code className="text-ink-soft">/{handle}</code> returned no product.
-      </p>
-      <Link
-        to="/collections/all"
-        className="font-sans text-gold-700 hover:text-gold-600 border-b border-gold-500/40 hover:border-gold-500 pb-px transition-all"
-        style={{fontSize: '0.75rem', letterSpacing: '0.12em', textTransform: 'uppercase'}}
-      >
-        Browse All Pieces
-      </Link>
-    </div>
-  );
-}
+// function ProductNotFound({ handle }: { handle: string }) {
+//   return (
+//     <div className="min-h-screen bg-ivory flex flex-col items-center justify-center text-center px-6 py-24">
+//       <div className="mb-8 opacity-10">
+//         <svg width="56" height="56" viewBox="0 0 56 56" fill="none">
+//           <path d="M28 4L33 20H50L36.5 30L42 46L28 37L14 46L19.5 30L6 20H23L28 4Z"
+//             stroke="#0A1628" strokeWidth="1" fill="none" />
+//         </svg>
+//       </div>
+//       <h1 className="font-serif text-navy-900 font-light mb-4" style={{ fontSize: '2.5rem' }}>
+//         This piece doesn't exist.
+//       </h1>
+//       <p className="text-ink-muted font-sans mb-10" style={{ fontSize: '0.9rem' }}>
+//         The handle <code className="text-ink-soft">/{handle}</code> returned no product.
+//       </p>
+//       <Link
+//         to="/collections/all"
+//         className="font-sans text-gold-700 hover:text-gold-600 border-b border-gold-500/40 hover:border-gold-500 pb-px transition-all"
+//         style={{ fontSize: '0.75rem', letterSpacing: '0.12em', textTransform: 'uppercase' }}
+//       >
+//         Browse All Pieces
+//       </Link>
+//     </div>
+//   );
+// }
 
 // ── Craft note ────────────────────────────────────────────────────────────────
 
-function CraftNote({origin, craftTime}: {origin: string | null; craftTime: string | null}) {
+function CraftNote({ origin, craftTime }: { origin: string | null; craftTime: string | null }) {
   if (!origin && !craftTime) return null;
 
   return (
@@ -70,18 +145,18 @@ function CraftNote({origin, craftTime}: {origin: string | null; craftTime: strin
 
           <p
             className="font-serif text-ivory/65 font-light italic leading-relaxed"
-            style={{fontSize: 'clamp(1rem, 2vw, 1.375rem)'}}
+            style={{ fontSize: 'clamp(1rem, 2vw, 1.375rem)' }}
           >
             {origin && craftTime
               ? `Handcrafted in ${origin}. Made to order in ${craftTime}.`
               : origin
-              ? `Handcrafted in ${origin}.`
-              : `Made to order in ${craftTime}.`}
+                ? `Handcrafted in ${origin}.`
+                : `Made to order in ${craftTime}.`}
           </p>
 
           <p
             className="mt-4 font-sans text-ivory/25"
-            style={{fontSize: '0.75rem', letterSpacing: '0.1em'}}
+            style={{ fontSize: '0.75rem', letterSpacing: '0.1em' }}
           >
             Every piece is made after your order is placed. Not before.
           </p>
@@ -94,16 +169,19 @@ function CraftNote({origin, craftTime}: {origin: string | null; craftTime: strin
 // ── Page ──────────────────────────────────────────────────────────────────────
 
 export default function ProductHandle() {
-  const {handle = ''} = useParams<{handle: string}>();
 
-  const product = useMemo(() => getProductDetail(handle), [handle]);
+  const {
+    product,
+    relatedProducts,
+  } =
+    useLoaderData<
+      typeof loader
+    >();
 
-  if (!product) {
-    return <ProductNotFound handle={handle} />;
-  }
+  console.log("PRODUCT ", product);
 
   // Primary collection for related products
-  const primaryCollection = product.collections.nodes[0];
+  const primaryCollection = product.collections[0];
 
   return (
     <div className="min-h-screen bg-ivory">
@@ -115,28 +193,65 @@ export default function ProductHandle() {
             <Link
               to="/"
               className="font-sans text-ink-muted hover:text-navy-900 transition-colors"
-              style={{fontSize: '0.75rem'}}
+              style={{ fontSize: '0.75rem' }}
             >
               Home
             </Link>
-            <span className="text-pearl" style={{fontSize: '0.75rem'}}>/</span>
+            <span className="text-pearl" style={{ fontSize: '0.75rem' }}>/</span>
 
-            {primaryCollection && (
+            {primaryCollection ? (
               <>
                 <Link
                   to={`/collections/${primaryCollection.handle}`}
                   className="font-sans text-ink-muted hover:text-navy-900 transition-colors"
-                  style={{fontSize: '0.75rem'}}
+                  style={{
+                    fontSize:
+                      '0.75rem',
+                  }}
                 >
-                  {primaryCollection.title}
+                  {
+                    primaryCollection.title
+                  }
                 </Link>
-                <span className="text-pearl" style={{fontSize: '0.75rem'}}>/</span>
+
+                <span
+                  className="text-pearl"
+                  style={{
+                    fontSize:
+                      '0.75rem',
+                  }}
+                >
+                  /
+                </span>
+              </>
+            ) : (
+              <>
+                <Link
+                  to="/collections/all"
+                  className="font-sans text-ink-muted hover:text-navy-900 transition-colors"
+                  style={{
+                    fontSize:
+                      '0.75rem',
+                  }}
+                >
+                  Collections
+                </Link>
+
+                <span
+                  className="text-pearl"
+                  style={{
+                    fontSize:
+                      '0.75rem',
+                  }}
+                >
+                  /
+                </span>
               </>
             )}
 
             <span
               className="font-sans text-navy-900"
-              style={{fontSize: '0.75rem'}}
+              style={{ fontSize: '0.75rem' }}
             >
               {product.title}
             </span>
@@ -151,8 +266,12 @@ export default function ProductHandle() {
           {/* Gallery — left column */}
           <div>
             <ProductGallery
-              images={product.images.nodes}
+              images={product.images}
               title={product.title}
+              selectedImageUrl={
+                product.selectedVariant
+                  ?.image?.url ?? null
+              }
             />
           </div>
 
@@ -169,25 +288,93 @@ export default function ProductHandle() {
         craftTime={product.metafields.craftTime}
       />
 
-      {/* ── Related products ─────────────────────────────────────── */}
-      {primaryCollection && (
+      {/* {primaryCollection && (
         <RelatedProducts
           currentHandle={handle}
           collectionHandle={primaryCollection.handle}
           collectionTitle={primaryCollection.title}
           limit={4}
         />
-      )}
+      )} */}
     </div>
   );
 }
 
+export function ErrorBoundary({
+  error,
+}: Route.ErrorBoundaryProps) {
+  let title =
+    'Something went wrong.';
 
+  let description =
+    'Please try again later.';
 
+  if (
+    error instanceof Response &&
+    error.status === 404
+  ) {
+    title =
+      "This piece doesn't exist.";
 
+    description =
+      'The product you requested could not be found.';
+  }
 
+  return (
+    <div className="min-h-screen bg-ivory flex flex-col items-center justify-center text-center px-6 py-24">
+      <div className="mb-8 opacity-10">
+        <svg
+          width="56"
+          height="56"
+          viewBox="0 0 56 56"
+          fill="none"
+        >
+          <path
+            d="M28 4L33 20H50L36.5 30L42 46L28 37L14 46L19.5 30L6 20H23L28 4Z"
+            stroke="#0A1628"
+            strokeWidth="1"
+            fill="none"
+          />
+        </svg>
+      </div>
 
+      <h1
+        className="font-serif text-navy-900 font-light mb-4"
+        style={{
+          fontSize:
+            '2.5rem',
+        }}
+      >
+        {title}
+      </h1>
 
+      <p
+        className="text-ink-muted font-sans mb-10"
+        style={{
+          fontSize:
+            '0.9rem',
+        }}
+      >
+        {description}
+      </p>
+
+      <Link
+        to="/collections/all"
+        className="font-sans text-gold-700 hover:text-gold-600 border-b border-gold-500/40 hover:border-gold-500 pb-px transition-all"
+        style={{
+          fontSize:
+            '0.75rem',
+          letterSpacing:
+            '0.12em',
+          textTransform:
+            'uppercase',
+        }}
+      >
+        Browse All Pieces
+      </Link>
+    </div>
+  );
+}
 
 
 // import {redirect, useLoaderData} from 'react-router';

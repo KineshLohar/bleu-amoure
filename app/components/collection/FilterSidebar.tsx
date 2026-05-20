@@ -68,7 +68,7 @@ const MATERIALS = [
 
 const SPECIALS = [
   { id: 'bestseller', label: 'Best Sellers' },
-  { id: 'new-arrival', label: 'New Arrivals' },
+  // { id: 'new-arrival', label: 'New Arrivals' },
   { id: 'sale', label: 'On Sale' },
   { id: 'exclusive', label: 'Exclusive' },
 ];

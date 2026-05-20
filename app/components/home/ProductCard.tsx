@@ -125,16 +125,38 @@ export function ProductCard({
             strokeWidth={1.5}
           />
         </button>
+        <div className="absolute top-4 left-4 flex flex-col gap-2">
+  {!product.availableForSale && (
+    <div className="px-3 py-1.5 rounded-full bg-navy-950/90 backdrop-blur-md border border-white/10">
+      <span
+        className="font-sans text-ivory"
+        style={{
+          fontSize: '0.62rem',
+          letterSpacing: '0.14em',
+          textTransform: 'uppercase',
+        }}
+      >
+        Out of Stock
+      </span>
+    </div>
+  )}
 
-        {/* {onSale && (
-          <div className="absolute top-4 left-4">
-            <div
-              className="w-2 h-2 rounded-full bg-gold-500"
-              title="On Sale"
-            />
-          </div>
-        )} */}
-
+  {/* {onSale && (
+    <div className="px-3 py-1.5 rounded-full bg-gold-500/95 backdrop-blur-md">
+      <span
+        className="font-sans text-navy-950"
+        style={{
+          fontSize: '0.62rem',
+          letterSpacing: '0.14em',
+          textTransform: 'uppercase',
+          fontWeight: 500,
+        }}
+      >
+        Sale
+      </span>
+    </div>
+  )} */}
+</div>
         <div
           className={cn(
             'absolute inset-x-0 bottom-0 h-24 transition-opacity duration-500',
