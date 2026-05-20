@@ -20,6 +20,7 @@ import tailwindCss from './styles/tailwind.css?url';
 import { PageLayout } from './components/layout/PageLayout';
 import { MOCK_FOOTER, MOCK_HEADER } from './data/mock-nav';
 import type { Route } from './routes/+types/$';
+import { getCustomerAuthState } from './lib/auth/auth.service.server';
 
 export type RootLoader = typeof loader;
 
@@ -131,8 +132,10 @@ async function loadCriticalData({context}: Route.LoaderArgs) {
  * fetched after the initial page load. If it's unavailable, the page should still 200.
  * Make sure to not throw any errors here, as it will cause the page to 500.
  */
-function loadDeferredData({ context }: Route.LoaderArgs) {
-  const { storefront, customerAccount, cart } = context;
+async function loadDeferredData({ context }: Route.LoaderArgs) {
+  const { cart } = context;
+
+  const { isAuthenticated } = await getCustomerAuthState(context)
 
   // defer the footer query (below the fold)
   // const footer = storefront
@@ -149,7 +152,8 @@ function loadDeferredData({ context }: Route.LoaderArgs) {
   //   });
   return {
     cart: cart.get(),
-    isLoggedIn: customerAccount.isLoggedIn(),
+    // isLoggedIn: customerAccount.isLoggedIn(),
+    isLoggedIn: isAuthenticated,
     footer:MOCK_FOOTER,
   };
 }

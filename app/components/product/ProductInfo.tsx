@@ -244,8 +244,8 @@ function OptionSelector({
                   active
                     ? 'border-navy-900 bg-navy-900 text-ivory'
                     : available
-                      ? 'border-black/10 hover:border-black/25 text-navy-900'
-                      : 'border-black/10 text-ink-muted opacity-50',
+                      ? 'border-black/20 hover:border-black/55 text-navy-900'
+                      : 'border-black/40 text-ink opacity-70',
                 ].join(
                   ' ',
                 )}

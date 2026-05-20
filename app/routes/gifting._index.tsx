@@ -25,11 +25,27 @@
  */
 
 import {useState} from 'react';
-import {Link} from 'react-router';
+import {Link, useLoaderData} from 'react-router';
 import {ArrowRight, Sparkles} from 'lucide-react';
 import {cn} from '~/lib/utils';
 import {CURATED_BOXES, OCCASIONS, type CuratedBox} from '~/data/gift-data';
 import {CuratedBoxCard, BoxDetailDrawer} from '~/components/gifting';
+import type { Route } from './+types/gifting._index';
+import { getGiftBoxes } from '~/lib/gift/gift.service.server';
+import type { GiftBoxModel } from '~/lib/gift/gift.types';
+
+export async function loader({
+  context,
+}: Route.LoaderArgs) {
+  const giftBoxes =
+    await getGiftBoxes(
+      context,
+    );
+
+  return {
+    giftBoxes,
+  };
+}
 
 // ── Section label ─────────────────────────────────────────────────────────────
 
@@ -117,7 +133,12 @@ function GiftCardSelector() {
 // ── Page ──────────────────────────────────────────────────────────────────────
 
 export default function Gifting() {
-  const [activeBox, setActiveBox] = useState<CuratedBox | null>(null);
+  const {giftBoxes} =useLoaderData<typeof loader>();
+
+console.log("GIFT BOX", giftBoxes);
+
+
+  const [activeBox, setActiveBox] = useState<GiftBoxModel | null>(null);
   const [activeOccasion, setActiveOccasion] = useState<string>('all');
 
   // Filter boxes by occasion tab

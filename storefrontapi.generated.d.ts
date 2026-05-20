@@ -714,6 +714,55 @@ export type FooterQuery = {
   >;
 };
 
+export type GiftBoxesQueryVariables = StorefrontAPI.Exact<{
+  country?: StorefrontAPI.InputMaybe<StorefrontAPI.CountryCode>;
+  language?: StorefrontAPI.InputMaybe<StorefrontAPI.LanguageCode>;
+}>;
+
+export type GiftBoxesQuery = {
+  metaobjects: {
+    nodes: Array<
+      Pick<StorefrontAPI.Metaobject, 'id' | 'handle'> & {
+        fields: Array<
+          Pick<StorefrontAPI.MetaobjectField, 'key' | 'value' | 'type'> & {
+            reference?: StorefrontAPI.Maybe<
+              Pick<StorefrontAPI.MediaImage, 'id'> & {
+                image?: StorefrontAPI.Maybe<
+                  Pick<
+                    StorefrontAPI.Image,
+                    'id' | 'url' | 'altText' | 'width' | 'height'
+                  >
+                >;
+              }
+            >;
+            references?: StorefrontAPI.Maybe<{
+              nodes: Array<
+                Pick<
+                  StorefrontAPI.Product,
+                  'id' | 'handle' | 'title' | 'availableForSale'
+                > & {
+                  featuredImage?: StorefrontAPI.Maybe<
+                    Pick<
+                      StorefrontAPI.Image,
+                      'id' | 'url' | 'altText' | 'width' | 'height'
+                    >
+                  >;
+                  priceRange: {
+                    minVariantPrice: Pick<
+                      StorefrontAPI.MoneyV2,
+                      'amount' | 'currencyCode'
+                    >;
+                  };
+                }
+              >;
+            }>;
+          }
+        >;
+      }
+    >;
+  };
+};
+
 export type ProductDetailMediaFragment = Pick<
   StorefrontAPI.MediaImage,
   'id'
@@ -1133,6 +1182,10 @@ interface GeneratedQueryTypes {
   '#graphql\n  query Footer(\n    $country: CountryCode\n    $footerMenuHandle: String!\n    $language: LanguageCode\n  ) @inContext(language: $language, country: $country) {\n    menu(handle: $footerMenuHandle) {\n      ...Menu\n    }\n  }\n  #graphql\n  fragment MenuItem on MenuItem {\n    id\n    resourceId\n    tags\n    title\n    type\n    url\n  }\n  fragment ChildMenuItem on MenuItem {\n    ...MenuItem\n  }\n  fragment ParentMenuItem on MenuItem {\n    ...MenuItem\n    items {\n      ...ChildMenuItem\n    }\n  }\n  fragment Menu on Menu {\n    id\n    items {\n      ...ParentMenuItem\n    }\n  }\n\n': {
     return: FooterQuery;
     variables: FooterQueryVariables;
+  };
+  '#graphql\n  query GiftBoxes(\n    $country: CountryCode\n    $language: LanguageCode\n  )\n  @inContext(\n    country: $country\n    language: $language\n  ) {\n    metaobjects(\n      type: "gift_box"\n      first: 20\n    ) {\n      nodes {\n        id\n        handle\n\n        fields {\n          key\n          value\n          type\n\n          reference {\n            ... on MediaImage {\n              id\n              image {\n                id\n                url\n                altText\n                width\n                height\n              }\n            }\n          }\n\n          references(first: 20) {\n            nodes {\n              ... on Product {\n                id\n                handle\n                title\n                availableForSale\n\n                featuredImage {\n                  id\n                  url\n                  altText\n                  width\n                  height\n                }\n\n                priceRange {\n                  minVariantPrice {\n                    amount\n                    currencyCode\n                  }\n                }\n              }\n            }\n          }\n        }\n      }\n    }\n  }\n': {
+    return: GiftBoxesQuery;
+    variables: GiftBoxesQueryVariables;
   };
   '#graphql\n  fragment ProductDetailMedia on MediaImage {\n  id\n  image {\n    id\n    url\n    altText\n    width\n    height\n  }\n}\n\n  fragment ProductDetailVariant on ProductVariant {\n    id\n    title\n    sku\n\n    availableForSale\n    quantityAvailable\n\n    price {\n      amount\n      currencyCode\n    }\n\n    compareAtPrice {\n      amount\n      currencyCode\n    }\n\n    selectedOptions {\n      name\n      value\n    }\n\n    image {\n      id\n      url\n      altText\n      width\n      height\n    }\n  }\n\n  query ProductDetail(\n    $country: CountryCode\n    $language: LanguageCode\n    $handle: String!\n  )\n  @inContext(\n    country: $country\n    language: $language\n  ) {\n    product(handle: $handle) {\n      id\n      handle\n      title\n      vendor\n      productType\n      tags\n\n      description\n      descriptionHtml\n\n      availableForSale\n\n      seo {\n        title\n        description\n      }\n\n      media(first: 20) {\n        nodes {\n          ... on MediaImage {\n            ...ProductDetailMedia\n          }\n        }\n      }\n\n      options {\n        name\n        optionValues {\n          name\n        }\n      }\n\n      variants(first: 100) {\n        nodes {\n          ...ProductDetailVariant\n        }\n      }\n\n      collections(first: 10) {\n        nodes {\n          id\n          title\n          handle\n        }\n      }\n\n      origin: metafield(\n        namespace: "custom"\n        key: "origin"\n      ) {\n        value\n      }\n\n      craftTime: metafield(\n        namespace: "custom"\n        key: "craft_time"\n      ) {\n        value\n      }\n\n      materials: metafield(\n        namespace: "custom"\n        key: "materials"\n      ) {\n        value\n      }\n\n      careInstructions: metafield(\n        namespace: "custom"\n        key: "care_instructions"\n      ) {\n        value\n      }\n\n      story: metafield(\n        namespace: "custom"\n        key: "story"\n      ) {\n        value\n      }\n\n      occasion: metafield(\n        namespace: "custom"\n        key: "occasion"\n      ) {\n        value\n      }\n\n      dimensions: metafield(\n        namespace: "custom"\n        key: "dimensions"\n      ) {\n        value\n      }\n\n      weight: metafield(\n        namespace: "custom"\n        key: "weight"\n      ) {\n        value\n      }\n    }\n  }\n': {
     return: ProductDetailQuery;

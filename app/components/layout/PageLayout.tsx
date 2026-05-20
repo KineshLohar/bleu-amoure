@@ -4,15 +4,14 @@
  */
 
 import { Suspense, useState } from 'react';
-import { Await } from 'react-router';
+import { Await, useLocation } from 'react-router';
+import type { HeaderData } from '~/data/mock-nav';
 import { Aside } from '../Aside';
 import { AnnouncementBar } from './AnnouncementBar';
-import { Header } from './Header';
 import { Footer } from './Footer';
-import type { HeaderData, FooterData } from '~/data/mock-nav';
+import { Header } from './Header';
 import { MobileNav } from './MobileNav';
 import { SearchOverlay } from './SearchOverlay';
-import { useLocation } from 'react-router';
 
 interface PageLayoutProps {
   header: HeaderData;

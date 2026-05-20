@@ -261,7 +261,7 @@ export default function ProductHandle() {
 
       {/* ── Main: gallery + info ─────────────────────────────────── */}
       <div className="container-bleu py-10 lg:py-14-">
-        <div className="grid grid-cols-1 lg:grid-cols-2 gap-10 lg:gap-16 xl:gap-24-">
+        <div className="grid grid-cols-1 lg:grid-cols-2 gap-10 lg:gap-16- xl:gap-24-">
 
           {/* Gallery — left column */}
           <div>
