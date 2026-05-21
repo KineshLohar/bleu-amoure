@@ -6,14 +6,14 @@
  * Two actions: View Details (opens drawer) | Gift This (add to cart).
  */
 
-import {useState} from 'react';
-import {cn} from '~/lib/utils';
-import {formatPrice, type CuratedBox} from '~/data/gift-data';
+import { useState } from 'react';
+import type { GiftBoxModel } from '~/lib/gift/gift.types';
+import { cn, formatPrice } from '~/lib/utils';
 
 interface CuratedBoxCardProps {
-  box: CuratedBox;
+  box: GiftBoxModel;
   index: number;
-  onView: (box: CuratedBox) => void;
+  onView: (box: GiftBoxModel) => void;
 }
 
 export function CuratedBoxCard({box, index, onView}: CuratedBoxCardProps) {
@@ -37,12 +37,12 @@ export function CuratedBoxCard({box, index, onView}: CuratedBoxCardProps) {
         role="button"
         tabIndex={0}
         onKeyDown={(e) => e.key === 'Enter' && onView(box)}
-        aria-label={`View details for ${box.name}`}
+        aria-label={`View details for ${box.title}`}
       >
         {/* Closed box image */}
         <img
-          src={box.image}
-          alt={box.name}
+          src={box.heroImage?.url}
+          alt={box.title}
           loading={index < 3 ? 'eager' : 'lazy'}
           className={cn(
             'absolute inset-0 w-full h-full object-cover transition-all duration-700',
@@ -55,8 +55,8 @@ export function CuratedBoxCard({box, index, onView}: CuratedBoxCardProps) {
 
         {/* Open box image — reveals on hover */}
         <img
-          src={box.openImage}
-          alt={`${box.name} — inside`}
+          src={box.openImage?.url}
+          alt={`${box.title} — inside`}
           loading="lazy"
           className={cn(
             'absolute inset-0 w-full h-full object-cover transition-all duration-700',
@@ -77,7 +77,7 @@ export function CuratedBoxCard({box, index, onView}: CuratedBoxCardProps) {
         />
 
         {/* Top left: mood badge */}
-        <div className="absolute top-4 left-4 z-10">
+        {/* <div className="absolute top-4 left-4 z-10">
           <span
             className="inline-block px-3 py-1.5 rounded-full bg-white/10 backdrop-blur-md border border-white/15 font-sans text-ivory"
             style={{
@@ -88,10 +88,10 @@ export function CuratedBoxCard({box, index, onView}: CuratedBoxCardProps) {
           >
             {box.mood}
           </span>
-        </div>
+        </div> */}
 
         {/* Top right: occasion badge */}
-        <div className="absolute top-4 right-4 z-10">
+        {/* <div className="absolute top-4 right-4 z-10">
           <span
             className="inline-block px-3 py-1.5 rounded-full bg-gold-500/20 backdrop-blur-md border border-gold-500/30 font-sans text-gold-300"
             style={{
@@ -102,7 +102,7 @@ export function CuratedBoxCard({box, index, onView}: CuratedBoxCardProps) {
           >
             {box.occasion}
           </span>
-        </div>
+        </div> */}
 
         {/* Bottom content — includes list slides up on hover */}
         <div className="absolute bottom-0 left-0 right-0 p-6 z-10">
@@ -126,29 +126,29 @@ export function CuratedBoxCard({box, index, onView}: CuratedBoxCardProps) {
             >
               Includes
             </p>
-            {box.includes.slice(0, 3).map((item) => (
+            {box.includedProducts.slice(0, 3).map((item) => (
               <p
-                key={item}
+                key={item.id}
                 className="font-sans text-ivory/70 leading-relaxed"
                 style={{fontSize: '0.8rem'}}
               >
-                — {item}
+                — {item.title}
               </p>
             ))}
-            {box.includes.length > 3 && (
+            {box.includedProducts.length > 3 && (
               <p
                 className="font-sans text-ivory/40 mt-1"
                 style={{fontSize: '0.75rem'}}
               >
-                + {box.includes.length - 3} more inside
+                + {box.includedProducts.length - 3} more inside
               </p>
             )}
           </div>
 
           {/* Occasion label — always visible */}
           <p
-            className="font-sans text-ivory/45 mb-1.5"
-            style={{fontSize: '0.7rem', letterSpacing: '0.08em'}}
+            className="font-sans text-ivory/65 capitalize mb-1.5"
+            style={{fontSize: '0.8rem', letterSpacing: '0.08em'}}
           >
             {box.occasion}
           </p>
@@ -158,7 +158,7 @@ export function CuratedBoxCard({box, index, onView}: CuratedBoxCardProps) {
             className="font-serif text-ivory font-light leading-tight group-hover:text-gold-200 transition-colors duration-300"
             style={{fontSize: 'clamp(1.125rem, 1.8vw, 1.5rem)', lineHeight: 1.15}}
           >
-            {box.name}
+            {box.title}
           </h3>
         </div>
 
@@ -190,7 +190,7 @@ export function CuratedBoxCard({box, index, onView}: CuratedBoxCardProps) {
             className="font-sans font-semibold text-navy-900"
             style={{fontSize: '1rem'}}
           >
-            {formatPrice(box.price)}
+            {formatPrice(box.totalPrice)}
           </span>
 
           {!box.availableForSale && (

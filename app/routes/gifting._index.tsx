@@ -142,14 +142,28 @@ console.log("GIFT BOX", giftBoxes);
   const [activeOccasion, setActiveOccasion] = useState<string>('all');
 
   // Filter boxes by occasion tab
+  // const filteredBoxes =
+  //   activeOccasion === 'all'
+  //     ? CURATED_BOXES
+  //     : CURATED_BOXES.filter(
+  //         (b) =>
+  //           b.occasion.toLowerCase() === activeOccasion 
+  //         // || b.tags.includes(activeOccasion),
+  //       );
+
   const filteredBoxes =
-    activeOccasion === 'all'
-      ? CURATED_BOXES
-      : CURATED_BOXES.filter(
-          (b) =>
-            b.occasion.toLowerCase() === activeOccasion 
-          // || b.tags.includes(activeOccasion),
-        );
+  activeOccasion === 'all'
+    ? giftBoxes.filter(
+        (box) =>
+          box.featured,
+      )
+    : giftBoxes.filter(
+        (box) =>
+          box.featured &&
+          box.occasion
+            .toLowerCase() ===
+            activeOccasion,
+      );
 
   return (
     <>
