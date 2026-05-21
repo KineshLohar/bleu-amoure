@@ -8,7 +8,7 @@
 
 // Context + state
 export {GiftBuilderProvider, useGiftBuilder} from './GiftBuilderContext';
-export type {BuilderState} from './GiftBuilderContext';
+export type {GiftBuilderState} from './GiftBuilderContext';
 
 // Shared UI
 export {BuilderProgressBar} from './BuilderProgressBar';

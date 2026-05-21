@@ -15,213 +15,662 @@
  */
 
 import {
-    createContext,
-    useContext,
-    useReducer,
-    useCallback,
-    type ReactNode,
-  } from 'react';
-  import type {GiftProduct} from '~/data/gift-data';
-  import {BUILDER_MAX_ITEMS} from '~/data/gift-data';
-  
-  // ─── State ────────────────────────────────────────────────────────────────────
-  
-  export interface BuilderState {
-    step:       number;
-    occasion:   string | null;
-    products:   GiftProduct[];
-    boxStyleId: string;
-    message:    string;
-    adding:     boolean;
-    added:      boolean;
+  createContext,
+  useContext,
+  useReducer,
+  useCallback,
+  useMemo,
+  useEffect,
+  type ReactNode,
+} from 'react';
+
+const STORAGE_KEY =
+  'gift_builder_draft_v1';
+
+const DRAFT_VERSION = 1;
+
+// ─── State ────────────────────────────────────────────────────────────────────
+
+export interface GiftBuilderState {
+  step: number;
+  occasionId: string | null;
+  selectedVariantIds: string[];
+  packagingId: string | null;
+  recipientName: string;
+  senderName: string;
+  message: string;
+  draftVersion: number;
+}
+
+type Action =
+  | {
+    type: 'SET_OCCASION';
+    payload: string;
   }
-  
-  const INITIAL_STATE: BuilderState = {
-    step:       1,
-    occasion:   null,
-    products:   [],
-    boxStyleId: 'box-classic',
-    message:    '',
-    adding:     false,
-    added:      false,
+  | {
+    type: 'ADD_VARIANT';
+    payload: string;
+  }
+  | {
+    type: 'REMOVE_VARIANT';
+    payload: string;
+  }
+  | {
+    type: 'CLEAR_VARIANTS';
+  }
+  | {
+    type: 'SET_PACKAGING';
+    payload: string;
+  }
+  | {
+    type: 'SET_RECIPIENT_NAME';
+    payload: string;
+  }
+  | {
+    type: 'SET_SENDER_NAME';
+    payload: string;
+  }
+  | {
+    type: 'SET_MESSAGE';
+    payload: string;
+  }
+  | {
+    type: 'SET_STEP';
+    payload: number;
+  }
+  | {
+    type: 'NEXT_STEP';
+  }
+  | {
+    type: 'PREV_STEP';
+  }
+  | {
+    type: 'HYDRATE';
+    payload: GiftBuilderState;
+  }
+  | {
+    type: 'RESET';
   };
-  
-  // ─── Actions ──────────────────────────────────────────────────────────────────
-  
-  type Action =
-    | {type: 'SET_STEP';       payload: number}
-    | {type: 'NEXT_STEP'}
-    | {type: 'PREV_STEP'}
-    | {type: 'SET_OCCASION';   payload: string}
-    | {type: 'TOGGLE_PRODUCT'; payload: GiftProduct}
-    | {type: 'SET_BOX_STYLE';  payload: string}
-    | {type: 'SET_MESSAGE';    payload: string}
-    | {type: 'SET_ADDING';     payload: boolean}
-    | {type: 'SET_ADDED';      payload: boolean}
-    | {type: 'RESET'};
-  
-  // ─── Reducer ──────────────────────────────────────────────────────────────────
-  
-  function reducer(state: BuilderState, action: Action): BuilderState {
-    switch (action.type) {
-      case 'SET_STEP':
-        return {...state, step: Math.min(Math.max(action.payload, 1), 5)};
-  
-      case 'NEXT_STEP':
-        return {...state, step: Math.min(state.step + 1, 5)};
-  
-      case 'PREV_STEP':
-        return {...state, step: Math.max(state.step - 1, 1)};
-  
-      case 'SET_OCCASION':
-        return {...state, occasion: action.payload};
-  
-      case 'TOGGLE_PRODUCT': {
-        const exists = state.products.some((p) => p.id === action.payload.id);
-        if (exists) {
-          return {
-            ...state,
-            products: state.products.filter((p) => p.id !== action.payload.id),
-          };
-        }
-        if (state.products.length >= BUILDER_MAX_ITEMS) return state;
-        return {...state, products: [...state.products, action.payload]};
-      }
-  
-      case 'SET_BOX_STYLE':
-        return {...state, boxStyleId: action.payload};
-  
-      case 'SET_MESSAGE':
-        return {...state, message: action.payload.slice(0, 280)};
-  
-      case 'SET_ADDING':
-        return {...state, adding: action.payload};
-  
-      case 'SET_ADDED':
-        return {...state, added: action.payload};
-  
-      case 'RESET':
-        return INITIAL_STATE;
-  
-      default:
+
+
+const initialState: GiftBuilderState =
+{
+  step: 1,
+  occasionId: null,
+  selectedVariantIds: [],
+  packagingId: null,
+  recipientName: '',
+  senderName: '',
+  message: '',
+  draftVersion:
+    DRAFT_VERSION,
+};
+
+function isGiftBuilderState(
+  value: unknown,
+): value is GiftBuilderState {
+  if (
+    !value ||
+    typeof value !==
+    'object'
+  ) {
+    return false;
+  }
+
+  const draft =
+    value as Record<
+      string,
+      unknown
+    >;
+
+  return (
+    typeof draft.step ===
+    'number' &&
+    (
+      typeof draft
+        .occasionId ===
+      'string' ||
+      draft.occasionId ===
+      null
+    ) &&
+    Array.isArray(
+      draft.selectedVariantIds,
+    ) &&
+    draft.selectedVariantIds.every(
+      (
+        id,
+      ) =>
+        typeof id ===
+        'string',
+    ) &&
+    (
+      typeof draft
+        .packagingId ===
+      'string' ||
+      draft.packagingId ===
+      null
+    ) &&
+    typeof draft.recipientName ===
+    'string' &&
+    typeof draft.senderName ===
+    'string' &&
+    typeof draft.message ===
+    'string' &&
+    typeof draft.draftVersion ===
+    'number'
+  );
+}
+
+// ─── Reducer ──────────────────────────────────────────────────────────────────
+
+function reducer(
+  state: GiftBuilderState,
+  action: Action,
+): GiftBuilderState {
+  switch (
+  action.type
+  ) {
+    case 'SET_OCCASION':
+      return {
+        ...state,
+        occasionId:
+          action.payload,
+      };
+
+    case 'ADD_VARIANT':
+      if (
+        state.selectedVariantIds.includes(
+          action.payload,
+        )
+      ) {
         return state;
-    }
-  }
-  
-  // ─── Context ──────────────────────────────────────────────────────────────────
-  
-  interface BuilderContextValue {
-    state:         BuilderState;
-    dispatch:      React.Dispatch<Action>;
-    // Computed
-    totalPrice:    number;
-    canProceed:    boolean;     // can go to next step
-    // Actions
-    goToStep:      (step: number) => void;
-    nextStep:      () => void;
-    prevStep:      () => void;
-    setOccasion:   (id: string) => void;
-    toggleProduct: (product: GiftProduct) => void;
-    setBoxStyle:   (id: string) => void;
-    setMessage:    (msg: string) => void;
-    addToCart:     () => Promise<void>;
-    reset:         () => void;
-  }
-  
-  const BuilderContext = createContext<BuilderContextValue | null>(null);
-  
-  // ─── Provider ─────────────────────────────────────────────────────────────────
-  
-  export function GiftBuilderProvider({children}: {children: ReactNode}) {
-    const [state, dispatch] = useReducer(reducer, INITIAL_STATE);
-  
-    // Computed values
-    const totalPrice =
-      state.products.reduce((sum, p) => sum + parseFloat(p.price), 0) +
-      parseFloat(
-        state.boxStyleId === 'box-premium'
-          ? '299'
-          : state.boxStyleId === 'box-royal'
-          ? '599'
-          : '0',
-      );
-  
-    const canProceed = (() => {
-      switch (state.step) {
-        case 1: return !!state.occasion;
-        case 2: return state.products.length > 0;
-        case 3: return !!state.boxStyleId;
-        case 4: return true;  // message is optional
-        case 5: return true;
-        default: return false;
       }
-    })();
-  
-    // Actions
-    const goToStep      = useCallback((step: number) => dispatch({type: 'SET_STEP', payload: step}), []);
-    const nextStep      = useCallback(() => dispatch({type: 'NEXT_STEP'}), []);
-    const prevStep      = useCallback(() => dispatch({type: 'PREV_STEP'}), []);
-    const setOccasion   = useCallback((id: string) => dispatch({type: 'SET_OCCASION', payload: id}), []);
-    const toggleProduct = useCallback((product: GiftProduct) => dispatch({type: 'TOGGLE_PRODUCT', payload: product}), []);
-    const setBoxStyle   = useCallback((id: string) => dispatch({type: 'SET_BOX_STYLE', payload: id}), []);
-    const setMessage    = useCallback((msg: string) => dispatch({type: 'SET_MESSAGE', payload: msg}), []);
-    const reset         = useCallback(() => dispatch({type: 'RESET'}), []);
-  
-    const addToCart = useCallback(async () => {
-      dispatch({type: 'SET_ADDING', payload: true});
-  
-      /**
-       * TODO — Shopify cart integration:
-       *
-       * const lineItems = state.products.map(p => ({
-       *   merchandiseId: p.variantId,
-       *   quantity: 1,
-       * }));
-       *
-       * await cartAdd({
-       *   lines: lineItems,
-       *   attributes: [
-       *     { key: 'giftMessage',  value: state.message },
-       *     { key: 'giftOccasion', value: state.occasion ?? '' },
-       *     { key: 'giftBox',      value: state.boxStyleId },
-       *   ],
-       * });
-       */
-  
-      // Mock delay
-      await new Promise((r) => setTimeout(r, 1000));
-  
-      dispatch({type: 'SET_ADDING', payload: false});
-      dispatch({type: 'SET_ADDED',  payload: true});
-    }, [state]);
-  
-    return (
-      <BuilderContext.Provider
-        value={{
-          state,
-          dispatch,
-          totalPrice,
-          canProceed,
-          goToStep,
-          nextStep,
-          prevStep,
-          setOccasion,
-          toggleProduct,
-          setBoxStyle,
-          setMessage,
-          addToCart,
-          reset,
-        }}
-      >
-        {children}
-      </BuilderContext.Provider>
+
+      return {
+        ...state,
+        selectedVariantIds:
+          [
+            ...state.selectedVariantIds,
+            action.payload,
+          ],
+      };
+
+    case 'REMOVE_VARIANT':
+      return {
+        ...state,
+        selectedVariantIds:
+          state.selectedVariantIds.filter(
+            (
+              id,
+            ) =>
+              id !==
+              action.payload,
+          ),
+      };
+
+    case 'CLEAR_VARIANTS':
+      return {
+        ...state,
+        selectedVariantIds:
+          [],
+      };
+
+    case 'SET_PACKAGING':
+      return {
+        ...state,
+        packagingId:
+          action.payload,
+      };
+
+    case 'SET_RECIPIENT_NAME':
+      return {
+        ...state,
+        recipientName:
+          action.payload,
+      };
+
+    case 'SET_SENDER_NAME':
+      return {
+        ...state,
+        senderName:
+          action.payload,
+      };
+
+    case 'SET_MESSAGE':
+      return {
+        ...state,
+        message:
+          action.payload,
+      };
+
+    case 'SET_STEP':
+      return {
+        ...state,
+        step:
+          action.payload,
+      };
+
+    case 'NEXT_STEP':
+      return {
+        ...state,
+        step: Math.min(
+          state.step +
+          1,
+          5,
+        ),
+      };
+
+    case 'PREV_STEP':
+      return {
+        ...state,
+        step: Math.max(
+          state.step -
+          1,
+          1,
+        ),
+      };
+
+    case 'HYDRATE':
+      return action.payload;
+
+    case 'RESET':
+      return initialState;
+
+    default:
+      return state;
+  }
+}
+
+
+// ─── Context ──────────────────────────────────────────────────────────────────
+
+interface GiftBuilderContextValue {
+  state: GiftBuilderState;
+
+  setOccasion: (
+    id: string,
+  ) => void;
+
+  addVariant: (
+    variantId: string,
+  ) => void;
+
+  removeVariant: (
+    variantId: string,
+  ) => void;
+
+  clearVariants: () => void;
+
+  setPackaging: (
+    id: string,
+  ) => void;
+
+  setRecipientName: (
+    value: string,
+  ) => void;
+
+  setSenderName: (
+    value: string,
+  ) => void;
+
+  setMessage: (
+    value: string,
+  ) => void;
+
+  nextStep: () => void;
+
+  prevStep: () => void;
+
+  goToStep: (
+    step: number,
+  ) => void;
+
+  resetBuilder: () => void;
+  canProceed: boolean;
+
+}
+
+const BuilderContext = createContext<GiftBuilderContextValue | null>(null);
+
+// ─── Provider ─────────────────────────────────────────────────────────────────
+
+export function GiftBuilderProvider({ children }: { children: ReactNode }) {
+  const [state, dispatch] = useReducer(reducer, initialState);
+
+  useEffect(() => {
+    if (
+      typeof window ===
+      'undefined'
+    ) {
+      return;
+    }
+
+    const raw: string | null =
+      localStorage.getItem(
+        STORAGE_KEY,
+      );
+
+    if (!raw) {
+      return;
+    }
+
+    try {
+      const parsed: unknown =
+        JSON.parse(raw);
+
+      if (
+        !isGiftBuilderState(
+          parsed,
+        )
+      ) {
+        localStorage.removeItem(
+          STORAGE_KEY,
+        );
+        return;
+      }
+
+      if (
+        parsed.draftVersion !==
+        DRAFT_VERSION
+      ) {
+        localStorage.removeItem(
+          STORAGE_KEY,
+        );
+        return;
+      }
+
+      dispatch({
+        type:
+          'HYDRATE',
+        payload:
+          parsed,
+      });
+    } catch {
+      localStorage.removeItem(
+        STORAGE_KEY,
+      );
+    }
+  }, []);
+
+  // persist
+  useEffect(() => {
+    if (
+      typeof window ===
+      'undefined'
+    ) {
+      return;
+    }
+
+    localStorage.setItem(
+      STORAGE_KEY,
+      JSON.stringify(
+        state,
+      ),
     );
-  }
-  
-  // ─── Hook ─────────────────────────────────────────────────────────────────────
-  
-  export function useGiftBuilder(): BuilderContextValue {
-    const ctx = useContext(BuilderContext);
-    if (!ctx) throw new Error('useGiftBuilder must be used within GiftBuilderProvider');
-    return ctx;
-  }
+  }, [state]);
+
+  const setOccasion =
+    useCallback(
+      (
+        id: string,
+      ) => {
+        dispatch({
+          type:
+            'SET_OCCASION',
+          payload:
+            id,
+        });
+      },
+      [],
+    );
+
+  const addVariant =
+    useCallback(
+      (
+        id: string,
+      ) => {
+        dispatch({
+          type:
+            'ADD_VARIANT',
+          payload:
+            id,
+        });
+      },
+      [],
+    );
+
+  const removeVariant =
+    useCallback(
+      (
+        id: string,
+      ) => {
+        dispatch({
+          type:
+            'REMOVE_VARIANT',
+          payload:
+            id,
+        });
+      },
+      [],
+    );
+
+  const clearVariants =
+    useCallback(
+      () => {
+        dispatch({
+          type:
+            'CLEAR_VARIANTS',
+        });
+      },
+      [],
+    );
+
+  const setPackaging =
+    useCallback(
+      (
+        id: string,
+      ) => {
+        dispatch({
+          type:
+            'SET_PACKAGING',
+          payload:
+            id,
+        });
+      },
+      [],
+    );
+
+  const setRecipientName =
+    useCallback(
+      (
+        value: string,
+      ) => {
+        dispatch({
+          type:
+            'SET_RECIPIENT_NAME',
+          payload:
+            value,
+        });
+      },
+      [],
+    );
+
+  const setSenderName =
+    useCallback(
+      (
+        value: string,
+      ) => {
+        dispatch({
+          type:
+            'SET_SENDER_NAME',
+          payload:
+            value,
+        });
+      },
+      [],
+    );
+
+  const setMessage =
+    useCallback(
+      (
+        value: string,
+      ) => {
+        dispatch({
+          type:
+            'SET_MESSAGE',
+          payload:
+            value,
+        });
+      },
+      [],
+    );
+
+    const canProceed =
+  (() => {
+    switch (
+      state.step
+    ) {
+      case 1:
+        return !!state.occasionId;
+
+      case 2:
+        return (
+          state
+            .selectedVariantIds
+            .length > 0
+        );
+
+      case 3:
+        return !!state.packagingId;
+
+      case 4:
+        return true;
+
+      case 5:
+        return false;
+
+      default:
+        return false;
+    }
+  })();
+
+  const nextStep =
+  useCallback(
+    () => {
+      if (!canProceed) {
+        return;
+      }
+
+      dispatch({
+        type:
+          'NEXT_STEP',
+      });
+    },
+    [canProceed],
+  );
+
+  const prevStep =
+    useCallback(
+      () => {
+        dispatch({
+          type:
+            'PREV_STEP',
+        });
+      },
+      [],
+    );
+
+  const goToStep =
+    useCallback(
+      (
+        step: number,
+      ) => {
+        dispatch({
+          type:
+            'SET_STEP',
+          payload:
+            step,
+        });
+      },
+      [],
+    );
+
+  const resetBuilder =
+    useCallback(
+      () => {
+        localStorage.removeItem(
+          STORAGE_KEY,
+        );
+
+        dispatch({
+          type:
+            'RESET',
+        });
+      },
+      [],
+    );
+
+  const value =
+    useMemo(
+      () => ({
+        state,
+
+        setOccasion,
+
+        addVariant,
+
+        removeVariant,
+
+        clearVariants,
+
+        setPackaging,
+
+        setRecipientName,
+
+        setSenderName,
+
+        setMessage,
+
+        nextStep,
+
+        prevStep,
+
+        goToStep,
+
+        resetBuilder,
+        canProceed
+      }),
+      [
+        state,
+        setOccasion,
+        addVariant,
+        removeVariant,
+        clearVariants,
+        setPackaging,
+        setRecipientName,
+        setSenderName,
+        setMessage,
+        nextStep,
+        prevStep,
+        goToStep,
+        resetBuilder,
+        canProceed
+      ],
+    );
+
+  return (
+    <BuilderContext.Provider
+      value={value}
+    >
+      {children}
+    </BuilderContext.Provider>
+  );
+}
+
+// ─── Hook ─────────────────────────────────────────────────────────────────────
+
+export function useGiftBuilder() {
+  const ctx = useContext(BuilderContext);
+  if (!ctx) throw new Error('useGiftBuilder must be used within GiftBuilderProvider');
+  return ctx;
+}

@@ -63,7 +63,7 @@ export function BuilderStep1Occasion() {
       {/* Occasion grid — 2 cols mobile, 5 cols desktop */}
       <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-4">
         {OCCASIONS.map((occasion, i) => {
-          const isSelected = state.occasion === occasion.id;
+          const isSelected = state.occasionId === occasion.id;
 
           return (
             <button
