@@ -99,14 +99,14 @@ export function BuilderProgressBar() {
       </div>
 
       {/* Mobile: current step label */}
-      <div className="sm:hidden text-center mt-4">
+      {/* <div className="sm:hidden text-center mt-4">
         <span
           className="font-sans text-navy-900 font-medium"
           style={{fontSize: '0.75rem', letterSpacing: '0.1em', textTransform: 'uppercase'}}
         >
           Step {state.step} of {STEPS.length} — {STEPS[state.step - 1]?.label}
         </span>
-      </div>
+      </div> */}
     </div>
   );
 }

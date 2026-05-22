@@ -335,7 +335,53 @@ const BuilderContext = createContext<GiftBuilderContextValue | null>(null);
 // ─── Provider ─────────────────────────────────────────────────────────────────
 
 export function GiftBuilderProvider({ children }: { children: ReactNode }) {
-  const [state, dispatch] = useReducer(reducer, initialState);
+  const [state, dispatch] =
+  useReducer(
+    reducer,
+    initialState,
+    (
+      defaultState,
+    ) => {
+      if (
+        typeof window ===
+        'undefined'
+      ) {
+        return defaultState;
+      }
+
+      try {
+        const raw =
+          localStorage.getItem(
+            STORAGE_KEY,
+          );
+
+        if (!raw) {
+          return defaultState;
+        }
+
+        const parsed: unknown =
+          JSON.parse(raw);
+
+        if (
+          !isGiftBuilderState(
+            parsed,
+          )
+        ) {
+          localStorage.removeItem(
+            STORAGE_KEY,
+          );
+          return defaultState;
+        }
+
+        return parsed;
+      } catch {
+        localStorage.removeItem(
+          STORAGE_KEY,
+        );
+        return defaultState;
+      }
+    },
+  );
 
   useEffect(() => {
     if (
@@ -383,7 +429,7 @@ export function GiftBuilderProvider({ children }: { children: ReactNode }) {
         type:
           'HYDRATE',
         payload:
-          parsed,
+          {...initialState,...parsed},
       });
     } catch {
       localStorage.removeItem(

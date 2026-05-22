@@ -29,14 +29,15 @@ export function BuilderStep1Occasion() {
   const handleSelect = (id: string) => {
     setOccasion(id);
     // Auto-advance after short delay — feels intentional, not rushed
-    setTimeout(() => nextStep(), 420);
+    nextStep()
+    // setTimeout(() => nextStep(), 120);
   };
 
   return (
     <div>
       {/* Step headline */}
       <div className="mb-10">
-        <p
+        {/* <p
           className="font-sans text-gold-600 mb-3"
           style={{
             fontSize: '0.625rem',
@@ -45,7 +46,7 @@ export function BuilderStep1Occasion() {
           }}
         >
           Step 1 of 5
-        </p>
+        </p> */}
         <h2
           className="font-serif text-navy-900 font-light tracking-tight mb-3"
           style={{fontSize: 'clamp(1.75rem, 3vw, 2.75rem)', lineHeight: 1.1}}

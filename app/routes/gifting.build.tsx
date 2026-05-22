@@ -97,7 +97,7 @@ function BuilderInner() {
       </div>
 
       {/* Navigation */}
-      {state.step > 1 &&
+      {state.step > 0 &&
         state.step < 5 && (
           <div className="sticky bottom-0 bg-ivory/95 backdrop-blur-sm border-t border-pearl z-20">
             <div className="container-bleu py-3">
