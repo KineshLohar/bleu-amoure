@@ -1,51 +1,41 @@
 // app/components/cart/CartMain.tsx
 
-import {
-    useOptimisticCart,
-    type CartReturn,
-  } from '@shopify/hydrogen';
   
   import type {
-    CartApiQueryFragment,
-  } from 'storefrontapi.generated';
+  CartApiQueryFragment,
+} from 'storefrontapi.generated';
   
   import {
-    CartRenderer,
-  } from './CartRenderer';
+  CartRenderer,
+} from './CartRenderer';
   
   import {
-    CartSummary,
-  } from './CartSummary';
+  CartSummary,
+} from './CartSummary';
   
   import {
-    CartEmpty,
-  } from './CartEmpty';
+  CartEmpty,
+} from './CartEmpty';
+import { useCart } from './CartContext';
   
   export type CartLayout =
     | 'page'
     | 'aside';
   
   interface CartMainProps {
-    cart:
-      CartReturn | null;
-  
-    layout:
-      CartLayout;
+    // cart: CartApiQueryFragment | null;
+    layout: CartLayout;
   }
   
   export function CartMain({
-    cart:
-      originalCart,
     layout,
   }: CartMainProps) {
 
+    const {cart} = useCart();
+
+    console.log("CARTTTTT", cart);
     
-    const cart =
-    useOptimisticCart(
-      originalCart,
-    );
     
-    console.log("CART", originalCart, cart);
     const hasItems =
       (cart?.totalQuantity ??
         0) > 0;

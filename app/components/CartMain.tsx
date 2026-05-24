@@ -1,15 +1,16 @@
 //CartMain.tsx
 
-import {useOptimisticCart, type CartReturn} from '@shopify/hydrogen';
+// import {useOptimisticCart, type CartReturn} from '@shopify/hydrogen';
 import {Link} from 'react-router';
 import {useAside} from '~/components/Aside';
 import {CartLineItem, type CartLine} from '~/components/CartLineItem';
 import {CartSummary} from './CartSummary';
+import type { CartApiQueryFragment } from 'storefrontapi.generated';
 
 export type CartLayout = 'page' | 'aside';
 
 export type CartMainProps = {
-  cart: CartReturn | null;
+  cart: CartApiQueryFragment | null;
   layout: CartLayout;
 };
 
@@ -40,7 +41,8 @@ function getLineItemChildrenMap(lines: CartLine[]): LineItemChildrenMap {
 export function CartMain({layout, cart: originalCart}: CartMainProps) {
   // The useOptimisticCart hook applies pending actions to the cart
   // so the user immediately sees feedback when they modify the cart.
-  const cart = useOptimisticCart(originalCart);
+  // const cart = useOptimisticCart(originalCart);
+  const cart = originalCart;
 
   const linesCount = Boolean(cart?.lines?.nodes?.length || 0);
   const withDiscount =

@@ -74,7 +74,10 @@ export function links() {
 export async function loader(args: Route.LoaderArgs) {
   const {context} = args;
 
-  const deferredData = await loadDeferredData(args);
+  // const deferredData = await loadDeferredData(args);
+  const [cart] = await Promise.all([
+    context.cartService.getCart(),
+  ]);
 
   // Await the critical data required to render initial state of the page
   // const criticalData = await loadCriticalData(args);
@@ -82,7 +85,10 @@ export async function loader(args: Route.LoaderArgs) {
   const { storefront, env } = args.context;
 
   return {
-    ...deferredData,
+    cart,
+    isLoggedIn: false,
+    market: context.market,
+    // ...deferredData,
     // ...criticalData,
     publicStoreDomain: env.PUBLIC_STORE_DOMAIN,
     shop: getShopAnalytics({
@@ -128,13 +134,12 @@ export async function loader(args: Route.LoaderArgs) {
  * fetched after the initial page load. If it's unavailable, the page should still 200.
  * Make sure to not throw any errors here, as it will cause the page to 500.
  */
-async function loadDeferredData({ context }: Route.LoaderArgs) {
-  return {
-    cart: context.cartService.getCart(),
-    isLoggedIn: Promise.resolve(false),
-    market: context.market,
-  };
-}
+// async function loadDeferredData({ context }: Route.LoaderArgs) {
+//   return {
+//     // cart: context.cartService.getCart(),
+//     isLoggedIn: Promise.resolve(false),
+//   };
+// }
 
 export function Layout({ children }: { children?: React.ReactNode }) {
   const nonce = useNonce();

@@ -5,7 +5,6 @@ import type {
   CustomGiftGroupedItem,
 } from '~/lib/cart/cart.types';
 import { CustomGiftActions } from './CustomGiftActions';
-import { RemoveCustomGiftButton } from './RemoveCustomGiftButton';
 
 interface Props {
   item:
@@ -115,9 +114,7 @@ export function CustomGiftGroup({
               <CustomGiftActions
                 lineIds={lineIds}
               />
-              <RemoveCustomGiftButton
-                lineIds={lineIds}
-              />
+             
             </div>
           ),
         )}

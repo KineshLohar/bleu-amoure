@@ -1,7 +1,7 @@
 import {
-  useLoaderData,
   data,
   type HeadersFunction,
+  useLoaderData
 } from 'react-router';
 
 import type {
@@ -30,6 +30,9 @@ export const meta:
       },
     ];
   };
+// export function shouldRevalidate() {
+//   return true;
+// }
 
 export const headers:
   HeadersFunction =
@@ -68,9 +71,9 @@ export async function action({
     }
 
     console.log('================ CART ACTION START ================');
-console.log('ACTION:', action);
-console.log('INPUTS:', JSON.stringify(inputs, null, 2));
-console.log('COOKIE:', request.headers.get('cookie'));
+    console.log('ACTION:', action);
+    console.log('INPUTS:', JSON.stringify(inputs, null, 2));
+    console.log('COOKIE:', request.headers.get('cookie'));
 
     let result;
 
@@ -93,10 +96,10 @@ console.log('COOKIE:', request.headers.get('cookie'));
                 }),
               ),
             );
-            console.log(
-              'ACTION RESULT:',
-              JSON.stringify(result, null, 2),
-            );
+        console.log(
+          'ACTION RESULT:',
+          JSON.stringify(result, null, 2),
+        );
         break;
 
       case CartForm.ACTIONS
@@ -114,6 +117,9 @@ console.log('COOKIE:', request.headers.get('cookie'));
                 }),
               ),
             );
+
+            console.log("LINE update", result);
+            
         break;
 
       case CartForm.ACTIONS

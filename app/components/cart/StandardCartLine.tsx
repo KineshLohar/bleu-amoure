@@ -5,7 +5,6 @@ import type {
   CartLineNode,
 } from '~/lib/cart/cart.types';
 import { CartLineActions } from './CartLineActions';
-import { RemoveCartLineButton } from './RemoveCartLineButton';
 
 interface Props {
   line: CartLineNode;
@@ -65,7 +64,6 @@ export function StandardCartLine({
             lineId={line.id}
             quantity={line.quantity}
           />
-          <RemoveCartLineButton lineId={line.id} />
         </div>
       </div>
     </div>

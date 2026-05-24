@@ -1,29 +1,25 @@
 // app/components/cart/CartRenderer.tsx
 
 import {
-    classifyCartLines,
-  } from '~/lib/cart/cart.classifier';
+  classifyCartLines,
+} from '~/lib/cart/cart.classifier';
   
-  import type {
-    CartApiQueryFragment,
-  } from 'storefrontapi.generated';
+    
+  import {
+  StandardCartLine,
+} from './StandardCartLine';
   
   import {
-    StandardCartLine,
-  } from './StandardCartLine';
+  CuratedGiftLine,
+} from './CuratedGiftLine';
   
-  import {
-    CuratedGiftLine,
-  } from './CuratedGiftLine';
-  
-  import {
-    CustomGiftGroup,
-  } from './CustomGiftGroup';
-import type { CartReturn, OptimisticCart } from '@shopify/hydrogen';
+  import type { CartApiQueryFragment } from 'storefrontapi.generated';
+import {
+  CustomGiftGroup,
+} from './CustomGiftGroup';
   
   interface CartRendererProps {
-    cart: OptimisticCart<
-      CartReturn | null>;
+    cart: CartApiQueryFragment | null;
     layout:
       'page' | 'aside';
   }

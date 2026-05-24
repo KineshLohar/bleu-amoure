@@ -1,13 +1,13 @@
 //CartSummary.tsx
 
-import type {CartApiQueryFragment} from 'storefrontapi.generated';
-import type {CartLayout} from '~/components/CartMain';
-import {CartForm, Money, type OptimisticCart} from '@shopify/hydrogen';
-import {useEffect, useId, useRef, useState} from 'react';
-import {useFetcher} from 'react-router';
+import { CartForm, Money } from '@shopify/hydrogen';
+import { useEffect, useId, useRef, useState } from 'react';
+import { useFetcher } from 'react-router';
+import type { CartApiQueryFragment } from 'storefrontapi.generated';
+import type { CartLayout } from '~/components/CartMain';
 
 type CartSummaryProps = {
-  cart: OptimisticCart<CartApiQueryFragment | null>;
+  cart: CartApiQueryFragment | null;
   layout: CartLayout;
 };
 

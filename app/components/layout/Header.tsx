@@ -3,21 +3,23 @@
  * Minimal luxury · Transparent on hero · Mega menu
  */
 
-import {useState, useEffect, useRef, Suspense} from 'react';
-import {Link, useLocation, Await} from 'react-router';
-import {Search, Heart, ShoppingBag, Menu, ChevronDown, User} from 'lucide-react';
-import {useAside} from '../Aside';
-import {MOCK_HEADER, type HeaderData} from '~/data/mock-nav';
+import { useState, useEffect, useRef, Suspense } from 'react';
+import { Link, useLocation, Await } from 'react-router';
+import { Search, Heart, ShoppingBag, Menu, ChevronDown, User } from 'lucide-react';
+import { useAside } from '../Aside';
+import { MOCK_HEADER, type HeaderData } from '~/data/mock-nav';
 import { cn } from '~/lib/utils';
+import type { CartApiQueryFragment } from 'storefrontapi.generated';
+import { useCart } from '../cart/CartContext';
 
 interface HeaderProps {
-  cart: Promise<{totalQuantity: number} | null>;
+  // cart: CartApiQueryFragment | null;
   isLoggedIn: boolean;
   onSearchOpen: () => void;
 }
 
-function CartBadge({count}: {count: number}) {
-  const {open} = useAside();
+function CartBadge({ count }: { count: number }) {
+  const { open } = useAside();
 
   return (
     <button
@@ -35,12 +37,15 @@ function CartBadge({count}: {count: number}) {
   );
 }
 
-export function Header({ cart, isLoggedIn, onSearchOpen}: HeaderProps) {
+export function Header({ isLoggedIn, onSearchOpen }: HeaderProps) {
   const location = useLocation();
+
+  const {cart} = useCart();
+
   const [scrolled, setScrolled] = useState(false);
   const [megaOpen, setMegaOpen] = useState(false);
   const megaTimeout = useRef<ReturnType<typeof setTimeout>>(null!);
-  const {open} = useAside();
+  const { open } = useAside();
 
   const isHomepage = location.pathname === '/';
   const isTransparent = isHomepage && !scrolled;
@@ -48,7 +53,7 @@ export function Header({ cart, isLoggedIn, onSearchOpen}: HeaderProps) {
   useEffect(() => {
     const onScroll = () => setScrolled(window.scrollY > 70);
     onScroll();
-    window.addEventListener('scroll', onScroll, {passive: true});
+    window.addEventListener('scroll', onScroll, { passive: true });
     return () => window.removeEventListener('scroll', onScroll);
   }, []);
 
@@ -74,9 +79,9 @@ export function Header({ cart, isLoggedIn, onSearchOpen}: HeaderProps) {
   return (
     <header
       className={cn('sticky top-0 z-40 h-[72px] flex items-center transition-all duration-300 bg-transparent',
-      scrolled && 'bg-ivory/90 backdrop-blur-xl border-pearl shadow-sm'
+        scrolled && 'bg-ivory/90 backdrop-blur-xl border-pearl shadow-sm'
       )}
-       
+
     >
       <div className="w-full max-w-[1440px] mx-auto px-2 lg:px-12 flex items-center gap-2">
         {/* Mobile menu button */}
@@ -91,16 +96,14 @@ export function Header({ cart, isLoggedIn, onSearchOpen}: HeaderProps) {
         {/* Logo */}
         <Link to="/" className="flex items-baseline gap-1 flex-shrink-0">
           <span
-            className={`font-serif text-2xl font-light tracking-tight leading-none transition-colors ${
-              isTransparent ? 'text-ivory' : 'text-navy-900'
-            }`}
+            className={`font-serif text-2xl font-light tracking-tight leading-none transition-colors ${isTransparent ? 'text-ivory' : 'text-navy-900'
+              }`}
           >
             Bleu
           </span>
           <span
-            className={`font-serif text-2xl font-light tracking-tight leading-none transition-colors ${
-              isTransparent ? 'text-gold-300' : 'text-gold-500'
-            }`}
+            className={`font-serif text-2xl font-light tracking-tight leading-none transition-colors ${isTransparent ? 'text-gold-300' : 'text-gold-500'
+              }`}
           >
             Amoure
           </span>
@@ -211,34 +214,34 @@ export function Header({ cart, isLoggedIn, onSearchOpen}: HeaderProps) {
 
           {/* Account (desktop only) */}
           <Suspense fallback={null}>
-  <Await resolve={isLoggedIn} errorElement={null}>
-    {(loggedIn) => {
-      if (loggedIn) {
-        return (
-          <Link
-            to="/account"
-            aria-label="Account"
-            className="hidden lg:flex w-9 h-9 items-center justify-center rounded-lg transition-colors hover:text-gold-600"
-          >
-            <User size={18} strokeWidth={1.6} />
-          </Link>
-        );
-      }
+            <Await resolve={isLoggedIn} errorElement={null}>
+              {(loggedIn) => {
+                if (loggedIn) {
+                  return (
+                    <Link
+                      to="/account"
+                      aria-label="Account"
+                      className="hidden lg:flex w-9 h-9 items-center justify-center rounded-lg transition-colors hover:text-gold-600"
+                    >
+                      <User size={18} strokeWidth={1.6} />
+                    </Link>
+                  );
+                }
 
-      // Using a standard <a> tag for the login link 
-      // This is the "Nuclear Option" to fix Cross-domain redirect errors
-      return (
-        <a
-          href="/account/login"
-          aria-label="Sign in"
-          className="hidden lg:flex w-9 h-9 items-center justify-center rounded-lg transition-colors hover:text-gold-600"
-        >
-          <User size={18} strokeWidth={1.6} />
-        </a>
-      );
-    }}
-  </Await>
-</Suspense>
+                // Using a standard <a> tag for the login link 
+                // This is the "Nuclear Option" to fix Cross-domain redirect errors
+                return (
+                  <Link
+                    to="/account/login"
+                    aria-label="Sign in"
+                    className="hidden lg:flex w-9 h-9 items-center justify-center rounded-lg transition-colors hover:text-gold-600"
+                  >
+                    <User size={18} strokeWidth={1.6} />
+                  </Link>
+                );
+              }}
+            </Await>
+          </Suspense>
           {/* <Suspense fallback={null}>
             <Await resolve={isLoggedIn} errorElement={null}>
               {(loggedIn) => (
@@ -259,11 +262,13 @@ export function Header({ cart, isLoggedIn, onSearchOpen}: HeaderProps) {
           <div
             className={`w-9 h-9 flex items-center justify-center rounded-lg transition-colors hover:text-gold-600`}
           >
-            <Suspense fallback={<CartBadge count={0} />}>
+            {/* <Suspense fallback={<CartBadge count={0} />}>
               <Await resolve={cart} errorElement={<CartBadge count={0} />}>
-                {(cartData) => <CartBadge count={cartData?.totalQuantity ?? 0} />}
+                {(cartData) => ( */}
+                  <CartBadge count={cart?.totalQuantity ?? 0} />
+                  {/* )}
               </Await>
-            </Suspense>
+            </Suspense> */}
           </div>
         </div>
       </div>

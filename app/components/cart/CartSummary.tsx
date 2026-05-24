@@ -1,10 +1,8 @@
 // app/components/cart/CartSummary.tsx
 
-import type { CartReturn } from '@shopify/hydrogen';
 import {
-    Money,
     CartForm,
-    type OptimisticCart,
+    Money
 } from '@shopify/hydrogen';
 
 import type {
@@ -12,9 +10,7 @@ import type {
 } from 'storefrontapi.generated';
 
 interface Props {
-    cart: OptimisticCart<
-    CartReturn | null
-    >;
+    cart: CartApiQueryFragment | null;
 
     layout:
     | 'page'
