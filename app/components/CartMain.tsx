@@ -1,6 +1,7 @@
-import {useOptimisticCart} from '@shopify/hydrogen';
+//CartMain.tsx
+
+import {useOptimisticCart, type CartReturn} from '@shopify/hydrogen';
 import {Link} from 'react-router';
-import type {CartApiQueryFragment} from 'storefrontapi.generated';
 import {useAside} from '~/components/Aside';
 import {CartLineItem, type CartLine} from '~/components/CartLineItem';
 import {CartSummary} from './CartSummary';
@@ -8,7 +9,7 @@ import {CartSummary} from './CartSummary';
 export type CartLayout = 'page' | 'aside';
 
 export type CartMainProps = {
-  cart: CartApiQueryFragment | null;
+  cart: CartReturn | null;
   layout: CartLayout;
 };
 

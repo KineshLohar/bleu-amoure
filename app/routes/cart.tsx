@@ -1,113 +1,315 @@
-import {useLoaderData, data, type HeadersFunction} from 'react-router';
-import type {Route} from './+types/cart';
-import type {CartQueryDataReturn} from '@shopify/hydrogen';
-import {CartForm} from '@shopify/hydrogen';
-import {CartMain} from '~/components/CartMain';
+import {
+  useLoaderData,
+  data,
+  type HeadersFunction,
+} from 'react-router';
 
-export const meta: Route.MetaFunction = () => {
-  return [{title: `Hydrogen | Cart`}];
-};
+import type {
+  Route,
+} from './+types/cart';
 
-export const headers: HeadersFunction = ({actionHeaders}) => actionHeaders;
+import {
+  CartForm,
+} from '@shopify/hydrogen';
 
-export async function action({request, context}: Route.ActionArgs) {
-  const {cart} = context;
+import {
+  CartMain,
+} from '~/components/CartMain';
 
-  const formData = await request.formData();
+import {
+  CartBusinessError,
+} from '~/lib/cart/cart.errors';
 
-  const {action, inputs} = CartForm.getFormInput(formData);
-
-  if (!action) {
-    throw new Error('No action provided');
-  }
-
-  let status = 200;
-  let result: CartQueryDataReturn;
-
-  switch (action) {
-    case CartForm.ACTIONS.LinesAdd:
-      result = await cart.addLines(inputs.lines);
-      break;
-    case CartForm.ACTIONS.LinesUpdate:
-      result = await cart.updateLines(inputs.lines);
-      break;
-    case CartForm.ACTIONS.LinesRemove:
-      result = await cart.removeLines(inputs.lineIds);
-      break;
-    case CartForm.ACTIONS.DiscountCodesUpdate: {
-      const formDiscountCode = inputs.discountCode;
-
-      // User inputted discount code
-      const discountCodes = (
-        formDiscountCode ? [formDiscountCode] : []
-      ) as string[];
-
-      // Combine discount codes already applied on cart
-      discountCodes.push(...inputs.discountCodes);
-
-      result = await cart.updateDiscountCodes(discountCodes);
-      break;
-    }
-    case CartForm.ACTIONS.GiftCardCodesAdd: {
-      const formGiftCardCode = inputs.giftCardCode;
-
-      const giftCardCodes = (
-        formGiftCardCode ? [formGiftCardCode] : []
-      ) as string[];
-
-      result = await cart.addGiftCardCodes(giftCardCodes);
-      break;
-    }
-    case CartForm.ACTIONS.GiftCardCodesRemove: {
-      const appliedGiftCardIds = inputs.giftCardCodes as string[];
-      result = await cart.removeGiftCardCodes(appliedGiftCardIds);
-      break;
-    }
-    case CartForm.ACTIONS.BuyerIdentityUpdate: {
-      result = await cart.updateBuyerIdentity({
-        ...inputs.buyerIdentity,
-      });
-      break;
-    }
-    default:
-      throw new Error(`${action} cart action is not defined`);
-  }
-
-  const cartId = result?.cart?.id;
-  const headers = cartId ? cart.setCartId(result.cart.id) : new Headers();
-  const {cart: cartResult, errors, warnings} = result;
-
-  const redirectTo = formData.get('redirectTo') ?? null;
-  if (typeof redirectTo === 'string') {
-    status = 303;
-    headers.set('Location', redirectTo);
-  }
-
-  return data(
-    {
-      cart: cartResult,
-      errors,
-      warnings,
-      analytics: {
-        cartId,
+export const meta:
+  Route.MetaFunction =
+  () => {
+    return [
+      {
+        title:
+          'Cart',
       },
-    },
-    {status, headers},
-  );
+    ];
+  };
+
+export const headers:
+  HeadersFunction =
+  ({
+    actionHeaders,
+  }) => actionHeaders;
+
+export async function loader({
+  context,
+}: Route.LoaderArgs) {
+  return await context
+    .cartService
+    .getCart();
 }
 
-export async function loader({context}: Route.LoaderArgs) {
-  const {cart} = context;
-  return await cart.get();
+export async function action({
+  request,
+  context,
+}: Route.ActionArgs) {
+  try {
+    const formData =
+      await request.formData();
+
+    const {
+      action,
+      inputs,
+    } =
+      CartForm.getFormInput(
+        formData,
+      );
+
+    if (!action) {
+      throw new Error(
+        'No cart action provided.',
+      );
+    }
+
+    console.log('================ CART ACTION START ================');
+console.log('ACTION:', action);
+console.log('INPUTS:', JSON.stringify(inputs, null, 2));
+console.log('COOKIE:', request.headers.get('cookie'));
+
+    let result;
+
+    switch (
+    action
+    ) {
+      case CartForm.ACTIONS.LinesAdd:
+        result =
+          await context
+            .cartService
+            .addLines(
+              inputs.lines.map(
+                (line) => ({
+                  merchandiseId:
+                    line.merchandiseId,
+                  quantity:
+                    line.quantity ?? 1,
+                  attributes:
+                    line.attributes ?? [],
+                }),
+              ),
+            );
+            console.log(
+              'ACTION RESULT:',
+              JSON.stringify(result, null, 2),
+            );
+        break;
+
+      case CartForm.ACTIONS
+        .LinesUpdate:
+        result =
+          await context
+            .cartService
+            .updateLines(
+              inputs.lines.map(
+                (line) => ({
+                  lineId:
+                    line.id,
+                  quantity:
+                    line.quantity ?? 1,
+                }),
+              ),
+            );
+        break;
+
+      case CartForm.ACTIONS
+        .LinesRemove:
+        result =
+          await context
+            .cartService
+            .removeLines({
+              lineIds:
+                inputs.lineIds,
+            });
+        break;
+
+      case CartForm.ACTIONS
+        .DiscountCodesUpdate:
+        result =
+          await context
+            .cartService
+            .applyDiscount({
+              discountCodes: [
+                ...(
+                  Array.isArray(
+                    inputs.discountCodes,
+                  )
+                    ? inputs.discountCodes.filter(
+                      (
+                        code,
+                      ): code is string =>
+                        typeof code ===
+                        'string',
+                    )
+                    : []
+                ),
+
+                ...(
+                  typeof inputs.discountCode ===
+                    'string'
+                    ? [
+                      inputs.discountCode,
+                    ]
+                    : []
+                ),
+              ],
+            });
+        break;
+
+      case CartForm.ACTIONS
+        .BuyerIdentityUpdate:
+        const buyer =
+          inputs.buyerIdentity;
+
+        result =
+          await context
+            .cartService
+            .updateBuyerIdentity({
+              countryCode:
+                context.market.country,
+
+              email:
+                buyer?.email ??
+                undefined,
+
+              phone:
+                buyer?.phone ??
+                undefined,
+
+              customerAccessToken:
+                buyer?.customerAccessToken ??
+                undefined,
+            });
+        break;
+
+      default:
+        throw new Error(
+          `Unsupported cart action: ${action}`,
+        );
+    }
+
+    const headers =
+      result?.cart?.id
+        ? context.cart.setCartId(
+          result.cart.id,
+        )
+        : new Headers();
+
+    const redirectTo =
+      formData.get(
+        'redirectTo',
+      );
+
+    if (
+      typeof redirectTo ===
+      'string'
+    ) {
+      headers.set(
+        'Location',
+        redirectTo,
+      );
+
+      return data(
+        {
+          cart:
+            result.cart,
+          errors:
+            result.userErrors ??
+            [],
+          warnings:
+            result.warnings ??
+            [],
+        },
+        {
+          status: 303,
+          headers,
+        },
+      );
+    }
+
+    return data(
+      {
+        cart:
+          result.cart,
+        errors:
+          result.userErrors ??
+          [],
+        warnings:
+          result.warnings ??
+          [],
+      },
+      {
+        headers,
+      },
+    );
+  } catch (
+  error
+  ) {
+    if (
+      error instanceof
+      CartBusinessError
+    ) {
+      return data(
+        {
+          cart: null,
+          errors: [
+            {
+              message:
+                error.message,
+            },
+          ],
+          warnings:
+            [],
+        },
+        {
+          status: 400,
+        },
+      );
+    }
+
+    console.error(
+      error,
+    );
+
+    return data(
+      {
+        cart: null,
+        errors: [
+          {
+            message:
+              'Something went wrong.',
+          },
+        ],
+        warnings:
+          [],
+      },
+      {
+        status: 500,
+      },
+    );
+  }
 }
 
 export default function Cart() {
-  const cart = useLoaderData<typeof loader>();
+  const cart =
+    useLoaderData<
+      typeof loader
+    >();
 
   return (
     <div className="cart">
-      <h1>Cart</h1>
-      <CartMain layout="page" cart={cart} />
+      <h1>
+        Cart
+      </h1>
+
+      <CartMain
+        layout="page"
+        cart={cart}
+      />
     </div>
   );
 }

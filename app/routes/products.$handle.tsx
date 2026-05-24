@@ -60,6 +60,7 @@ export async function loader({
   request,
   params,
 }: Route.LoaderArgs) {
+  console.log("PRODUCT STOREFRONT I18N", context.storefront.i18n);
   const handle =
     params.handle;
 

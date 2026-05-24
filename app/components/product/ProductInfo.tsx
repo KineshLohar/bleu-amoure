@@ -2,9 +2,11 @@
  * PRODUCT INFO — Bleu Amoure
  */
 
+import { CartForm } from '@shopify/hydrogen';
 import { useEffect } from 'react';
 import {
   Link,
+  useFetcher,
   useLocation,
   useNavigate
 } from 'react-router';
@@ -340,11 +342,20 @@ export function ProductInfo({
   product,
 }: ProductInfoProps) {
 
-  const location =
-    useLocation();
+  const location = useLocation();
 
-  const navigate =
-    useNavigate();
+  const navigate = useNavigate();
+
+  const fetcher = useFetcher();
+
+  const selectedVariant = product.selectedVariant;
+
+  console.log("SELECTED VARIANT QUANTITY AVAILBE", selectedVariant?.quantityAvailable);
+  
+
+  const isAdding =
+    fetcher.state !==
+    'idle';
 
   const variant =
     product.selectedVariant;
@@ -538,22 +549,44 @@ export function ProductInfo({
 
       {/* CTA placeholder */}
       <div className="space-y-4">
-        <button
-          disabled={
-            !variant?.availableForSale
-          }
-          className="w-full py-4 rounded-full bg-navy-900 text-ivory disabled:opacity-40 disabled:cursor-not-allowed transition-all cursor-pointer"
-          style={{
-            fontSize:
-              '0.82rem',
-            letterSpacing:
-              '0.08em',
-            textTransform:
-              'uppercase',
+        <CartForm
+          route="/cart"
+          action={CartForm.ACTIONS.LinesAdd}
+          inputs={{
+            lines: selectedVariant?.id
+              ? [
+                {
+                  merchandiseId:
+                    selectedVariant.id,
+                  quantity: 1,
+                },
+              ]
+              : [],
           }}
         >
-          Add to Bag
-        </button>
+          {(fetcher) => (
+            <button
+              type="submit"
+              disabled={
+                !variant?.availableForSale ||
+                fetcher.state !== 'idle'
+              }
+              className="w-full py-4 rounded-full bg-navy-900 text-ivory disabled:opacity-40 disabled:cursor-not-allowed transition-all cursor-pointer"
+              style={{
+                fontSize:
+                  '0.82rem',
+                letterSpacing:
+                  '0.08em',
+                textTransform:
+                  'uppercase',
+              }}
+            >
+              {fetcher.state !== 'idle'
+                ? 'Adding...'
+                : 'Add to Bag'}
+            </button>
+          )}
+        </CartForm>
 
         <button
           className="w-full py-4 rounded-full border border-black/10 hover:border-black/20 transition-all cursor-pointer"
@@ -568,9 +601,36 @@ export function ProductInfo({
         >
           Save for Later
         </button>
+
+        {/* <CartForm
+          route="/cart"
+          action={CartForm.ACTIONS.LinesAdd}
+          inputs={{
+            lines: selectedVariant?.id
+              ? [
+                {
+                  merchandiseId:
+                    selectedVariant.id,
+                  quantity: 1,
+                },
+              ]
+              : [],
+          }}
+        >
+          <input
+            type="hidden"
+            name="redirectTo"
+            value="/cart"
+          />
+
+          {(fetcher) => (
+            <button type="submit">
+              Buy Now
+            </button>
+          )}
+        </CartForm> */}
       </div>
 
-      {/* Description */}
       <div>
         <h3
           className="font-serif text-navy-900 mb-4"

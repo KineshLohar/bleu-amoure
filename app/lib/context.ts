@@ -1,6 +1,8 @@
-import {createHydrogenContext} from '@shopify/hydrogen';
-import {AppSession} from '~/lib/session';
-import {CART_QUERY_FRAGMENT} from '~/lib/fragments';
+import { cartGetIdDefault, cartSetIdDefault, createHydrogenContext } from '@shopify/hydrogen';
+import { AppSession } from '~/lib/session';
+import { resolveMarket, type MarketContext } from './cart/market.server';
+import { createCartService } from './cart/cart.server';
+import { CART_QUERY_FRAGMENT } from './cart/cart.fragments';
 
 // Define the additional context object
 const additionalContext = {
@@ -15,7 +17,12 @@ const additionalContext = {
 type AdditionalContextType = typeof additionalContext;
 
 declare global {
-  interface HydrogenAdditionalContext extends AdditionalContextType {}
+  interface HydrogenAdditionalContext extends AdditionalContextType {
+    market: MarketContext;
+    cartService: ReturnType<
+      typeof createCartService
+    >;
+  }
 }
 
 /**
@@ -40,6 +47,19 @@ export async function createHydrogenRouterContext(
     AppSession.init(request, [env.SESSION_SECRET]),
   ]);
 
+  // const country =
+  // request.headers.get(
+  //   'cf-ipcountry',
+  // ) ||
+  // // env.PUBLIC_STORE_COUNTRY_CODE! ||
+  // 'IN';
+
+  const market =
+    await resolveMarket(
+      request,
+      env,
+    );
+
   const hydrogenContext = createHydrogenContext(
     {
       env,
@@ -48,17 +68,45 @@ export async function createHydrogenRouterContext(
       waitUntil,
       session,
       // Or detect from URL path based on locale subpath, cookies, or any other strategy
-      i18n: {language: 'EN', country: 'US'},
-      cart: {
-        queryFragment: CART_QUERY_FRAGMENT,
+      i18n: {
+        language: market.language,
+        country: market.country,
       },
-      customerAccount :{
-      authUrl: env.PUBLIC_CUSTOMER_ACCOUNT_API_URL,
-      useCustomAuthDomain: true
-      }
+      cart: {
+        queryFragment:
+          CART_QUERY_FRAGMENT,
+
+        getId:
+          cartGetIdDefault(
+            request.headers,
+          ),
+
+        setId:
+          cartSetIdDefault({
+            maxage:
+              60 *
+              60 *
+              24 *
+              365,
+          }),
+      },
     },
     additionalContext,
   );
+  const cartService =
+    createCartService({
+      storefront:
+        hydrogenContext.storefront,
+      cart:
+        hydrogenContext.cart,
+      market,
+    });
 
-  return hydrogenContext;
+    hydrogenContext.market =
+    market;
+  
+  hydrogenContext.cartService =
+    cartService;
+    
+  return hydrogenContext
 }

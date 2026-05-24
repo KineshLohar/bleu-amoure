@@ -33,12 +33,11 @@ type ReviewApiResponse = {
 };
 
 export function BuilderStep5Review() {
-  const {
-    state,
-  } = useGiftBuilder();
+  const { state, resetBuilder } = useGiftBuilder();
 
-  const fetcher =
-    useFetcher<ReviewApiResponse>();
+  const fetcher = useFetcher<ReviewApiResponse>();
+
+  const isAdding = fetcher.state !== "idle";
 
   const payload =
     useMemo(
@@ -91,6 +90,17 @@ export function BuilderStep5Review() {
     state.message,
   ]);
 
+  useEffect(() => {
+    if (
+      fetcher.data
+    ) {
+      resetBuilder();
+    }
+  }, [
+    fetcher.data,
+    resetBuilder,
+  ]);
+
   const loading =
     fetcher.state !==
     'idle';
@@ -102,6 +112,39 @@ export function BuilderStep5Review() {
   const error =
     fetcher.data
       ?.error;
+
+  function handleAddGiftToCart() {
+    fetcher.submit(
+      {
+        selectedVariantIds:
+          JSON.stringify(
+            state.selectedVariantIds,
+          ),
+
+        packagingId:
+          state.packagingId ?? '',
+
+        recipientName:
+          state.recipientName,
+
+        senderName:
+          state.senderName,
+
+        message:
+          state.message,
+
+        occasionId:
+          state.occasionId ?? '',
+      },
+      {
+        method: 'post',
+        action:
+          '/api/cart/add-custom-gift',
+        encType:
+          'application/json',
+      },
+    );
+  }
 
   if (
     loading &&
@@ -329,23 +372,23 @@ export function BuilderStep5Review() {
                 {review
                   .packaging
                   .image && (
-                  <div className="w-28 h-28 rounded-xl overflow-hidden flex-shrink-0">
-                    <img
-                      src={
-                        review
-                          .packaging
-                          .image
-                          .url
-                      }
-                      alt={
-                        review
-                          .packaging
-                          .name
-                      }
-                      className="w-full h-full object-cover"
-                    />
-                  </div>
-                )}
+                    <div className="w-28 h-28 rounded-xl overflow-hidden flex-shrink-0">
+                      <img
+                        src={
+                          review
+                            .packaging
+                            .image
+                            .url
+                        }
+                        alt={
+                          review
+                            .packaging
+                            .name
+                        }
+                        className="w-full h-full object-cover"
+                      />
+                    </div>
+                  )}
 
                 <div>
                   <h3
@@ -398,77 +441,77 @@ export function BuilderStep5Review() {
           {(review.message ||
             review.senderName ||
             review.recipientName) && (
-            <section>
-              <p
-                className="font-sans text-ink-muted mb-5"
-                style={{
-                  fontSize:
-                    '0.7rem',
-                  letterSpacing:
-                    '0.14em',
-                  textTransform:
-                    'uppercase',
-                }}
-              >
-                Gift Note
-              </p>
+              <section>
+                <p
+                  className="font-sans text-ink-muted mb-5"
+                  style={{
+                    fontSize:
+                      '0.7rem',
+                    letterSpacing:
+                      '0.14em',
+                    textTransform:
+                      'uppercase',
+                  }}
+                >
+                  Gift Note
+                </p>
 
-              <div className="bg-white rounded-2xl border border-pearl p-8">
-                {review.recipientName && (
-                  <p
-                    className="font-sans text-navy-900 mb-5"
-                    style={{
-                      fontSize:
-                        '0.85rem',
-                    }}
-                  >
-                    To:{' '}
-                    <strong>
-                      {
-                        review
-                          .recipientName
-                      }
-                    </strong>
-                  </p>
-                )}
-
-                {review.message && (
-                  <p
-                    className="font-serif text-navy-900/70 italic font-light leading-relaxed"
-                    style={{
-                      fontSize:
-                        '1.05rem',
-                      lineHeight:
-                        1.9,
-                    }}
-                  >
-                    &ldquo;
-                    {
-                      review.message
-                    }
-                    &rdquo;
-                  </p>
-                )}
-
-                {review.senderName && (
-                  <div className="mt-8 pt-5 border-t border-pearl">
+                <div className="bg-white rounded-2xl border border-pearl p-8">
+                  {review.recipientName && (
                     <p
-                      className="font-sans text-ink-muted"
+                      className="font-sans text-navy-900 mb-5"
                       style={{
                         fontSize:
-                          '0.8rem',
+                          '0.85rem',
                       }}
                     >
-                      From{' '}
-                      {
-                        review.senderName
-                      }
+                      To:{' '}
+                      <strong>
+                        {
+                          review
+                            .recipientName
+                        }
+                      </strong>
                     </p>
-                  </div>
-                )}
-              </div>
-            </section>
-          )}
+                  )}
+
+                  {review.message && (
+                    <p
+                      className="font-serif text-navy-900/70 italic font-light leading-relaxed"
+                      style={{
+                        fontSize:
+                          '1.05rem',
+                        lineHeight:
+                          1.9,
+                      }}
+                    >
+                      &ldquo;
+                      {
+                        review.message
+                      }
+                      &rdquo;
+                    </p>
+                  )}
+
+                  {review.senderName && (
+                    <div className="mt-8 pt-5 border-t border-pearl">
+                      <p
+                        className="font-sans text-ink-muted"
+                        style={{
+                          fontSize:
+                            '0.8rem',
+                        }}
+                      >
+                        From{' '}
+                        {
+                          review.senderName
+                        }
+                      </p>
+                    </div>
+                  )}
+                </div>
+              </section>
+            )}
         </div>
 
         {/* RIGHT */}
@@ -535,6 +578,8 @@ export function BuilderStep5Review() {
             </div>
 
             <button
+              onClick={handleAddGiftToCart}
+              disabled={isAdding}
               className={cn(
                 'w-full py-4 rounded-2xl bg-gold-500 hover:bg-gold-400 text-navy-900 font-sans font-semibold transition-all duration-300 hover:-translate-y-0.5',
               )}
@@ -547,7 +592,9 @@ export function BuilderStep5Review() {
                   'uppercase',
               }}
             >
-              Add Gift To Cart
+              {isAdding
+                ? 'Adding Gift...'
+                : 'Add Gift To Cart'}
             </button>
 
             <Link

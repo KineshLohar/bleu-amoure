@@ -3,10 +3,11 @@
  * Main layout wrapper with Aside.Provider for cart/mobile/search
  */
 
+import type { CartReturn } from '@shopify/hydrogen';
 import { Suspense, useState } from 'react';
 import { Await, useLocation } from 'react-router';
-import type { HeaderData } from '~/data/mock-nav';
 import { Aside } from '../Aside';
+import { CartMain } from '../cart/CartMain';
 import { AnnouncementBar } from './AnnouncementBar';
 import { Footer } from './Footer';
 import { Header } from './Header';
@@ -14,14 +15,13 @@ import { MobileNav } from './MobileNav';
 import { SearchOverlay } from './SearchOverlay';
 
 interface PageLayoutProps {
-  header: HeaderData;
   // footer: Promise<FooterData | null>;
-  cart: Promise<{ totalQuantity: number } | null>;
-  isLoggedIn: Promise<boolean>;
+  cart: Promise<CartReturn | null>;
+  isLoggedIn: boolean;
   children: React.ReactNode;
 }
 
-export function PageLayout({ header, cart, isLoggedIn, children }: PageLayoutProps) {
+export function PageLayout({ cart, isLoggedIn, children }: PageLayoutProps) {
   const [searchOpen, setSearchOpen] = useState(false);
 
   const location = useLocation();
@@ -43,7 +43,6 @@ export function PageLayout({ header, cart, isLoggedIn, children }: PageLayoutPro
 
         {!isAccountRoute && (
           <Header
-            header={header}
             cart={cart}
             isLoggedIn={isLoggedIn}
             onSearchOpen={() => setSearchOpen(true)}
@@ -72,7 +71,7 @@ export function PageLayout({ header, cart, isLoggedIn, children }: PageLayoutPro
         <Suspense fallback={<div className="p-6">Loading...</div>}>
           <Await resolve={isLoggedIn} errorElement={null}>
             {(loggedIn) => (
-              <MobileNav menuItems={header.menu?.items ?? []} isLoggedIn={!!loggedIn} />
+              <MobileNav isLoggedIn={!!loggedIn} />
             )}
           </Await>
         </Suspense>
@@ -103,8 +102,17 @@ export function PageLayout({ header, cart, isLoggedIn, children }: PageLayoutPro
           }
         >
           <Await resolve={cart} errorElement={<CartError />}>
-            {(cartData) => (
-              <div className="p-6">
+            {(cartData) => {
+              console.log("RESOLVED CART", cartData);
+              
+              return (
+              <>
+                <CartMain
+                  layout="aside"
+                  cart={cartData}
+                />
+
+                {/* <div className="p-6">
                 {!cartData || cartData.totalQuantity === 0 ? (
                   <div className="text-center py-12">
                     <p className="text-ink-soft mb-4">Your cart is empty</p>
@@ -121,29 +129,15 @@ export function PageLayout({ header, cart, isLoggedIn, children }: PageLayoutPro
                       {cartData.totalQuantity} {cartData.totalQuantity === 1 ? 'item' : 'items'} in
                       cart
                     </p>
-                    {/* Cart items will be rendered here by CartMain component */}
                   </div>
                 )}
-              </div>
-            )}
+              </div> */}
+              </>
+            )}}
           </Await>
         </Suspense>
       </Aside>
     </Aside.Provider>
-  );
-}
-
-function FooterFallback() {
-  return (
-    <footer className="bg-navy-950 py-12 text-center border-t border-gold-500/10">
-      <div className="font-serif text-xl text-ivory mb-2">
-        <span>Bleu</span>
-        <span className="text-gold-400 ml-1">Amoure</span>
-      </div>
-      <p className="text-ivory/30 text-sm">
-        © {new Date().getFullYear()} Bleu Amoure. All rights reserved.
-      </p>
-    </footer>
   );
 }
 
@@ -155,9 +149,19 @@ function CartError() {
   );
 }
 
-
-
-
+// function FooterFallback() {
+//   return (
+//     <footer className="bg-navy-950 py-12 text-center border-t border-gold-500/10">
+//       <div className="font-serif text-xl text-ivory mb-2">
+//         <span>Bleu</span>
+//         <span className="text-gold-400 ml-1">Amoure</span>
+//       </div>
+//       <p className="text-ivory/30 text-sm">
+//         © {new Date().getFullYear()} Bleu Amoure. All rights reserved.
+//       </p>
+//     </footer>
+//   );
+// }
 
 
 

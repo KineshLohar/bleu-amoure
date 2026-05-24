@@ -7,14 +7,14 @@ import {useState} from 'react';
 import {Link} from 'react-router';
 import {ChevronDown, ChevronRight, User, Package, Heart} from 'lucide-react';
 import {useAside} from '../Aside';
-import type {MenuItem} from '~/data/mock-nav';
+import {MOCK_HEADER, type MenuItem} from '~/data/mock-nav';
 
 interface MobileNavProps {
-  menuItems: MenuItem[];
   isLoggedIn: boolean;
 }
 
-export function MobileNav({menuItems, isLoggedIn}: MobileNavProps) {
+export function MobileNav({ isLoggedIn}: MobileNavProps) {
+  const menuItems = MOCK_HEADER?.menu?.items ?? []
   const {close} = useAside();
   const [openGroup, setOpenGroup] = useState<string | null>(null);
 

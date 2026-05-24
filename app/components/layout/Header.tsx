@@ -7,13 +7,12 @@ import {useState, useEffect, useRef, Suspense} from 'react';
 import {Link, useLocation, Await} from 'react-router';
 import {Search, Heart, ShoppingBag, Menu, ChevronDown, User} from 'lucide-react';
 import {useAside} from '../Aside';
-import type {HeaderData} from '~/data/mock-nav';
+import {MOCK_HEADER, type HeaderData} from '~/data/mock-nav';
 import { cn } from '~/lib/utils';
 
 interface HeaderProps {
-  header: HeaderData;
   cart: Promise<{totalQuantity: number} | null>;
-  isLoggedIn: Promise<boolean>;
+  isLoggedIn: boolean;
   onSearchOpen: () => void;
 }
 
@@ -36,7 +35,7 @@ function CartBadge({count}: {count: number}) {
   );
 }
 
-export function Header({header, cart, isLoggedIn, onSearchOpen}: HeaderProps) {
+export function Header({ cart, isLoggedIn, onSearchOpen}: HeaderProps) {
   const location = useLocation();
   const [scrolled, setScrolled] = useState(false);
   const [megaOpen, setMegaOpen] = useState(false);
@@ -65,7 +64,7 @@ export function Header({header, cart, isLoggedIn, onSearchOpen}: HeaderProps) {
     megaTimeout.current = setTimeout(() => setMegaOpen(false), 160);
   };
 
-  const menuItems = header.menu?.items ?? [];
+  const menuItems = MOCK_HEADER.menu?.items ?? [];
   const collectionsItem = menuItems.find((i) => i.title === 'Collections');
   const otherItems = menuItems.filter((i) => i.title !== 'Collections');
 

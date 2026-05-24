@@ -7,6 +7,7 @@
  */
 
 import { useState } from 'react';
+import { useFetcher } from 'react-router';
 import type { GiftBoxModel } from '~/lib/gift/gift.types';
 import { cn, formatPrice } from '~/lib/utils';
 
@@ -16,8 +17,31 @@ interface CuratedBoxCardProps {
   onView: (box: GiftBoxModel) => void;
 }
 
-export function CuratedBoxCard({box, index, onView}: CuratedBoxCardProps) {
+export function CuratedBoxCard({ box, index, onView }: CuratedBoxCardProps) {
+  const fetcher = useFetcher();
   const [hovered, setHovered] = useState(false);
+
+  const isAdding =
+    fetcher.state !==
+    'idle';
+
+  function handleGiftThis() {
+    fetcher.submit(
+      {
+        giftMetaobjectId:
+          box.id,
+      },
+      {
+        method: 'post',
+        action:
+          '/api/cart/add-curated-gift',
+        encType:
+          'application/json',
+      },
+    );
+  }
+
+
 
   return (
     <article
@@ -30,7 +54,7 @@ export function CuratedBoxCard({box, index, onView}: CuratedBoxCardProps) {
       {/* ── Image block ─────────────────────────────────────────── */}
       <div
         className="relative overflow-hidden rounded-2xl mb-5 cursor-pointer"
-        style={{aspectRatio: '3/4'}}
+        style={{ aspectRatio: '3/4' }}
         onMouseEnter={() => setHovered(true)}
         onMouseLeave={() => setHovered(false)}
         onClick={() => onView(box)}
@@ -50,7 +74,7 @@ export function CuratedBoxCard({box, index, onView}: CuratedBoxCardProps) {
               ? 'opacity-0 scale-[1.04]'
               : 'opacity-100 scale-100',
           )}
-          style={{transitionTimingFunction: 'cubic-bezier(0.16,1,0.3,1)'}}
+          style={{ transitionTimingFunction: 'cubic-bezier(0.16,1,0.3,1)' }}
         />
 
         {/* Open box image — reveals on hover */}
@@ -64,7 +88,7 @@ export function CuratedBoxCard({box, index, onView}: CuratedBoxCardProps) {
               ? 'opacity-100 scale-100'
               : 'opacity-0 scale-[1.04]',
           )}
-          style={{transitionTimingFunction: 'cubic-bezier(0.16,1,0.3,1)'}}
+          style={{ transitionTimingFunction: 'cubic-bezier(0.16,1,0.3,1)' }}
         />
 
         {/* Gradient — heavier at bottom for text legibility */}
@@ -114,7 +138,7 @@ export function CuratedBoxCard({box, index, onView}: CuratedBoxCardProps) {
                 ? 'opacity-100 translate-y-0'
                 : 'opacity-0 translate-y-3',
             )}
-            style={{transitionTimingFunction: 'cubic-bezier(0.16,1,0.3,1)'}}
+            style={{ transitionTimingFunction: 'cubic-bezier(0.16,1,0.3,1)' }}
           >
             <p
               className="font-sans text-gold-400/80 mb-2"
@@ -130,7 +154,7 @@ export function CuratedBoxCard({box, index, onView}: CuratedBoxCardProps) {
               <p
                 key={item.id}
                 className="font-sans text-ivory/70 leading-relaxed"
-                style={{fontSize: '0.8rem'}}
+                style={{ fontSize: '0.8rem' }}
               >
                 — {item.title}
               </p>
@@ -138,7 +162,7 @@ export function CuratedBoxCard({box, index, onView}: CuratedBoxCardProps) {
             {box.includedProducts.length > 3 && (
               <p
                 className="font-sans text-ivory/40 mt-1"
-                style={{fontSize: '0.75rem'}}
+                style={{ fontSize: '0.75rem' }}
               >
                 + {box.includedProducts.length - 3} more inside
               </p>
@@ -148,7 +172,7 @@ export function CuratedBoxCard({box, index, onView}: CuratedBoxCardProps) {
           {/* Occasion label — always visible */}
           <p
             className="font-sans text-ivory/65 capitalize mb-1.5"
-            style={{fontSize: '0.8rem', letterSpacing: '0.08em'}}
+            style={{ fontSize: '0.8rem', letterSpacing: '0.08em' }}
           >
             {box.occasion}
           </p>
@@ -156,7 +180,7 @@ export function CuratedBoxCard({box, index, onView}: CuratedBoxCardProps) {
           {/* Box name */}
           <h3
             className="font-serif text-ivory font-light leading-tight group-hover:text-gold-200 transition-colors duration-300"
-            style={{fontSize: 'clamp(1.125rem, 1.8vw, 1.5rem)', lineHeight: 1.15}}
+            style={{ fontSize: 'clamp(1.125rem, 1.8vw, 1.5rem)', lineHeight: 1.15 }}
           >
             {box.title}
           </h3>
@@ -169,7 +193,7 @@ export function CuratedBoxCard({box, index, onView}: CuratedBoxCardProps) {
               'h-full w-full bg-gradient-to-r from-gold-500 via-gold-300 to-gold-500 transition-transform duration-500',
               hovered ? 'translate-x-0' : '-translate-x-full',
             )}
-            style={{transitionTimingFunction: 'cubic-bezier(0.16,1,0.3,1)'}}
+            style={{ transitionTimingFunction: 'cubic-bezier(0.16,1,0.3,1)' }}
           />
         </div>
       </div>
@@ -179,7 +203,7 @@ export function CuratedBoxCard({box, index, onView}: CuratedBoxCardProps) {
         {/* Tagline */}
         <p
           className="font-serif text-navy-900/55 font-light italic mb-4"
-          style={{fontSize: '0.9rem', lineHeight: 1.5}}
+          style={{ fontSize: '0.9rem', lineHeight: 1.5 }}
         >
           &ldquo;{box.tagline}&rdquo;
         </p>
@@ -188,7 +212,7 @@ export function CuratedBoxCard({box, index, onView}: CuratedBoxCardProps) {
         <div className="flex items-center justify-between mb-4">
           <span
             className="font-sans font-semibold text-navy-900"
-            style={{fontSize: '1rem'}}
+            style={{ fontSize: '1rem' }}
           >
             {formatPrice(box.totalPrice)}
           </span>
@@ -196,7 +220,7 @@ export function CuratedBoxCard({box, index, onView}: CuratedBoxCardProps) {
           {!box.availableForSale && (
             <span
               className="font-sans text-ink-muted"
-              style={{fontSize: '0.75rem', letterSpacing: '0.06em'}}
+              style={{ fontSize: '0.75rem', letterSpacing: '0.06em' }}
             >
               Sold Out
             </span>
@@ -219,7 +243,8 @@ export function CuratedBoxCard({box, index, onView}: CuratedBoxCardProps) {
 
           {/* Gift This */}
           <button
-            onClick={() => onView(box)}
+            // onClick={() => onView(box)}
+            onClick={handleGiftThis}
             disabled={!box.availableForSale}
             className={cn(
               'flex-1 py-3 rounded-xl font-sans transition-all duration-300',
@@ -233,7 +258,7 @@ export function CuratedBoxCard({box, index, onView}: CuratedBoxCardProps) {
               textTransform: 'uppercase',
             }}
           >
-            {box.availableForSale ? 'Gift This' : 'Sold Out'}
+            {box.availableForSale ? (isAdding ? "Adding..." :'Gift This') : 'Sold Out'}
           </button>
         </div>
       </div>
