@@ -2,7 +2,7 @@
  * PRODUCT INFO — Bleu Amoure
  */
 
-import { CartForm } from '@shopify/hydrogen';
+import { Trash2 } from 'lucide-react';
 import { useEffect } from 'react';
 import {
   Link,
@@ -17,6 +17,8 @@ import type {
   ProductOptionModel,
 } from '~/lib/product/detail/product.detail.types';
 import { formatPrice } from '~/lib/utils';
+import { useCart } from '../cart/CartContext';
+import { CartForm } from '@shopify/hydrogen';
 
 interface ProductInfoProps {
   product: ProductDetailModel;
@@ -343,22 +345,24 @@ export function ProductInfo({
 }: ProductInfoProps) {
 
   const location = useLocation();
-
   const navigate = useNavigate();
-
   const fetcher = useFetcher();
 
+  const { cart, setCart } = useCart();
+
   const selectedVariant = product.selectedVariant;
-
-  console.log("SELECTED VARIANT QUANTITY AVAILBE", selectedVariant?.quantityAvailable);
-  
-
-  const isAdding =
-    fetcher.state !==
-    'idle';
-
   const variant =
     product.selectedVariant;
+
+  const existingLine =
+    cart?.lines.nodes.find(
+      (line) =>
+        line.merchandise.id ===
+        selectedVariant?.id,
+    ) ?? null;
+
+  const existingQty =
+    existingLine?.quantity ?? 0;
 
   useEffect(() => {
     if (!variant) {
@@ -403,6 +407,112 @@ export function ProductInfo({
     navigate,
   ]);
 
+  useEffect(() => {
+    if (fetcher.data?.cart) {
+      setCart(fetcher.data.cart);
+      console.log("FETCHER CART", fetcher.data);
+
+    }
+  }, [fetcher.data, setCart]);
+
+  function submitCartAction(
+    action: string,
+    inputs: unknown,
+  ) {
+    const formData =
+      new FormData();
+
+    formData.append(
+      CartForm.INPUT_NAME,
+      JSON.stringify({
+        action,
+        inputs,
+      }),
+    );
+
+    fetcher.submit(formData, {
+      method: 'post',
+      action: '/cart',
+    });
+  }
+
+  function addToCart() {
+    if (!selectedVariant?.id) {
+      return;
+    }
+
+    submitCartAction(
+      CartForm.ACTIONS.LinesAdd,
+      {
+        lines: [
+          {
+            merchandiseId:
+              selectedVariant.id,
+            quantity: 1,
+          },
+        ],
+      },
+    );
+  }
+
+  function increaseQty() {
+    if (!existingLine) {
+      return;
+    }
+
+    submitCartAction(
+      CartForm.ACTIONS.LinesUpdate,
+      {
+        lines: [
+          {
+            id: existingLine.id,
+            quantity:
+              existingQty + 1,
+          },
+        ],
+      },
+    );
+  }
+
+  function decreaseQty() {
+    if (!existingLine) {
+      return;
+    }
+
+    if (existingQty <= 1) {
+      removeLine();
+      return;
+    }
+
+    submitCartAction(
+      CartForm.ACTIONS.LinesUpdate,
+      {
+        lines: [
+          {
+            id: existingLine.id,
+            quantity:
+              existingQty - 1,
+          },
+        ],
+      },
+    );
+  }
+
+  function removeLine() {
+    if (!existingLine) {
+      return;
+    }
+
+    submitCartAction(
+      CartForm.ACTIONS.LinesRemove,
+      {
+        lineIds: [
+          existingLine.id,
+        ],
+      },
+    );
+  }
+
   const price =
     variant?.price ??
     null;
@@ -427,6 +537,8 @@ export function ProductInfo({
   const hasVariants =
     product.options.length >
     0;
+
+
 
   return (
     <div className="space-y-6">
@@ -547,88 +659,85 @@ export function ProductInfo({
         </div>
       )}
 
-      {/* CTA placeholder */}
       <div className="space-y-4">
-        <CartForm
-          route="/cart"
-          action={CartForm.ACTIONS.LinesAdd}
-          inputs={{
-            lines: selectedVariant?.id
-              ? [
-                {
-                  merchandiseId:
-                    selectedVariant.id,
-                  quantity: 1,
-                },
-              ]
-              : [],
-          }}
-        >
-          {(fetcher) => (
+        {!existingLine ? (
+          <button
+            type="button"
+            onClick={addToCart}
+            disabled={
+              !variant?.availableForSale ||
+              fetcher.state !== 'idle'
+            }
+            className="w-full py-4 rounded-full bg-navy-900 text-ivory disabled:opacity-40 disabled:cursor-not-allowed transition-all cursor-pointer"
+            style={{
+              fontSize: '0.82rem',
+              letterSpacing: '0.08em',
+              textTransform: 'uppercase',
+            }}
+          >
+            {fetcher.state !== 'idle'
+              ? 'Adding...'
+              : 'Add to Bag'}
+          </button>
+        ) : (
+          <div className="flex items-center justify-center gap-4">
             <button
-              type="submit"
+              type="button"
+              onClick={decreaseQty}
               disabled={
-                !variant?.availableForSale ||
                 fetcher.state !== 'idle'
               }
-              className="w-full py-4 rounded-full bg-navy-900 text-ivory disabled:opacity-40 disabled:cursor-not-allowed transition-all cursor-pointer"
+              className="w-12 h-12 rounded-full border border-black/10 hover:border-black/20 transition-all disabled:opacity-40"
+            >
+              −
+            </button>
+
+            <span
+              className="min-w-[40px] text-center font-sans text-navy-900"
               style={{
-                fontSize:
-                  '0.82rem',
-                letterSpacing:
-                  '0.08em',
-                textTransform:
-                  'uppercase',
+                fontSize: '1rem',
               }}
             >
-              {fetcher.state !== 'idle'
-                ? 'Adding...'
-                : 'Add to Bag'}
+              {existingQty}
+            </span>
+
+            <button
+              type="button"
+              onClick={increaseQty}
+              disabled={
+                fetcher.state !== 'idle'
+              }
+              className="w-12 h-12 rounded-full border border-black/10 hover:border-black/20 transition-all disabled:opacity-40"
+            >
+              +
             </button>
-          )}
-        </CartForm>
+
+            <button
+              type="button"
+              onClick={removeLine}
+              disabled={
+                fetcher.state !== 'idle'
+              }
+              className="w-12 h-12 rounded-full border border-red-200 text-red-500 hover:bg-red-50 transition-all disabled:opacity-40"
+            >
+              <Trash2
+                size={18}
+                className="mx-auto"
+              />
+            </button>
+          </div>
+        )}
 
         <button
           className="w-full py-4 rounded-full border border-black/10 hover:border-black/20 transition-all cursor-pointer"
           style={{
-            fontSize:
-              '0.82rem',
-            letterSpacing:
-              '0.08em',
-            textTransform:
-              'uppercase',
+            fontSize: '0.82rem',
+            letterSpacing: '0.08em',
+            textTransform: 'uppercase',
           }}
         >
           Save for Later
         </button>
-
-        {/* <CartForm
-          route="/cart"
-          action={CartForm.ACTIONS.LinesAdd}
-          inputs={{
-            lines: selectedVariant?.id
-              ? [
-                {
-                  merchandiseId:
-                    selectedVariant.id,
-                  quantity: 1,
-                },
-              ]
-              : [],
-          }}
-        >
-          <input
-            type="hidden"
-            name="redirectTo"
-            value="/cart"
-          />
-
-          {(fetcher) => (
-            <button type="submit">
-              Buy Now
-            </button>
-          )}
-        </CartForm> */}
       </div>
 
       <div>
