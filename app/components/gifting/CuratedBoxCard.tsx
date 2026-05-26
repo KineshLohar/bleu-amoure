@@ -150,7 +150,7 @@ export function CuratedBoxCard({ box, index, onView }: CuratedBoxCardProps) {
             >
               Includes
             </p>
-            {box.includedProducts.slice(0, 3).map((item) => (
+            {box.includedVariants.slice(0, 3).map((item) => (
               <p
                 key={item.id}
                 className="font-sans text-ivory/70 leading-relaxed"
@@ -159,12 +159,12 @@ export function CuratedBoxCard({ box, index, onView }: CuratedBoxCardProps) {
                 — {item.title}
               </p>
             ))}
-            {box.includedProducts.length > 3 && (
+            {box.includedVariants.length > 3 && (
               <p
                 className="font-sans text-ivory/40 mt-1"
                 style={{ fontSize: '0.75rem' }}
               >
-                + {box.includedProducts.length - 3} more inside
+                + {box.includedVariants.length - 3} more inside
               </p>
             )}
           </div>
@@ -242,7 +242,7 @@ export function CuratedBoxCard({ box, index, onView }: CuratedBoxCardProps) {
           </button>
 
           {/* Gift This */}
-          <button
+          {/* <button
             // onClick={() => onView(box)}
             onClick={handleGiftThis}
             disabled={!box.availableForSale}
@@ -259,7 +259,7 @@ export function CuratedBoxCard({ box, index, onView }: CuratedBoxCardProps) {
             }}
           >
             {box.availableForSale ? (isAdding ? "Adding..." :'Gift This') : 'Sold Out'}
-          </button>
+          </button> */}
         </div>
       </div>
 

@@ -1,34 +1,19 @@
-/**
- * BOX DETAIL DRAWER — Bleu Amoure
- *
- * Right-side drawer for a curated gift box.
- * Shows: image, full includes, packaging upgrade, message input, add to cart.
- *
- * Opens from CuratedBoxCard "View Details" / "Gift This".
- * Escape key closes. Backdrop click closes. Body scroll locked.
- */
 
-import { Check, ShoppingBag, X } from 'lucide-react';
+import { X } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import type { GiftBoxModel } from '~/lib/gift/gift.types';
 import { cn, formatPrice } from '~/lib/utils';
+import { AddCuratedGiftButton } from '../cart/AddCuratedGiftCart';
 
 interface BoxDetailDrawerProps {
   box: GiftBoxModel | null;
   onClose: () => void;
-  onGiftThis?: (
-    box: GiftBoxModel,
-    message: string,
-  ) => Promise<void> | void;
 }
 
 // ── Main drawer ───────────────────────────────────────────────────────────────
 
-export function BoxDetailDrawer({ box, onClose, onGiftThis }: BoxDetailDrawerProps) {
-  // const [selectedBox, setSelectedBox] = useState<string>('box-classic');
+export function BoxDetailDrawer({ box, onClose }: BoxDetailDrawerProps) {
   const [message, setMessage] = useState('');
-  const [adding, setAdding] = useState(false);
-  const [added, setAdded] = useState(false);
   const [imageIndex, setImageIndex] = useState(0);
 
   const isOpen = !!box;
@@ -38,8 +23,6 @@ export function BoxDetailDrawer({ box, onClose, onGiftThis }: BoxDetailDrawerPro
     if (box) {
       // setSelectedBox('box-classic');
       setMessage('');
-      setAdding(false);
-      setAdded(false);
       setImageIndex(0);
     }
   }, [box?.id]);
@@ -60,11 +43,6 @@ export function BoxDetailDrawer({ box, onClose, onGiftThis }: BoxDetailDrawerPro
     return () => { document.body.style.overflow = ''; };
   }, [isOpen]);
 
-  // Computed price
-  // const boxStyleUpgrade = BOX_STYLES.find((b) => b.id === selectedBox);
-  // const upgradePrice    = parseFloat(boxStyleUpgrade?.price ?? '0');
-  // const totalPrice      = box ? parseFloat(box.price) + upgradePrice : 0;
-
   const subtotal =
     box
       ? Number(
@@ -83,40 +61,10 @@ export function BoxDetailDrawer({ box, onClose, onGiftThis }: BoxDetailDrawerPro
       ].filter(Boolean)
       : [];
 
-  async function handleAddToCart() {
-    if (
-      !box ||
-      adding ||
-      added ||
-      !box.availableForSale
-    ) {
-      return;
-    }
 
-    try {
-      setAdding(true);
-
-      await onGiftThis?.(
-        box,
-        message.trim(),
-      );
-
-      setAdding(false);
-      setAdded(true);
-
-      setTimeout(() => {
-        onClose();
-        setAdded(false);
-      }, 1800);
-    } catch (error) {
-      console.error(error);
-      setAdding(false);
-    }
-  }
 
   return (
     <>
-      {/* ── Backdrop ──────────────────────────────────────────────── */}
       <div
         onClick={onClose}
         aria-hidden="true"
@@ -129,7 +77,6 @@ export function BoxDetailDrawer({ box, onClose, onGiftThis }: BoxDetailDrawerPro
         style={{ transitionTimingFunction: 'cubic-bezier(0.16,1,0.3,1)' }}
       />
 
-      {/* ── Drawer ────────────────────────────────────────────────── */}
       <div
         role="dialog"
         aria-modal="true"
@@ -143,7 +90,6 @@ export function BoxDetailDrawer({ box, onClose, onGiftThis }: BoxDetailDrawerPro
           transitionTimingFunction: 'cubic-bezier(0.16,1,0.3,1)',
         }}
       >
-        {/* ── Drawer header ────────────────────────────────────────── */}
         <div className="flex items-center justify-between px-7 py-5 border-b border-pearl flex-shrink-0">
           <div>
             <p
@@ -172,8 +118,6 @@ export function BoxDetailDrawer({ box, onClose, onGiftThis }: BoxDetailDrawerPro
             <X size={18} strokeWidth={1.5} />
           </button>
         </div>
-
-        {/* ── Scrollable body ──────────────────────────────────────── */}
         <div className="flex-1 overflow-y-auto">
           {box && (
             <>
@@ -238,7 +182,6 @@ export function BoxDetailDrawer({ box, onClose, onGiftThis }: BoxDetailDrawerPro
                       →
                     </button>
 
-                    {/* Dots */}
                     <div className="absolute bottom-4 left-1/2 -translate-x-1/2 flex gap-2">
                       {images.map(
                         (_, i) => (
@@ -281,7 +224,6 @@ export function BoxDetailDrawer({ box, onClose, onGiftThis }: BoxDetailDrawerPro
                   </p>
                 )}
 
-                {/* What's inside */}
                 <div>
                   <p
                     className="font-sans font-semibold text-navy-900 mb-4"
@@ -294,28 +236,27 @@ export function BoxDetailDrawer({ box, onClose, onGiftThis }: BoxDetailDrawerPro
                     What&rsquo;s Inside
                   </p>
                   <div className="space-y-3">
-                    {box.includedProducts.map(
+                    {box?.includedVariants.map(
                       (
-                        product,
+                        variant,
                       ) => (
                         <div
                           key={
-                            product.id
+                            variant.id
                           }
                           className="flex gap-4"
                         >
                           <div className="w-16 h-16 rounded-xl overflow-hidden bg-pearl flex-shrink-0">
-                            {product
-                              .featuredImage
+                            {variant?.image
                               ?.url && (
                                 <img
                                   src={
-                                    product
-                                      .featuredImage
+                                    variant
+                                      .image
                                       .url
                                   }
                                   alt={
-                                    product.title
+                                    variant.title
                                   }
                                   className="w-full h-full object-cover"
                                 />
@@ -326,14 +267,14 @@ export function BoxDetailDrawer({ box, onClose, onGiftThis }: BoxDetailDrawerPro
                             <div className="flex items-center justify-between gap-4">
                               <p className="font-sans text-navy-900 text-sm">
                                 {
-                                  product.title
+                                  variant.title
                                 }
                               </p>
 
                               <span className="text-sm text-ink-muted">
                                 {formatPrice(
                                   Number(
-                                    product
+                                    variant
                                       .price
                                       .amount,
                                   ),
@@ -341,7 +282,7 @@ export function BoxDetailDrawer({ box, onClose, onGiftThis }: BoxDetailDrawerPro
                               </span>
                             </div>
 
-                            {!product.availableForSale && (
+                            {!variant.availableForSale && (
                               <p className="text-xs text-red-500 mt-1 uppercase tracking-wider">
                                 Unavailable
                               </p>
@@ -458,22 +399,6 @@ export function BoxDetailDrawer({ box, onClose, onGiftThis }: BoxDetailDrawerPro
                       )}
                     </span>
                   </div>
-
-                  {box.priceUplift >
-                    0 && (
-                      <div className="flex justify-between">
-                        <span className="text-sm text-ink-soft">
-                          Premium gifting
-                        </span>
-
-                        <span className="text-sm text-navy-900">
-                          {formatPrice(
-                            box.priceUplift,
-                          )}
-                        </span>
-                      </div>
-                    )}
-
                   <div className="flex justify-between pt-3 border-t border-pearl">
                     <span className="font-medium text-navy-900">
                       Total
@@ -491,7 +416,17 @@ export function BoxDetailDrawer({ box, onClose, onGiftThis }: BoxDetailDrawerPro
           )}
         </div>
         <div className="flex-shrink-0 px-7 py-5 border-t border-pearl bg-ivory">
-          <button
+          <AddCuratedGiftButton
+            gift={box}
+            note={message}
+            onClose={onClose}
+            // onSuccess={() => {
+            //   setTimeout(() => {
+            //     onClose();
+            //   }, 1200);
+            // }}
+          />
+          {/* <button
             onClick={
               handleAddToCart
             }
@@ -516,7 +451,7 @@ export function BoxDetailDrawer({ box, onClose, onGiftThis }: BoxDetailDrawerPro
                 : !box?.availableForSale
                   ? 'Unavailable'
                   : 'Add Gift To Cart'}
-          </button>
+          </button> */}
         </div>
       </div >
     </>

@@ -4,10 +4,12 @@ import {
     CartForm,
     Money
 } from '@shopify/hydrogen';
+import { Link } from 'react-router';
 
 import type {
     CartApiQueryFragment,
 } from 'storefrontapi.generated';
+import { useAside } from '../Aside';
 
 interface Props {
     cart: CartApiQueryFragment | null;
@@ -21,6 +23,7 @@ export function CartSummary({
     cart,
     layout,
 }: Props) {
+    const { close } = useAside();
     if (!cart) {
         return null;
     }
@@ -30,7 +33,7 @@ export function CartSummary({
             className={
                 layout ===
                     'aside'
-                    ? 'p-6 rounded-3xl bg-white border border-pearl sticky bottom-0'
+                    ? 'p-6 rounded-3xl bg-white border border-pearl bottom-0'
                     : 'p-8 rounded-3xl bg-white border border-pearl sticky top-28'
             }
         >
@@ -96,14 +99,14 @@ export function CartSummary({
             </div>
 
             {/* checkout */}
-            <a
-                href={
-                    cart.checkoutUrl
-                }
-                className="block w-full text-center py-4 rounded-2xl bg-navy-900 hover:bg-navy-800 text-ivory font-medium transition-all"
+            <Link 
+            to={layout === "aside" ? '/cart' : cart.checkoutUrl}
+            onClick={close}
+            className="block w-full text-center py-4 rounded-2xl bg-navy-900 hover:bg-navy-800 text-ivory font-medium transition-all"
             >
                 Proceed to Checkout
-            </a>
+            </Link>
+       
 
             {/* discount */}
             <div className="mt-8">

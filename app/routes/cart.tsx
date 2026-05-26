@@ -1,7 +1,8 @@
+// cart.tsx
 import {
   data,
-  type HeadersFunction,
-  useLoaderData
+  Link,
+  type HeadersFunction
 } from 'react-router';
 
 import type {
@@ -10,15 +11,20 @@ import type {
 
 import {
   CartForm,
+  Money,
 } from '@shopify/hydrogen';
 
-import {
-  CartMain,
-} from '~/components/CartMain';
-
+import { Tag, X } from 'lucide-react';
+import { useState } from 'react';
+import type { CartApiQueryFragment } from 'storefrontapi.generated';
+import { useCart } from '~/components/cart/CartContext';
+import { CartLineActions } from '~/components/cart/CartLineActions';
 import {
   CartBusinessError,
 } from '~/lib/cart/cart.errors';
+import { getGiftBoxById } from '~/lib/gift/gift.service.server';
+import { cn } from '~/lib/utils';
+import { CartMain } from '~/components/cart/CartMain';
 
 export const meta:
   Route.MetaFunction =
@@ -48,6 +54,86 @@ export async function loader({
     .getCart();
 }
 
+function buildCuratedGiftLines(
+  gift: NonNullable<
+    Awaited<
+      ReturnType<
+        typeof getGiftBoxById
+      >
+    >
+  >,
+  bundleId: string,
+  note?: string,
+) {
+  const sharedAttributes = [
+    {
+      key: '_bundle_type',
+      value: 'curated_gift',
+    },
+    {
+      key: '_bundle_id',
+      value: bundleId,
+    },
+    {
+      key: '_bundle_metaobject_id',
+      value: gift.id,
+    },
+    {
+      key: '_bundle_title',
+      value: gift.title,
+    },
+    {
+      key: '_bundle_handle',
+      value: gift.handle,
+    },
+    {
+      key: '_bundle_image',
+      value:
+        gift.heroImage?.url ??
+        '',
+    },
+    ...(note
+      ? [
+          {
+            key: '_bundle_note',
+            value: note,
+          },
+        ]
+      : []),
+  ];
+
+  const variantLines =
+    gift.includedVariants.map(
+      (variant) => ({
+        merchandiseId:
+          variant.id,
+        quantity: 1,
+        attributes:
+          sharedAttributes,
+      }),
+    );
+
+  const packagingLine =
+    gift.packagingVariant
+      ? [
+          {
+            merchandiseId:
+              gift
+                .packagingVariant
+                .id,
+            quantity: 1,
+            attributes:
+              sharedAttributes,
+          },
+        ]
+      : [];
+
+  return [
+    ...variantLines,
+    ...packagingLine,
+  ];
+}
+
 export async function action({
   request,
   context,
@@ -56,13 +142,16 @@ export async function action({
     const formData =
       await request.formData();
 
-    const {
-      action,
-      inputs,
-    } =
+      const parsed =
       CartForm.getFormInput(
         formData,
       );
+    
+    const action =
+      parsed.action as string;
+    
+    const inputs =
+      parsed.inputs as any;
 
     if (!action) {
       throw new Error(
@@ -70,10 +159,80 @@ export async function action({
       );
     }
 
-    console.log('================ CART ACTION START ================');
-    console.log('ACTION:', action);
-    console.log('INPUTS:', JSON.stringify(inputs, null, 2));
-    console.log('COOKIE:', request.headers.get('cookie'));
+    if (
+      action ===
+      'ADD_CURATED_GIFT'
+    ) {
+      const gift =
+        await getGiftBoxById(
+          context,
+          inputs.giftMetaobjectId,
+        );
+    
+      if (!gift) {
+        return data(
+          {
+            error:
+              'Gift not found',
+          },
+          {
+            status: 404,
+          },
+        );
+      }
+    
+      if (
+        !gift.availableForSale
+      ) {
+        return data(
+          {
+            error:
+              'Gift unavailable',
+          },
+          {
+            status: 400,
+          },
+        );
+      }
+    
+      const bundleId =
+        crypto.randomUUID();
+    
+      const lines =
+        buildCuratedGiftLines(
+          gift,
+          bundleId,
+          inputs.note,
+        );
+    
+      const result =
+        await context
+          .cartService
+          .addLines(lines);
+    
+      const headers =
+        result?.cart?.id
+          ? context.cart.setCartId(
+              result.cart.id,
+            )
+          : new Headers();
+    
+      return data(
+        {
+          cart:
+            result.cart,
+          errors:
+            result.userErrors ??
+            [],
+          warnings:
+            result.warnings ??
+            [],
+        },
+        {
+          headers,
+        },
+      );
+    }
 
     let result;
 
@@ -96,10 +255,7 @@ export async function action({
                 }),
               ),
             );
-        console.log(
-          'ACTION RESULT:',
-          JSON.stringify(result, null, 2),
-        );
+      
         break;
 
       case CartForm.ACTIONS
@@ -118,8 +274,8 @@ export async function action({
               ),
             );
 
-            console.log("LINE update", result);
-            
+        console.log("LINE update", result);
+
         break;
 
       case CartForm.ACTIONS
@@ -301,21 +457,13 @@ export async function action({
 }
 
 export default function Cart() {
-  const cart =
-    useLoaderData<
-      typeof loader
-    >();
 
   return (
-    <div className="cart">
-      <h1>
-        Cart
-      </h1>
-
-      <CartMain
-        layout="page"
-        cart={cart}
-      />
-    </div>
+    <>
+    <CartMain
+    layout="page"
+    />
+    </>
   );
+
 }

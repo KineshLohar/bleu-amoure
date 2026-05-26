@@ -292,6 +292,8 @@ import type {
         `variants.price:<=${filters.maxPrice}`,
       );
     }
+
+    clauses.push('-tag:hidden');
   
     return clauses.join(
       ' AND ',

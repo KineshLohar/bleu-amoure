@@ -1,76 +1,80 @@
-// app/components/cart/CartMain.tsx
+// app/components/cart/CartMainReference.tsx
 
-  
-  import type {
-  CartApiQueryFragment,
-} from 'storefrontapi.generated';
-  
-  import {
+
+
+import {
   CartRenderer,
 } from './CartRenderer';
-  
-  import {
+
+import {
   CartSummary,
 } from './CartSummary';
-  
-  import {
+
+import { useCart } from './CartContext';
+import {
   CartEmpty,
 } from './CartEmpty';
-import { useCart } from './CartContext';
-  
-  export type CartLayout =
-    | 'page'
-    | 'aside';
-  
-  interface CartMainProps {
-    // cart: CartApiQueryFragment | null;
-    layout: CartLayout;
-  }
-  
-  export function CartMain({
-    layout,
-  }: CartMainProps) {
 
-    const {cart} = useCart();
+export type CartLayout =
+  | 'page'
+  | 'aside';
 
-    console.log("CARTTTTT", cart);
-    
-    
-    const hasItems =
-      (cart?.totalQuantity ??
-        0) > 0;
-  
+interface CartMainProps {
+  // cart: CartApiQueryFragment | null;
+  layout: CartLayout;
+}
+
+export function CartMain({
+  layout,
+}: CartMainProps) {
+
+  const { cart } = useCart();
+
+  console.log("CARTTTTT", cart);
+
+
+  const hasItems =
+    (cart?.totalQuantity ??
+      0) > 0;
+
+  if (!hasItems) {
     return (
-      <section
-        className="space-y-8"
-        aria-label={
-          layout ===
-          'page'
-            ? 'Cart page'
-            : 'Cart drawer'
-        }
-      >
-        {!hasItems && (
-          <CartEmpty />
-        )}
-  
-        {hasItems && (
-          <>
-            <CartRenderer
-              cart={cart}
-              layout={
-                layout
-              }
-            />
-  
-            <CartSummary
-              cart={cart}
-              layout={
-                layout
-              }
-            />
-          </>
-        )}
+      <CartEmpty
+      />
+    );
+  }
+
+  if (
+    layout === 'aside'
+  ) {
+    return (
+      <section className="space-y-8">
+        <CartRenderer
+          cart={cart}
+          layout="aside"
+        />
+
+        <CartSummary
+          cart={cart}
+          layout="aside"
+        />
       </section>
     );
   }
+  return (
+    <section className="grid grid-cols-1 lg:grid-cols-[1fr_420px] gap-12">
+      <div>
+        <CartRenderer
+          cart={cart}
+          layout="page"
+        />
+      </div>
+
+      <div className="sticky top-8 h-fit">
+        <CartSummary
+          cart={cart}
+          layout="page"
+        />
+      </div>
+    </section>)
+}

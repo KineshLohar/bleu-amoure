@@ -2,12 +2,12 @@ import type {
   GiftBoxesQuery,
 } from 'storefrontapi.generated';
 
+import type { MoneyV2 } from '@shopify/hydrogen/storefront-api-types';
 import type {
   GiftBoxModel,
-  GiftIncludedProductModel,
-  GiftMediaModel,
+  GiftIncludedVariantModel,
+  GiftMediaModel
 } from './gift.types';
-import type { MoneyV2 } from '@shopify/hydrogen/storefront-api-types';
 
 function mapMedia(
   ref: any,
@@ -68,20 +68,20 @@ function getBoolean(
   );
 }
 
-function getNumber(
-  fields: any[],
-  key: string,
-) {
-  const raw =
-    getField(
-      fields,
-      key,
-    )?.value;
+// function getNumber(
+//   fields: any[],
+//   key: string,
+// ) {
+//   const raw =
+//     getField(
+//       fields,
+//       key,
+//     )?.value;
 
-  return raw
-    ? Number(raw)
-    : 0;
-}
+//   return raw
+//     ? Number(raw)
+//     : 0;
+// }
 
 function getReference(
   fields: any[],
@@ -106,213 +106,389 @@ function getReferences(
   );
 }
 
-function mapIncludedProducts(
-  products: any[],
-): GiftIncludedProductModel[] {
-  return products.map(
-    (product) => ({
-      id: product.id,
-      handle:
-        product.handle,
-      title:
-        product.title,
+function mapVariant(
+  variant: any,
+): GiftIncludedVariantModel {
+  return {
+    id: variant.id,
 
-      availableForSale:
-        product.availableForSale,
+    title:
+      variant.title,
 
-      featuredImage:
-        product.featuredImage
-          ? {
+    availableForSale:
+      variant.availableForSale,
+
+    quantityAvailable:
+      variant.quantityAvailable ??
+      0,
+
+    currentlyNotInStock:
+      variant.currentlyNotInStock ??
+      false,
+
+    requiresShipping:
+      variant.requiresShipping ??
+      true,
+
+    image:
+      variant.image
+        ? {
             id:
-              product
-                .featuredImage
-                .id,
+              variant.image.id,
             url:
-              product
-                .featuredImage
-                .url,
+              variant.image.url,
             altText:
-              product
-                .featuredImage
-                .altText ??
+              variant.image.altText ??
               null,
             width:
-              product
-                .featuredImage
-                .width ??
+              variant.image.width ??
               null,
             height:
-              product
-                .featuredImage
-                .height ??
+              variant.image.height ??
+              null,
+          }
+        : null,
+
+    price:
+      variant.price,
+
+    compareAtPrice:
+      variant.compareAtPrice ??
+      null,
+
+    selectedOptions:
+      variant.selectedOptions ??
+      [],
+
+    product: {
+      id:
+        variant.product.id,
+
+      handle:
+        variant.product.handle,
+
+      title:
+        variant.product.title,
+
+      vendor:
+        variant.product.vendor,
+
+      availableForSale:
+        variant.product
+          .availableForSale,
+    },
+  };
+}
+
+function mapIncludedVariants(
+  variants: any[],
+): GiftIncludedVariantModel[] {
+  return variants.map(
+    (variant) => ({
+      id: variant.id,
+
+      title:
+        variant.title,
+
+      availableForSale:
+        variant.availableForSale,
+
+      quantityAvailable:
+        variant.quantityAvailable ??
+        0,
+
+      currentlyNotInStock:
+        variant.currentlyNotInStock ??
+        false,
+
+      requiresShipping:
+        variant.requiresShipping ??
+        true,
+
+      image:
+        variant.image
+          ? {
+            id:
+              variant.image.id,
+            url:
+              variant.image.url,
+            altText:
+              variant.image.altText ??
+              null,
+            width:
+              variant.image.width ??
+              null,
+            height:
+              variant.image.height ??
               null,
           }
           : null,
 
       price:
-        product
-          .priceRange
-          .minVariantPrice,
+        variant.price,
+
+      compareAtPrice:
+        variant.compareAtPrice ??
+        null,
+
+      selectedOptions:
+        variant.selectedOptions ??
+        [],
+
+      product: {
+        id:
+          variant.product.id,
+        handle:
+          variant.product.handle,
+        title:
+          variant.product.title,
+        vendor:
+          variant.product.vendor,
+        availableForSale:
+          variant.product
+            .availableForSale,
+      },
     }),
   );
 }
 
+// function mapIncludedProducts1(
+//   products: any[],
+// ): GiftIncludedProductModel[] {
+//   return products.map(
+//     (product) => ({
+//       id: product.id,
+//       handle:
+//         product.handle,
+//       title:
+//         product.title,
+
+//       availableForSale:
+//         product.availableForSale,
+
+//       featuredImage:
+//         product.featuredImage
+//           ? {
+//             id:
+//               product
+//                 .featuredImage
+//                 .id,
+//             url:
+//               product
+//                 .featuredImage
+//                 .url,
+//             altText:
+//               product
+//                 .featuredImage
+//                 .altText ??
+//               null,
+//             width:
+//               product
+//                 .featuredImage
+//                 .width ??
+//               null,
+//             height:
+//               product
+//                 .featuredImage
+//                 .height ??
+//               null,
+//           }
+//           : null,
+
+//       price:
+//         product
+//           .priceRange
+//           .minVariantPrice,
+//     }),
+//   );
+// }
+
 function calculateSubtotal(
-  products:
-    GiftIncludedProductModel[],
+  includedVariants: GiftIncludedVariantModel[],
+  packagingVariant:
+    GiftIncludedVariantModel | null,
 ): MoneyV2 {
-  const amount =
-    products.reduce(
+  const includedTotal =
+    includedVariants.reduce(
       (
         sum,
-        product,
+        variant,
       ) =>
         sum +
         Number(
-          product.price
-            .amount,
+          variant.price.amount,
         ),
       0,
     );
 
+  const packagingTotal =
+    packagingVariant
+      ? Number(
+        packagingVariant
+          .price.amount,
+      )
+      : 0;
+
+  const total =
+    includedTotal +
+    packagingTotal;
   return {
     amount:
-      String(amount),
+      String(total),
     currencyCode:
-      products[0]?.price
+      includedVariants[0]
+        ?.price
+        .currencyCode ??
+      packagingVariant
+        ?.price
         .currencyCode ??
       'INR',
   };
+}
+
+function isVariantAvailable(
+  variant:
+    GiftIncludedVariantModel,
+) {
+  return (
+    variant.availableForSale &&
+    !variant.currentlyNotInStock
+  );
 }
 
 export function mapGiftBoxes(
   result: GiftBoxesQuery,
 ): GiftBoxModel[] {
   return result.metaobjects.nodes.map(
-    (node) => {
-      const fields =
-        node.fields;
+    mapGiftBox
+    // (node) => {
+    //   const fields =
+    //     node.fields;
 
-      const includedProducts =
-        mapIncludedProducts(
-          getReferences(
-            fields,
-            'included_products',
-          ),
-        );
+    //   const includedVariants =
+    //     mapIncludedVariants(
+    //       getReferences(
+    //         fields,
+    //         'included_variants',
+    //       ),
+    //     );
 
-      const subtotal =
-        calculateSubtotal(
-          includedProducts,
-        );
+    //     const packagingRef =
+    //     getReference(
+    //       fields,
+    //       'packaging_variant',
+    //     );
+      
+    //   const packagingVariant =
+    //     packagingRef
+    //       ? mapVariant(
+    //           packagingRef,
+    //         )
+    //       : null;
 
-      const priceUplift =
-        getNumber(
-          fields,
-          'price_uplift',
-        );
+    //   const subtotal =
+    //     calculateSubtotal(
+    //       includedVariants,
+    //       packagingVariant,
+    //     );
 
-      const totalPrice =
-        Number(
-          subtotal.amount,
-        ) + priceUplift;
+    //   const availableForSale =
+    //     includedVariants.length >
+    //     0 &&
+    //     includedVariants.every(
+    //       (variant) =>
+    //         variant.availableForSale &&
+    //         !variant.currentlyNotInStock,
+    //     );
 
-      const availableForSale =
-        includedProducts.length >
-        0 &&
-        includedProducts.every(
-          (product) =>
-            product.availableForSale,
-        );
+    //   return {
+    //     id: node.id,
+    //     handle:
+    //       node.handle,
 
-      return {
-        id: node.id,
-        handle:
-          node.handle,
+    //     title:
+    //       getString(
+    //         fields,
+    //         'title',
+    //       ),
 
-        title:
-          getString(
-            fields,
-            'title',
-          ),
+    //     slug:
+    //       getString(
+    //         fields,
+    //         'slug',
+    //       ),
 
-        slug:
-          getString(
-            fields,
-            'slug',
-          ),
+    //     tagline:
+    //       getString(
+    //         fields,
+    //         'tagline',
+    //       ),
 
-        tagline:
-          getString(
-            fields,
-            'tagline',
-          ),
+    //     description:
+    //       parseRichText(
+    //         getString(
+    //           fields,
+    //           'description',
+    //         ),
+    //       ),
 
-        description:
-          parseRichText(
-            getString(
-              fields,
-              'description',
-            ),
-          ),
+    //     mood:
+    //       getString(
+    //         fields,
+    //         'mood',
+    //       ),
 
-        mood:
-          getString(
-            fields,
-            'mood',
-          ),
+    //     occasion:
+    //       getString(
+    //         fields,
+    //         'occasion',
+    //       ),
 
-        occasion:
-          getString(
-            fields,
-            'occasion',
-          ),
+    //     packagingType:
+    //       getString(
+    //         fields,
+    //         'packaging_type',
+    //       ),
 
-        packagingType:
-          getString(
-            fields,
-            'packaging_type',
-          ),
+    //     allowNote:
+    //       getBoolean(
+    //         fields,
+    //         'allow_note',
+    //       ),
 
-        allowNote:
-          getBoolean(
-            fields,
-            'allow_note',
-          ),
+    //     featured:
+    //       getBoolean(
+    //         fields,
+    //         'featured',
+    //       ),
 
-        priceUplift,
+    //     heroImage:
+    //       mapMedia(
+    //         getReference(
+    //           fields,
+    //           'hero_image',
+    //         ),
+    //       ),
 
-        featured:
-          getBoolean(
-            fields,
-            'featured',
-          ),
+    //     openImage:
+    //       mapMedia(
+    //         getReference(
+    //           fields,
+    //           'open_image',
+    //         ),
+    //       ),
 
-        heroImage:
-          mapMedia(
-            getReference(
-              fields,
-              'hero_image',
-            ),
-          ),
+    //     includedVariants,
+    //     packagingVariant,
+    //     availableForSale,
 
-        openImage:
-          mapMedia(
-            getReference(
-              fields,
-              'open_image',
-            ),
-          ),
-
-        includedProducts,
-
-        availableForSale,
-
-        subtotal,
-
-        totalPrice,
-      };
-    },
+    //     subtotal,
+    //     totalPrice:
+    //       Number(
+    //         subtotal.amount,
+    //       ),
+    //   };
+    // },
   );
 }
 
@@ -363,4 +539,143 @@ export function parseRichText(
   } catch {
     return value;
   }
+}
+
+export function mapGiftBox(
+  node: any,
+): GiftBoxModel {
+  const fields =
+    node.fields;
+
+  const includedVariants =
+    mapIncludedVariants(
+      getReferences(
+        fields,
+        'included_variants',
+      ),
+    );
+
+  const packagingRef =
+    getReference(
+      fields,
+      'packaging_variant',
+    );
+
+  const packagingVariant =
+    packagingRef
+      ? mapVariant(
+          packagingRef,
+        )
+      : null;
+
+  const subtotal =
+    calculateSubtotal(
+      includedVariants,
+      packagingVariant,
+    );
+
+  const availableForSale =
+    includedVariants.length >
+      0 &&
+    includedVariants.every(
+      isVariantAvailable,
+    ) &&
+    (
+      !packagingVariant ||
+      isVariantAvailable(
+        packagingVariant,
+      )
+    );
+
+  return {
+    id: node.id,
+
+    handle:
+      node.handle,
+
+    title:
+      getString(
+        fields,
+        'title',
+      ),
+
+    slug:
+      getString(
+        fields,
+        'slug',
+      ),
+
+    tagline:
+      getString(
+        fields,
+        'tagline',
+      ),
+
+    description:
+      parseRichText(
+        getString(
+          fields,
+          'description',
+        ),
+      ),
+
+    mood:
+      getString(
+        fields,
+        'mood',
+      ),
+
+    occasion:
+      getString(
+        fields,
+        'occasion',
+      ),
+
+    packagingType:
+      getString(
+        fields,
+        'packaging_type',
+      ),
+
+    allowNote:
+      getBoolean(
+        fields,
+        'allow_note',
+      ),
+
+    featured:
+      getBoolean(
+        fields,
+        'featured',
+      ),
+
+    heroImage:
+      mapMedia(
+        getReference(
+          fields,
+          'hero_image',
+        ),
+      ),
+
+    openImage:
+      mapMedia(
+        getReference(
+          fields,
+          'open_image',
+        ),
+      ),
+
+    includedVariants,
+
+    packagingVariant,
+
+    availableForSale,
+
+    subtotal,
+
+    totalPrice:
+      Number(
+        subtotal.amount,
+      ),
+  };
 }

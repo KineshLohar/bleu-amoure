@@ -15,11 +15,22 @@ export interface StandardCartItem {
   line: CartLineNode;
 }
 
+// export interface CuratedGiftCartItem {
+//   type: 'curated';
+//   line: CartLineNode;
+//   giftMetaobjectId: string;
+// }
+
 export interface CuratedGiftCartItem {
   type: 'curated';
-  line: CartLineNode;
-  giftMetaobjectId: string;
+  bundleId: string;
+  title: string;
+  image: string | null;
+  note: string | null;
+  quantity: number;
+  lines: CartLineNode[];
 }
+
 
 export interface CustomGiftGroupedItem {
   type: 'custom';

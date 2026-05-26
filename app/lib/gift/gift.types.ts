@@ -9,17 +9,52 @@ import type { MoneyV2 } from "@shopify/hydrogen/storefront-api-types";
     height: number | null;
   }
   
-  export interface GiftIncludedProductModel {
+  // export interface GiftIncludedProductModel {
+  //   id: string;
+  //   handle: string;
+  //   title: string;
+  
+  //   availableForSale: boolean;
+  
+  //   featuredImage:
+  //     GiftMediaModel | null;
+  
+  //   price: MoneyV2;
+  // }
+
+  export interface GiftIncludedVariantModel {
     id: string;
-    handle: string;
+  
     title: string;
   
     availableForSale: boolean;
   
-    featuredImage:
+    quantityAvailable: number;
+  
+    currentlyNotInStock: boolean;
+  
+    requiresShipping: boolean;
+  
+    image:
       GiftMediaModel | null;
   
     price: MoneyV2;
+  
+    compareAtPrice:
+      MoneyV2 | null;
+  
+    selectedOptions: {
+      name: string;
+      value: string;
+    }[];
+  
+    product: {
+      id: string;
+      handle: string;
+      title: string;
+      vendor: string;
+      availableForSale: boolean;
+    };
   }
   
   export interface GiftBoxModel {
@@ -37,10 +72,7 @@ import type { MoneyV2 } from "@shopify/hydrogen/storefront-api-types";
   
     packagingType: string;
   
-    allowNote: boolean;
-  
-    priceUplift: number;
-  
+    allowNote: boolean;  
     featured: boolean;
   
     heroImage:
@@ -49,9 +81,11 @@ import type { MoneyV2 } from "@shopify/hydrogen/storefront-api-types";
     openImage:
       GiftMediaModel | null;
   
-    includedProducts:
-      GiftIncludedProductModel[];
-  
+    // includedProducts: GiftIncludedProductModel[];
+    
+    includedVariants: GiftIncludedVariantModel[]
+    packagingVariant: GiftIncludedVariantModel | null;
+
     availableForSale: boolean;
   
     subtotal: MoneyV2;

@@ -89,69 +89,6 @@ function OccasionFilter({
   );
 }
 
-// ── Gift card denomination selector ──────────────────────────────────────────
-
-function GiftCardSelector() {
-  const [selected, setSelected] = useState<string | null>(null);
-  const amounts = ['₹5,000', '₹10,000', '₹25,000', '₹50,000', 'Custom'];
-  return (
-    <div>
-      <div className="grid grid-cols-3 gap-2.5 mb-5">
-        {amounts.map((amt) => {
-          const isSelected = selected === amt;
-          return (
-            <button
-              key={amt}
-              onClick={() => setSelected(isSelected ? null : amt)}
-              className={cn(
-                'relative py-3.5 rounded-xl border font-sans font-medium transition-all duration-300 overflow-hidden',
-                isSelected
-                  ? 'border-gold-500 text-navy-900 bg-gold-500 shadow-gold-sm'
-                  : 'border-gold-500/25 text-ivory/60 hover:border-gold-500/60 hover:text-ivory hover:bg-white/5',
-              )}
-              style={{ fontSize: '0.875rem' }}
-            >
-              {amt}
-            </button>
-          );
-        })}
-      </div>
-
-      <div
-        className={cn(
-          'transition-all duration-400 overflow-hidden',
-          selected ? 'max-h-32 opacity-100' : 'max-h-0 opacity-0',
-        )}
-        style={{ transitionTimingFunction: 'cubic-bezier(0.16,1,0.3,1)' }}
-      >
-        <div className="flex flex-col sm:flex-row gap-3 pb-1">
-          <button
-            className="flex-1 py-4 bg-gold-500 hover:bg-gold-400 text-navy-900 rounded-xl font-sans font-semibold tracking-wider uppercase transition-all duration-300 hover:-translate-y-0.5"
-            style={{ fontSize: '0.7rem', letterSpacing: '0.15em' }}
-          >
-            Send Digitally
-          </button>
-          <button
-            className="flex-1 py-4 border border-gold-500/35 hover:border-gold-500/70 text-ivory hover:bg-gold-500/8 rounded-xl font-sans transition-all duration-300"
-            style={{ fontSize: '0.7rem', letterSpacing: '0.15em', textTransform: 'uppercase' }}
-          >
-            In Gift Packaging
-          </button>
-        </div>
-      </div>
-
-      <p
-        className="mt-4 font-sans text-ivory/20"
-        style={{ fontSize: '0.725rem', letterSpacing: '0.06em' }}
-      >
-        Gift cards never expire. Redeemable on all pieces.
-      </p>
-    </div>
-  );
-}
-
-// ── Page ──────────────────────────────────────────────────────────────────────
-
 export default function Gifting() {
   const { giftBoxes } = useLoaderData<typeof loader>();
   const [activeBox, setActiveBox] = useState<GiftBoxModel | null>(null);
@@ -171,6 +108,7 @@ export default function Gifting() {
           activeOccasion,
       );
 
+  console.log("GIFT BOXES", filteredBoxes)
   return (
     <>
       <div className="min-h-screen bg-ivory">
@@ -283,7 +221,7 @@ export default function Gifting() {
                   </div>
                   <span
                     className="font-sans text-gold-300/90 group-hover:text-gold-300 transition-colors"
-                    style={{fontSize: '0.775rem', letterSpacing: '0.12em', textTransform: 'uppercase'}}
+                    style={{ fontSize: '0.775rem', letterSpacing: '0.12em', textTransform: 'uppercase' }}
                   >
                     Build Your Own
                   </span>
@@ -313,10 +251,10 @@ export default function Gifting() {
                 </svg>
                 <div className="h-px w-12 bg-gradient-to-l from-transparent to-gold-500/40" />
               </div>
- 
+
               <blockquote
                 className="font-serif text-navy-900/65 font-light italic leading-relaxed"
-                style={{fontSize: 'clamp(1.125rem, 2.2vw, 1.2rem)', lineHeight: 1.55}}
+                style={{ fontSize: 'clamp(1.125rem, 2.2vw, 1.2rem)', lineHeight: 1.55 }}
               >
                 &ldquo;We gift things we want to say but cannot quite find the
                 words for. Jewelry says it without speaking — and says it again,
@@ -332,7 +270,7 @@ export default function Gifting() {
             ────────────────────────────────────────────────────────────── */}
         <section id="curated" className="py-16 lg:py-24- bg-ivory">
           <div className="container-bleu">
- 
+
             {/* Section header */}
             <div className="mb-6 lg:mb-12-">
               <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-6 mb-6">
@@ -340,7 +278,7 @@ export default function Gifting() {
                   <SectionLabel>Curated Gift Boxes</SectionLabel>
                   <h2
                     className="font-serif text-navy-900 font-light tracking-tight"
-                    style={{fontSize: 'clamp(2rem, 4vw, 3rem)', lineHeight: 1.08}}
+                    style={{ fontSize: 'clamp(2rem, 4vw, 3rem)', lineHeight: 1.08 }}
                   >
                     Chosen by us.
                     <br />
@@ -349,19 +287,9 @@ export default function Gifting() {
                     </em>
                   </h2>
                 </div>
- 
-                {/* Desktop: occasion filter right-aligned */}
-                {/* <div className="hidden lg:block">
-                  <OccasionFilter active={activeOccasion} onChange={setActiveOccasion} />
-                </div> */}
-              </div>
- 
-              {/* Mobile: occasion filter full-width */}
-              <div className="lg:hidden border-b border-pearl -mx-6 px-6">
-                <OccasionFilter active={activeOccasion} onChange={setActiveOccasion} />
               </div>
             </div>
- 
+
             {/* Cards */}
             {filteredBoxes.length > 0 ? (
               <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-x-5 gap-y-10">
@@ -383,13 +311,13 @@ export default function Gifting() {
                   </svg>
                 </div>
                 <p className="font-serif text-navy-900/50 font-light italic mb-5"
-                  style={{fontSize: '1.375rem'}}>
+                  style={{ fontSize: '1.375rem' }}>
                   No gift boxes for this occasion yet.
                 </p>
                 <button
                   onClick={() => setActiveOccasion('all')}
                   className="font-sans text-gold-700 hover:text-gold-600 border-b border-gold-500/40 hover:border-gold-500 pb-px transition-all"
-                  style={{fontSize: '0.75rem', letterSpacing: '0.12em', textTransform: 'uppercase'}}
+                  style={{ fontSize: '0.75rem', letterSpacing: '0.12em', textTransform: 'uppercase' }}
                 >
                   View All Boxes
                 </button>
@@ -408,7 +336,7 @@ export default function Gifting() {
           {/* Ambient gold glow — left */}
           <div
             className="absolute top-1/2 -left-40 -translate-y-1/2 w-[500px] h-[500px] pointer-events-none"
-            style={{background: 'radial-gradient(circle, rgba(201,168,76,0.07) 0%, transparent 70%)'}}
+            style={{ background: 'radial-gradient(circle, rgba(201,168,76,0.07) 0%, transparent 70%)' }}
           />
           {/* Right image treatment */}
           <div className="absolute top-0 right-0 bottom-0 w-2/5 hidden lg:block overflow-hidden">
@@ -421,39 +349,39 @@ export default function Gifting() {
             />
             <div
               className="absolute inset-0"
-              style={{background: 'linear-gradient(to right, rgba(10,22,40,1) 0%, rgba(10,22,40,0.4) 60%, rgba(10,22,40,0) 100%)'}}
+              style={{ background: 'linear-gradient(to right, rgba(10,22,40,1) 0%, rgba(10,22,40,0.4) 60%, rgba(10,22,40,0) 100%)' }}
             />
           </div>
- 
+
           <div className="container-bleu relative z-10">
             <div className="max-w-2xl">
               <SectionLabel light>Custom Gift Builder</SectionLabel>
- 
+
               <h2
                 className="font-serif text-ivory font-light leading-none tracking-tight mb-4"
-                style={{fontSize: 'clamp(2rem, 4vw, 3rem)'}}
+                style={{ fontSize: 'clamp(2rem, 4vw, 3rem)' }}
               >
                 Or build the gift
                 <br />
                 <em className="not-italic text-gold-300">yourself.</em>
               </h2>
- 
+
               <p
                 className="font-sans text-ivory/45 font-light leading-relaxed mb-8"
-                style={{fontSize: 'clamp(0.9375rem, 1.5vw, 1.0625rem)', lineHeight: 1.65, maxWidth: '44ch'}}
+                style={{ fontSize: 'clamp(0.9375rem, 1.5vw, 1.0625rem)', lineHeight: 1.65, maxWidth: '44ch' }}
               >
                 Choose the pieces, the packaging, and the words.
                 We build it into a single gift. Five minutes. Nothing rushed.
               </p>
- 
+
               {/* Steps — horizontal line design */}
               <div className="space-y-0 mb-12">
                 {[
-                  {n: '01', label: 'Choose the occasion'},
-                  {n: '02', label: 'Select your jewelry pieces'},
-                  {n: '03', label: 'Choose the packaging style'},
-                  {n: '04', label: 'Write a message (optional)'},
-                  {n: '05', label: 'Review and add to cart'},
+                  { n: '01', label: 'Choose the occasion' },
+                  { n: '02', label: 'Select your jewelry pieces' },
+                  { n: '03', label: 'Choose the packaging style' },
+                  { n: '04', label: 'Write a message (optional)' },
+                  { n: '05', label: 'Review and add to cart' },
                 ].map((step, i, arr) => (
                   <div
                     key={step.n}
@@ -465,14 +393,14 @@ export default function Gifting() {
                   >
                     <span
                       className="font-sans text-gold-500/50 font-semibold flex-shrink-0 w-8"
-                      style={{fontSize: '0.85rem', letterSpacing: '0.12em'}}
+                      style={{ fontSize: '0.85rem', letterSpacing: '0.12em' }}
                     >
                       {step.n}
                     </span>
                     <div className="h-px flex-1 bg-white/10 group-hover:bg-gold-500/20 transition-colors duration-300" />
                     <span
                       className="font-sans text-ivory/70 group-hover:text-ivory/80 transition-colors duration-300 flex-shrink-0"
-                      style={{fontSize: '0.9125rem'}}
+                      style={{ fontSize: '0.9125rem' }}
                     >
                       {step.label}
                     </span>
@@ -480,7 +408,7 @@ export default function Gifting() {
                   </div>
                 ))}
               </div>
- 
+
               <Link
                 to="/gifting/build"
                 className="group inline-flex items-center gap-4"
@@ -490,7 +418,7 @@ export default function Gifting() {
                 </div>
                 <span
                   className="font-sans text-ivory/60 group-hover:text-gold-300 transition-colors duration-300"
-                  style={{fontSize: '0.775rem', letterSpacing: '0.12em', textTransform: 'uppercase'}}
+                  style={{ fontSize: '0.775rem', letterSpacing: '0.12em', textTransform: 'uppercase' }}
                 >
                   Start Building
                 </span>
@@ -505,7 +433,7 @@ export default function Gifting() {
         <section className="bg-ivory-dark py-20 lg:py-28- border-y border-pearl">
           <div className="container-bleu">
             <div className="grid lg:grid-cols-2 gap-14 lg:gap-20 items-center">
- 
+
               {/* Left — image */}
               <div className="relative">
                 <div className="aspect-[4/5] rounded-2xl overflow-hidden">
@@ -519,65 +447,65 @@ export default function Gifting() {
                 {/* Floating tag */}
                 <div
                   className="absolute -right-4 lg:-right-8 bottom-10 bg-navy-900 rounded-2xl px-5 py-5 shadow-luxury max-w-[180px]"
-                  style={{animation: 'floatUp 6s ease-in-out infinite'}}
+                  style={{ animation: 'floatUp 6s ease-in-out infinite' }}
                 >
-                  <p className="font-sans text-gold-400/70 mb-2" style={{fontSize: '0.575rem', letterSpacing: '0.22em', textTransform: 'uppercase'}}>
+                  <p className="font-sans text-gold-400/70 mb-2" style={{ fontSize: '0.575rem', letterSpacing: '0.22em', textTransform: 'uppercase' }}>
                     Every order
                   </p>
-                  <p className="font-serif text-ivory font-light" style={{fontSize: '1rem', lineHeight: 1.35}}>
+                  <p className="font-serif text-ivory font-light" style={{ fontSize: '1rem', lineHeight: 1.35 }}>
                     Gift-wrapped at no extra cost.
                   </p>
                 </div>
               </div>
- 
+
               {/* Right — content */}
               <div>
                 <SectionLabel>The Packaging</SectionLabel>
- 
+
                 <h2
                   className="font-serif text-navy-900 font-light leading-tight tracking-tight mb-4"
-                  style={{fontSize: 'clamp(1.875rem, 3.5vw, 3rem)'}}
+                  style={{ fontSize: 'clamp(1.875rem, 3.5vw, 3rem)' }}
                 >
                   How it arrives
                   <br />
                   <em className="not-italic text-gold-600">is part of the gift.</em>
                 </h2>
- 
+
                 <p
                   className="font-sans text-ink-soft font-light leading-relaxed mb-6"
-                  style={{fontSize: '1rem', lineHeight: 1.85}}
+                  style={{ fontSize: '1rem', lineHeight: 1.85 }}
                 >
                   Every order arrives in our navy gift box — weighted, matte, with a
                   gold-embossed Bleu Amoure on the lid. Inside: a velvet pouch for
                   each piece, a care card in full sentences, and tissue that takes a
                   moment to unfold. None of this costs extra.
                 </p>
- 
+
                 {/* Feature list — horizontal lines */}
                 <div className="space-y-0">
                   {[
-                    {n: 'Navy Gift Box',    d: 'Weighted, matte-finish, reusable'},
-                    {n: 'Velvet Pouch',     d: 'One per piece, for ongoing storage'},
-                    {n: 'Handwritten Note', d: 'We write it by hand, you sign it'},
-                    {n: 'Care Card',        d: 'Full instructions, not bullet points'},
+                    { n: 'Navy Gift Box', d: 'Weighted, matte-finish, reusable' },
+                    { n: 'Velvet Pouch', d: 'One per piece, for ongoing storage' },
+                    { n: 'Handwritten Note', d: 'We write it by hand, you sign it' },
+                    { n: 'Care Card', d: 'Full instructions, not bullet points' },
                   ].map((f, i, arr) => (
                     <div
                       key={f.n}
                       className="flex items-center justify-between py-4 group"
-                      style={{borderBottom: i < arr.length - 1 ? '1px solid rgba(232,228,219,0.6)' : 'none'}}
+                      style={{ borderBottom: i < arr.length - 1 ? '1px solid rgba(232,228,219,0.6)' : 'none' }}
                     >
                       <div className="flex items-center gap-3">
                         <div className="w-1.5 h-1.5 rounded-full bg-gold-500/50 flex-shrink-0" />
                         <span
                           className="font-sans font-medium text-navy-900"
-                          style={{fontSize: '0.875rem'}}
+                          style={{ fontSize: '0.875rem' }}
                         >
                           {f.n}
                         </span>
                       </div>
                       <span
                         className="font-sans text-ink-muted text-right"
-                        style={{fontSize: '0.8rem', maxWidth: '18ch'}}
+                        style={{ fontSize: '0.8rem', maxWidth: '18ch' }}
                       >
                         {f.d}
                       </span>
@@ -588,43 +516,43 @@ export default function Gifting() {
             </div>
           </div>
         </section>
- 
+
         {/* ══════════════════════════════════════════════════════════
             6. THE NOTE — stationery, intimate, handwritten feel
         ══════════════════════════════════════════════════════════ */}
         <section className="bg-navy-950 py-20 lg:py-28">
           <div className="container-bleu">
             <div className="grid lg:grid-cols-2 gap-14 lg:gap-20 items-center">
- 
+
               {/* Left — the letter */}
               <div className="relative order-2 lg:order-1">
                 {/* Paper stack effect */}
                 <div
                   className="absolute inset-x-2 inset-y-2 rounded-2xl bg-ivory-dark border border-pearl"
-                  style={{transform: 'rotate(-2.5deg)'}}
+                  style={{ transform: 'rotate(-2.5deg)' }}
                 />
                 <div
                   className="absolute inset-x-1 inset-y-1 rounded-2xl bg-white border border-pearl"
-                  style={{transform: 'rotate(-1.2deg)'}}
+                  style={{ transform: 'rotate(-1.2deg)' }}
                 />
- 
+
                 {/* Main card */}
                 <div className="relative bg-white rounded-2xl border border-pearl shadow-luxury overflow-hidden">
                   {/* Top gold band */}
                   <div className="h-1 bg-gradient-to-r from-gold-600 via-gold-400 to-gold-600" />
- 
+
                   <div className="p-8 lg:p-10">
                     {/* Letterhead */}
                     <div className="flex items-center justify-between mb-7">
                       <div className="flex items-center gap-2.5">
                         <div className="w-8 h-8 rounded-full bg-navy-900 flex items-center justify-center">
-                          <span className="font-serif text-gold-400 font-light" style={{fontSize: '0.875rem', lineHeight: 1}}>B</span>
+                          <span className="font-serif text-gold-400 font-light" style={{ fontSize: '0.875rem', lineHeight: 1 }}>B</span>
                         </div>
                         <div>
-                          <p className="font-sans text-navy-900 font-medium" style={{fontSize: '0.7rem', letterSpacing: '0.08em'}}>
+                          <p className="font-sans text-navy-900 font-medium" style={{ fontSize: '0.7rem', letterSpacing: '0.08em' }}>
                             Bleu Amoure
                           </p>
-                          <p className="font-sans text-ink-muted" style={{fontSize: '0.625rem', letterSpacing: '0.06em'}}>
+                          <p className="font-sans text-ink-muted" style={{ fontSize: '0.625rem', letterSpacing: '0.06em' }}>
                             Handwritten Message
                           </p>
                         </div>
@@ -637,47 +565,47 @@ export default function Gifting() {
                         </svg>
                       </div>
                     </div>
- 
+
                     {/* Gold rule */}
                     <div className="h-px w-full bg-gradient-to-r from-gold-500/60 via-gold-300/30 to-transparent mb-7" />
- 
+
                     {/* Message */}
                     <p
                       className="font-serif text-navy-900/65 font-light italic leading-relaxed mb-8"
-                      style={{fontSize: '1.0625rem', lineHeight: 1.85}}
+                      style={{ fontSize: '1.0625rem', lineHeight: 1.85 }}
                     >
                       &ldquo;You have always known exactly who you are.
                       This piece was chosen for that reason — not for an
                       occasion, but for the person.&rdquo;
                     </p>
- 
+
                     {/* Signature area */}
                     <div className="pt-5 border-t border-pearl">
                       <div className="h-px w-28 bg-navy-900/10 mb-2" />
-                      <p className="font-sans text-ink-muted" style={{fontSize: '0.7rem', letterSpacing: '0.08em'}}>
+                      <p className="font-sans text-ink-muted" style={{ fontSize: '0.7rem', letterSpacing: '0.08em' }}>
                         Your name here
                       </p>
                     </div>
                   </div>
                 </div>
               </div>
- 
+
               {/* Right — copy */}
               <div className="order-1 lg:order-2">
                 <SectionLabel>The Note</SectionLabel>
- 
+
                 <h2
                   className="font-serif text-ivory font-light leading-tight tracking-tight mb-7"
-                  style={{fontSize: 'clamp(1.875rem, 3.5vw, 3rem)'}}
+                  style={{ fontSize: 'clamp(1.875rem, 3.5vw, 3rem)' }}
                 >
                   We write it.
                   <br />
                   <em className="not-italic text-gold-600">You sign it.</em>
                 </h2>
- 
+
                 <div
                   className="font-serif text-ink-soft font-light leading-relaxed space-y-4 mb-10"
-                  style={{fontSize: '1rem', lineHeight: 1.85}}
+                  style={{ fontSize: '1rem', lineHeight: 1.85 }}
                 >
                   <p>
                     Tell us what you want to say — the occasion, the relationship,
@@ -689,14 +617,14 @@ export default function Gifting() {
                     before it is sealed. Add it at checkout. No extra charge.
                   </p>
                 </div>
- 
+
                 <Link
                   to="/gifting/build"
                   className="group inline-flex items-center gap-3"
                 >
                   <span
                     className="font-sans text-navy-900 border-b border-navy-900/25 group-hover:border-gold-500 group-hover:text-gold-700 pb-px transition-all duration-300"
-                    style={{fontSize: '0.775rem', letterSpacing: '0.14em', textTransform: 'uppercase'}}
+                    style={{ fontSize: '0.775rem', letterSpacing: '0.14em', textTransform: 'uppercase' }}
                   >
                     Build a Gift with a Note
                   </span>
@@ -706,7 +634,7 @@ export default function Gifting() {
             </div>
           </div>
         </section>
- 
+
         {/* ══════════════════════════════════════════════════════════
             7. GIFT CARDS — dark, decisive, premium
         ══════════════════════════════════════════════════════════ */}
@@ -771,7 +699,7 @@ export default function Gifting() {
 
       {/* ── Box Detail Drawer (rendered outside main flow) ─────────── */}
       <BoxDetailDrawer box={activeBox} onClose={() => setActiveBox(null)} />
-      
+
       <style>{`
         @keyframes heroZoom {
           from { transform: scale(1.07); }
