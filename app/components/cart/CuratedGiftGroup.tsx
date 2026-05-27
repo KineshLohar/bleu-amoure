@@ -124,8 +124,6 @@ export function CuratedGiftGroup({
                                 : 'View contents'}
                         </button>
                         </div>
-                        
-
                     </div>
                 </div>
             </div>

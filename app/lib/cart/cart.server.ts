@@ -159,6 +159,7 @@ export function createCartService({
         if (!cartId) {
             return null;
         }
+        
 
         const result =
             await storefront.query(
@@ -171,6 +172,7 @@ export function createCartService({
                         language:
                             market.language,
                     },
+                    cache: storefront.CacheNone()
                 },
             );
 

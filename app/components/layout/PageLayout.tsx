@@ -27,8 +27,7 @@ export function PageLayout({ cart, isLoggedIn, children }: PageLayoutProps) {
 
   const location = useLocation();
 
-  const isAccountRoute =
-    location.pathname.startsWith('/account');
+  const isAccountRoute = location.pathname.startsWith('/account');
 
   return (
     <CartProvider initialCart={cart}>

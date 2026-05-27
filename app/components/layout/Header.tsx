@@ -11,6 +11,7 @@ import { MOCK_HEADER, type HeaderData } from '~/data/mock-nav';
 import { cn } from '~/lib/utils';
 import type { CartApiQueryFragment } from 'storefrontapi.generated';
 import { useCart } from '../cart/CartContext';
+import { getDisplayCartQuantity } from '~/lib/cart/cart.quantity';
 
 interface HeaderProps {
   // cart: CartApiQueryFragment | null;
@@ -18,19 +19,20 @@ interface HeaderProps {
   onSearchOpen: () => void;
 }
 
-function CartBadge({ count }: { count: number }) {
+function CartBadge() {
   const { open } = useAside();
-
+  const {cart} = useCart();
+  const total = getDisplayCartQuantity(cart);
   return (
     <button
       onClick={() => open('cart')}
-      aria-label={`Cart with ${count} items`}
+      aria-label={`Cart with ${total} items`}
       className="relative cursor-pointer"
     >
       <ShoppingBag size={19} strokeWidth={1.6} />
-      {count > 0 && (
+      {total > 0 && (
         <span className="absolute -top-1.5 -right-1.5 min-w-[17px] h-[17px] px-1 bg-gold-500 text-navy-900 text-[0.6rem] font-bold rounded-full flex items-center justify-center font-sans leading-none animate-scale-in">
-          {count > 9 ? '9+' : count}
+          {total > 9 ? '9+' : total}
         </span>
       )}
     </button>
@@ -39,8 +41,6 @@ function CartBadge({ count }: { count: number }) {
 
 export function Header({ isLoggedIn, onSearchOpen }: HeaderProps) {
   const location = useLocation();
-
-  const {cart} = useCart();
 
   const [scrolled, setScrolled] = useState(false);
   const [megaOpen, setMegaOpen] = useState(false);
@@ -265,7 +265,7 @@ export function Header({ isLoggedIn, onSearchOpen }: HeaderProps) {
             {/* <Suspense fallback={<CartBadge count={0} />}>
               <Await resolve={cart} errorElement={<CartBadge count={0} />}>
                 {(cartData) => ( */}
-                  <CartBadge count={cart?.totalQuantity ?? 0} />
+                  <CartBadge/>
                   {/* )}
               </Await>
             </Suspense> */}

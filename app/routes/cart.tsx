@@ -1,7 +1,6 @@
 // cart.tsx
 import {
   data,
-  Link,
   type HeadersFunction
 } from 'react-router';
 
@@ -10,21 +9,14 @@ import type {
 } from './+types/cart';
 
 import {
-  CartForm,
-  Money,
+  CartForm
 } from '@shopify/hydrogen';
 
-import { Tag, X } from 'lucide-react';
-import { useState } from 'react';
-import type { CartApiQueryFragment } from 'storefrontapi.generated';
-import { useCart } from '~/components/cart/CartContext';
-import { CartLineActions } from '~/components/cart/CartLineActions';
+import { CartMain } from '~/components/cart/CartMain';
 import {
   CartBusinessError,
 } from '~/lib/cart/cart.errors';
 import { getGiftBoxById } from '~/lib/gift/gift.service.server';
-import { cn } from '~/lib/utils';
-import { CartMain } from '~/components/cart/CartMain';
 
 export const meta:
   Route.MetaFunction =
@@ -274,7 +266,7 @@ export async function action({
               ),
             );
 
-        console.log("LINE update", result);
+        console.log("LINE update", JSON.stringify(result));
 
         break;
 

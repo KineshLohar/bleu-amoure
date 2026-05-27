@@ -4,6 +4,9 @@ import { useEffect, useState } from 'react';
 import type { GiftBoxModel } from '~/lib/gift/gift.types';
 import { cn, formatPrice } from '~/lib/utils';
 import { AddCuratedGiftButton } from '../cart/AddCuratedGiftCart';
+import { CuratedGiftActions } from '../cart/CuratedGiftActions';
+import { findCuratedGiftInCart } from '~/lib/cart/cart.helpers';
+import { useCart } from '../cart/CartContext';
 
 interface BoxDetailDrawerProps {
   box: GiftBoxModel | null;
@@ -13,6 +16,9 @@ interface BoxDetailDrawerProps {
 // ── Main drawer ───────────────────────────────────────────────────────────────
 
 export function BoxDetailDrawer({ box, onClose }: BoxDetailDrawerProps) {
+  
+  const {cart} = useCart();
+  
   const [message, setMessage] = useState('');
   const [imageIndex, setImageIndex] = useState(0);
 
@@ -61,7 +67,13 @@ export function BoxDetailDrawer({ box, onClose }: BoxDetailDrawerProps) {
       ].filter(Boolean)
       : [];
 
-
+      const existingGift =
+      box
+        ? findCuratedGiftInCart(
+            cart,
+            box.id,
+          )
+        : null;
 
   return (
     <>
@@ -416,42 +428,35 @@ export function BoxDetailDrawer({ box, onClose }: BoxDetailDrawerProps) {
           )}
         </div>
         <div className="flex-shrink-0 px-7 py-5 border-t border-pearl bg-ivory">
-          <AddCuratedGiftButton
-            gift={box}
-            note={message}
-            onClose={onClose}
-            // onSuccess={() => {
-            //   setTimeout(() => {
-            //     onClose();
-            //   }, 1200);
-            // }}
-          />
-          {/* <button
-            onClick={
-              handleAddToCart
-            }
-            disabled={
-              adding ||
-              added ||
-              !box?.availableForSale
-            }
-            className={cn(
-              'w-full py-4 rounded-xl font-sans font-semibold tracking-wider uppercase transition-all duration-400',
-              added
-                ? 'bg-green-700 text-ivory'
-                : box?.availableForSale
-                  ? 'bg-navy-900 hover:bg-navy-800 text-ivory hover:-translate-y-0.5'
-                  : 'bg-pearl text-ink-muted cursor-not-allowed',
-            )}
-          >
-            {adding
-              ? 'Adding...'
-              : added
-                ? 'Added'
-                : !box?.availableForSale
-                  ? 'Unavailable'
-                  : 'Add Gift To Cart'}
-          </button> */}
+          {box &&
+            existingGift ? (
+            <CuratedGiftActions
+              item={{
+                type: 'curated',
+                bundleId:
+                  '',
+                title:
+                  box.title,
+                image:
+                  box.heroImage
+                    ?.url ?? null,
+                note:
+                  message || null,
+                quantity:
+                  existingGift.quantity,
+                lines:
+                  existingGift.lines,
+              }}
+            />
+          ) : (
+            <AddCuratedGiftButton
+              gift={box}
+              note={message}
+              onClose={onClose}
+            />
+          )}
+
+
         </div>
       </div >
     </>

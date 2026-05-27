@@ -30,18 +30,13 @@ import {
   
     const {setCart} = useCart();
   
-    const [
-      localQuantity,
-      setLocalQuantity,
-    ] = useState(
-      item.quantity,
-    );
+    const [optimisticQuantity, setOptimisticQuantity] = useState<number | null>(null);
   
-    useEffect(() => {
-      setLocalQuantity(
-        item.quantity,
-      );
-    }, [item.quantity]);
+    // useEffect(() => {
+    //   setLocalQuantity(
+    //     item.quantity,
+    //   );
+    // }, [item.quantity]);
   
     useEffect(() => {
       if (
@@ -50,6 +45,10 @@ import {
         setCart(
           fetcher.data.cart,
         );
+        setOptimisticQuantity(
+          null,
+        );
+  
       }
     }, [
       fetcher.data,
@@ -59,6 +58,8 @@ import {
     const isLoading =
       fetcher.state !==
       'idle';
+    
+    const displayQuantity = optimisticQuantity ?? item.quantity;
   
     function updateBundleQuantity(
       nextQuantity: number,
@@ -70,12 +71,11 @@ import {
         return;
       }
   
-      setLocalQuantity(
+      setOptimisticQuantity(
         nextQuantity,
       );
   
-      const formData =
-        new FormData();
+      const formData = new FormData();
   
       formData.append(
         CartForm.INPUT_NAME,
@@ -149,7 +149,7 @@ import {
           }
           onClick={() =>
             updateBundleQuantity(
-              localQuantity -
+              displayQuantity -
                 1,
             )
           }
@@ -160,7 +160,7 @@ import {
   
         <span className="min-w-[28px] text-center">
           {
-            localQuantity
+            displayQuantity
           }
         </span>
   
@@ -172,7 +172,7 @@ import {
           }
           onClick={() =>
             updateBundleQuantity(
-              localQuantity +
+              displayQuantity +
                 1,
             )
           }

@@ -1,5 +1,6 @@
 // app/lib/cart/cart.helpers.ts
 
+import type { CartApiQueryFragment } from 'storefrontapi.generated';
 import {CART_ATTRIBUTE_KEYS, GIFT_TYPES} from './cart.constants';
 import type {CartLineNode} from './cart.types';
 
@@ -50,4 +51,43 @@ export function sanitizeGiftText(
   value: string,
 ): string {
   return value.trim();
+}
+
+export function findCuratedGiftInCart(
+  cart:
+    CartApiQueryFragment| null,
+  giftMetaobjectId: string,
+) {
+  if (!cart) {
+    return null;
+  }
+
+  const matchingLines =
+    cart.lines.nodes.filter(
+      (line) =>
+        getLineAttribute(
+          line,
+          '_bundle_type',
+        ) ===
+          'curated_gift' &&
+        getLineAttribute(
+          line,
+          '_bundle_metaobject_id',
+        ) ===
+          giftMetaobjectId,
+    );
+
+  if (
+    matchingLines.length === 0
+  ) {
+    return null;
+  }
+
+  return {
+    quantity:
+      matchingLines[0]
+        .quantity,
+    lines:
+      matchingLines,
+  };
 }

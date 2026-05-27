@@ -76,5 +76,6 @@ export function CartMain({
           layout="page"
         />
       </div>
-    </section>)
+    </section>
+    )
 }
