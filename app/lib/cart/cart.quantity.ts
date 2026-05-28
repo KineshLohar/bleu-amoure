@@ -19,6 +19,7 @@ import type {
     cart:
       CartApiQueryFragment | null,
   ) {
+  
     if (!cart) {
       return 0;
     }
@@ -30,6 +31,7 @@ import type {
   
     for (const line of cart.lines
       ?.nodes ?? []) {
+  
       const bundleType =
         getAttribute(
           line,
@@ -38,8 +40,11 @@ import type {
   
       if (
         bundleType ===
-        'curated_gift'
+          'curated_gift' ||
+        bundleType ===
+          'custom_gift'
       ) {
+  
         const bundleId =
           getAttribute(
             line,
@@ -52,6 +57,7 @@ import type {
             bundleId,
           )
         ) {
+  
           countedBundles.add(
             bundleId,
           );
