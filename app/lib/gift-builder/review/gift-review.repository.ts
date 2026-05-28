@@ -17,14 +17,14 @@ import type {
   export async function fetchGiftReviewData(
     context: RouteContext,
     variantIds: string[],
-    packagingId: string,
+    packagingVariantId: string,
   ) {
     return executeShopifyQuery<GiftReviewQuery>(
       context,
       GIFT_REVIEW_QUERY,
       {
         variantIds,
-        packagingId,
+        packagingVariantId,
   
         country:
           context.storefront

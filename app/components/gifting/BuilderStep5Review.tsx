@@ -25,6 +25,11 @@ import {
 import type {
   GiftReviewResponse,
 } from '~/lib/gift-builder/review/gift-review.types';
+import { CartForm } from '@shopify/hydrogen';
+import { useCart } from '../cart/CartContext';
+import { findMatchingCustomGift } from '~/lib/cart/cart.custom-gift.matcher';
+import { classifyCartLines } from '~/lib/cart/cart.classifier';
+import { CuratedGiftActions } from '../cart/CuratedGiftActions';
 
 type ReviewApiResponse = {
   success: boolean;
@@ -34,19 +39,29 @@ type ReviewApiResponse = {
 
 export function BuilderStep5Review() {
   const { state, resetBuilder } = useGiftBuilder();
+  const { cart, setCart } = useCart();
 
-  const fetcher = useFetcher<ReviewApiResponse>();
+  // ── Review fetcher ─────────────────────────────────────────────────────────
 
-  const isAdding = fetcher.state !== "idle";
+  const reviewFetcher =
+    useFetcher<ReviewApiResponse>();
 
-  const payload =
+  // ── Cart fetcher ───────────────────────────────────────────────────────────
+
+  const cartFetcher =
+    useFetcher();
+
+
+  const reviewPayload =
     useMemo(
       () => ({
         selectedVariantIds:
           state.selectedVariantIds,
 
-        packagingId:
-          state.packagingId,
+        packagingVariantId:
+          state
+            .selectedPackaging
+            ?.variant.id ?? null,
 
         occasionId:
           state.occasionId,
@@ -63,16 +78,17 @@ export function BuilderStep5Review() {
       [state],
     );
 
+
   useEffect(() => {
     if (
       !state.selectedVariantIds.length ||
-      !state.packagingId
+      !state.selectedPackaging
     ) {
       return;
     }
 
-    fetcher.submit(
-      payload,
+    reviewFetcher.submit(
+      reviewPayload,
       {
         method: 'post',
         action:
@@ -82,47 +98,64 @@ export function BuilderStep5Review() {
       },
     );
   }, [
-    state.selectedVariantIds,
-    state.packagingId,
-    state.occasionId,
-    state.recipientName,
-    state.senderName,
-    state.message,
+    reviewPayload
   ]);
 
   useEffect(() => {
     if (
-      fetcher.data
+      cartFetcher.data?.cart &&
+      !cartFetcher.data?.errors
+        ?.length
     ) {
+      setCart(cartFetcher?.data?.cart)
       resetBuilder();
     }
   }, [
-    fetcher.data,
+    cartFetcher.data,
     resetBuilder,
   ]);
 
   const loading =
-    fetcher.state !==
+    reviewFetcher.state !==
+    'idle' &&
+    !reviewFetcher.data;
+
+  const isAdding =
+    cartFetcher.state !==
     'idle';
 
   const review =
-    fetcher.data
+    reviewFetcher.data
       ?.review;
 
-  const error =
-    fetcher.data
-      ?.error;
+  const classified =
+    classifyCartLines(
+      cart?.lines?.nodes ??
+      [],
+    );
 
-  function handleAddGiftToCart() {
-    fetcher.submit(
-      {
+  const customBundles =
+    classified.filter(
+      (
+        item,
+      ) =>
+        item.type ===
+        'custom',
+    );
+
+  const existingBundle =
+    state.selectedPackaging
+      ? findMatchingCustomGift({
+        bundles:
+          customBundles,
+
         selectedVariantIds:
-          JSON.stringify(
-            state.selectedVariantIds,
-          ),
+          state.selectedVariantIds,
 
-        packagingId:
-          state.packagingId ?? '',
+        packagingVariantId:
+          state
+            .selectedPackaging
+            .variant.id,
 
         recipientName:
           state.recipientName,
@@ -132,16 +165,62 @@ export function BuilderStep5Review() {
 
         message:
           state.message,
+      })
+      : null;
 
-        occasionId:
-          state.occasionId ?? '',
-      },
+  const error =
+    reviewFetcher.data
+      ?.error;
+
+  function handleAddGiftToCart() {
+    if (
+      !state.selectedPackaging
+    ) {
+      return;
+    }
+
+    const formData =
+      new FormData();
+
+    formData.append(
+      CartForm.INPUT_NAME,
+      JSON.stringify({
+        action:
+          'ADD_CUSTOM_GIFT',
+
+        inputs: {
+          selectedVariantIds:
+            state.selectedVariantIds,
+
+          packagingVariantId:
+            state
+              .selectedPackaging
+              .variant.id,
+
+          recipientName:
+            state.recipientName,
+
+          senderName:
+            state.senderName,
+
+          message:
+            state.message,
+
+          occasionId:
+            state.occasionId ??
+            '',
+          editingBundleId:
+            state
+              .editingBundleId,
+        },
+      }),
+    );
+
+    cartFetcher.submit(
+      formData,
       {
         method: 'post',
-        action:
-          '/api/cart/add-custom-gift',
-        encType:
-          'application/json',
+        action: '/cart',
       },
     );
   }
@@ -204,20 +283,6 @@ export function BuilderStep5Review() {
     <div>
       {/* Header */}
       <div className="mb-5">
-        {/* <p
-          className="font-sans text-gold-600 mb-3"
-          style={{
-            fontSize:
-              '0.625rem',
-            letterSpacing:
-              '0.25em',
-            textTransform:
-              'uppercase',
-          }}
-        >
-          Step 5 of 5
-        </p> */}
-
         <h2
           className="font-serif text-navy-900 font-light tracking-tight mb-3"
           style={{
@@ -383,7 +448,7 @@ export function BuilderStep5Review() {
                         alt={
                           review
                             .packaging
-                            .name
+                            .title
                         }
                         className="w-full h-full object-cover"
                       />
@@ -401,24 +466,9 @@ export function BuilderStep5Review() {
                     {
                       review
                         .packaging
-                        .name
+                        .title
                     }
                   </h3>
-
-                  <p
-                    className="font-sans text-ink-soft leading-relaxed mb-3"
-                    style={{
-                      fontSize:
-                        '0.85rem',
-                    }}
-                  >
-                    {
-                      review
-                        .packaging
-                        .description
-                    }
-                  </p>
-
                   <span
                     className="font-sans font-medium text-gold-700"
                     style={{
@@ -429,7 +479,7 @@ export function BuilderStep5Review() {
                     {formatPrice(
                       review
                         .packaging
-                        .price,
+                        .price.amount,
                     )}
                   </span>
                 </div>
@@ -577,25 +627,78 @@ export function BuilderStep5Review() {
               </div>
             </div>
 
-            <button
-              onClick={handleAddGiftToCart}
-              disabled={isAdding}
-              className={cn(
-                'w-full py-4 rounded-2xl bg-gold-500 hover:bg-gold-400 text-navy-900 font-sans font-semibold transition-all duration-300 hover:-translate-y-0.5',
-              )}
-              style={{
-                fontSize:
-                  '0.75rem',
-                letterSpacing:
-                  '0.14em',
-                textTransform:
-                  'uppercase',
-              }}
-            >
-              {isAdding
-                ? 'Adding Gift...'
-                : 'Add Gift To Cart'}
-            </button>
+            {existingBundle ? (
+
+              <CuratedGiftActions
+                item={{
+                  type:
+                    'curated',
+
+                  bundleId:
+                    existingBundle
+                      .groupId,
+
+                  title:
+                    'Custom Gift',
+
+                  image:
+                    existingBundle
+                      .productLines[0]
+                      ?.merchandise
+                      .image?.url ??
+                    null,
+
+                  note:
+                    existingBundle
+                      .message,
+
+                  quantity:
+                    existingBundle
+                      .productLines[0]
+                      ?.quantity ?? 1,
+
+                  lines: [
+                    ...existingBundle
+                      .productLines,
+
+                    ...(existingBundle
+                      .packagingLine
+                      ? [
+                        existingBundle
+                          .packagingLine,
+                      ]
+                      : []),
+                  ],
+                }}
+              />
+
+            ) : (
+
+              <button
+                onClick={
+                  handleAddGiftToCart
+                }
+                disabled={
+                  isAdding
+                }
+                className={cn(
+                  'w-full py-4 rounded-2xl bg-gold-500 hover:bg-gold-400 text-navy-900 font-sans font-semibold transition-all duration-300 hover:-translate-y-0.5',
+                )}
+                style={{
+                  fontSize:
+                    '0.75rem',
+                  letterSpacing:
+                    '0.14em',
+                  textTransform:
+                    'uppercase',
+                }}
+              >
+                {isAdding
+                  ? 'Adding Gift...'
+                  : 'Add Gift To Cart'}
+              </button>
+
+            )}
 
             <Link
               to="/collections/all"

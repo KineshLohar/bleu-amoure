@@ -1,24 +1,24 @@
-/**
- * STEP 3 — CHOOSE PACKAGING — Bleu Amoure
- *
- * Dynamic Shopify-powered packaging step.
- * Preserves existing premium UI.
- */
+import { useEffect } from 'react';
+import { useFetcher } from 'react-router';
 
-import {useEffect} from 'react';
-import {useFetcher} from 'react-router';
+import { cn, formatPrice } from '~/lib/utils';
 
-import {cn, formatPrice} from '~/lib/utils';
+import { useGiftBuilder } from './GiftBuilderContext';
 
-import {useGiftBuilder} from './GiftBuilderContext';
-import type { GiftPackaging } from '~/lib/gift-builder/packaging/packaging.types';
-
+import type {
+  GiftPackaging,
+} from '~/lib/gift-builder/packaging/packaging.types';
+import { findPackagingByVariantId } from '~/lib/gift-builder/packaging/packaging.matcher';
 
 export function BuilderStep3Packaging() {
   const {
     state,
     setPackaging,
   } = useGiftBuilder();
+
+  const editingVariantId =
+    state
+      .editingPackagingVariantId;
 
   const fetcher =
     useFetcher<
@@ -34,25 +34,44 @@ export function BuilderStep3Packaging() {
   const packaging =
     fetcher.data ?? [];
 
+  useEffect(() => {
+
+    if (
+      !editingVariantId ||
+      state.selectedPackaging ||
+      !packaging.length
+    ) {
+      return;
+    }
+
+    const matchedPackaging =
+      findPackagingByVariantId(
+        packaging,
+        editingVariantId,
+      );
+
+    if (
+      matchedPackaging
+    ) {
+      setPackaging(
+        matchedPackaging,
+      );
+    }
+
+  }, [
+    editingVariantId,
+    packaging,
+    state.selectedPackaging,
+    setPackaging,
+  ]);
+
   const loading =
     fetcher.state !==
     'idle';
 
   return (
     <div>
-      {/* Step headline */}
       <div className="mb-4">
-        {/* <p
-          className="font-sans text-gold-600 mb-3"
-          style={{
-            fontSize: '0.625rem',
-            letterSpacing: '0.25em',
-            textTransform: 'uppercase',
-          }}
-        >
-          Step 3 of 5
-        </p> */}
-
         <h2
           className="font-serif text-navy-900 font-light tracking-tight mb-1"
           style={{
@@ -77,7 +96,6 @@ export function BuilderStep3Packaging() {
         </p>
       </div>
 
-      {/* Loading */}
       {loading && (
         <div className="py-20 text-center">
           <p
@@ -92,10 +110,9 @@ export function BuilderStep3Packaging() {
         </div>
       )}
 
-      {/* Empty */}
       {!loading &&
         packaging.length ===
-          0 && (
+        0 && (
           <div className="py-20 text-center">
             <p
               className="font-sans text-ink-muted"
@@ -109,10 +126,9 @@ export function BuilderStep3Packaging() {
           </div>
         )}
 
-      {/* Packaging cards */}
       {!loading &&
         packaging.length >
-          0 && (
+        0 && (
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-5">
             {packaging.map(
               (
@@ -120,17 +136,36 @@ export function BuilderStep3Packaging() {
                 i,
               ) => {
                 const isSelected =
-                  state.packagingId ===
+                  state.selectedPackaging
+                    ?.id ===
                   style.id;
+
+                const price =
+                  Number(
+                    style.variant
+                      .price
+                      .amount,
+                  );
+
+                const isAvailable =
+                  style.variant
+                    .availableForSale &&
+                  style.variant
+                    .product
+                    .availableForSale;
 
                 return (
                   <button
                     key={
                       style.id
                     }
+                    type="button"
+                    disabled={
+                      !isAvailable
+                    }
                     onClick={() =>
                       setPackaging(
-                        style.id,
+                        style,
                       )
                     }
                     aria-pressed={
@@ -141,21 +176,21 @@ export function BuilderStep3Packaging() {
                       isSelected
                         ? 'border-navy-900 shadow-luxury'
                         : 'border-pearl hover:border-navy-900/30 hover:shadow-luxury',
+                      !isAvailable &&
+                      'opacity-50 cursor-not-allowed',
                     )}
                     style={{
                       animation:
                         'cardEnter 0.6s cubic-bezier(0.16,1,0.3,1) both',
                       animationDelay:
                         `${i * 80}ms`,
-                      transitionTimingFunction:
-                        'cubic-bezier(0.16,1,0.3,1)',
                     }}
                   >
-                    {/* Image */}
                     <div className="relative aspect-square overflow-hidden">
                       <img
                         src={
-                          style.image
+                          style.variant
+                            .image
                             ?.url ??
                           '/images/placeholder.jpg'
                         }
@@ -164,13 +199,8 @@ export function BuilderStep3Packaging() {
                         }
                         loading="lazy"
                         className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-[1.03]"
-                        style={{
-                          transitionTimingFunction:
-                            'cubic-bezier(0.16,1,0.3,1)',
-                        }}
                       />
 
-                      {/* Dark overlay */}
                       <div
                         className={cn(
                           'absolute inset-0 transition-opacity duration-300',
@@ -180,7 +210,6 @@ export function BuilderStep3Packaging() {
                         )}
                       />
 
-                      {/* Featured badge */}
                       {style.featured && (
                         <div className="absolute top-3 left-3">
                           <span
@@ -199,39 +228,16 @@ export function BuilderStep3Packaging() {
                         </div>
                       )}
 
-                      {/* Check */}
-                      <div
-                        className={cn(
-                          'absolute top-3 right-3 w-8 h-8 rounded-full flex items-center justify-center transition-all duration-300',
-                          isSelected
-                            ? 'bg-gold-500 scale-100 opacity-100'
-                            : 'bg-white/70 scale-75 opacity-0 group-hover:scale-90 group-hover:opacity-50',
-                        )}
-                      >
-                        <svg
-                          width="12"
-                          height="10"
-                          viewBox="0 0 12 10"
-                          fill="none"
-                        >
-                          <path
-                            d="M1 5L4.5 8.5L11 1.5"
-                            stroke={
-                              isSelected
-                                ? '#0A1628'
-                                : '#4A4A4A'
-                            }
-                            strokeWidth="1.5"
-                            strokeLinecap="round"
-                            strokeLinejoin="round"
-                          />
-                        </svg>
-                      </div>
+                      {!isAvailable && (
+                        <div className="absolute bottom-3 left-3">
+                          <span className="px-3 py-1 rounded-full bg-red-600 text-white text-xs uppercase tracking-wider">
+                            Unavailable
+                          </span>
+                        </div>
+                      )}
                     </div>
 
-                    {/* Content */}
                     <div className="p-5">
-                      {/* Name + price */}
                       <div className="flex items-start justify-between mb-3">
                         <h3
                           className="font-serif font-light leading-tight text-navy-900"
@@ -246,28 +252,18 @@ export function BuilderStep3Packaging() {
                         </h3>
 
                         <span
-                          className={cn(
-                            'font-sans font-semibold flex-shrink-0 ml-2',
-                            style.price >
-                              0
-                              ? 'text-gold-700'
-                              : 'text-ink-muted',
-                          )}
+                          className="font-sans font-semibold text-gold-700 flex-shrink-0 ml-2"
                           style={{
                             fontSize:
                               '0.875rem',
                           }}
                         >
-                          {style.price >
-                          0
-                            ? `+${formatPrice(
-                                style.price,
-                              )}`
-                            : 'Included'}
+                          +{formatPrice(
+                            price,
+                          )}
                         </span>
                       </div>
 
-                      {/* Description */}
                       <p
                         className="font-sans text-ink-soft mb-3"
                         style={{
@@ -282,7 +278,6 @@ export function BuilderStep3Packaging() {
                         }
                       </p>
 
-                      {/* Material */}
                       {style.material && (
                         <p
                           className={cn(
@@ -304,97 +299,12 @@ export function BuilderStep3Packaging() {
                         </p>
                       )}
                     </div>
-
-                    {/* Selected indicator */}
-                    <div
-                      className={cn(
-                        'absolute bottom-0 left-0 right-0 h-[3px] transition-opacity duration-300',
-                        isSelected
-                          ? 'opacity-100'
-                          : 'opacity-0',
-                      )}
-                      style={{
-                        background:
-                          'linear-gradient(to right, transparent, #C9A84C, transparent)',
-                      }}
-                    />
                   </button>
                 );
               },
             )}
           </div>
         )}
-
-      {/* Common Includes */}
-      <div className="mt-10 p-6 rounded-2xl bg-ivory-dark border border-pearl">
-        <p
-          className="font-sans font-medium text-navy-900 mb-4"
-          style={{
-            fontSize:
-              '0.7rem',
-            letterSpacing:
-              '0.16em',
-            textTransform:
-              'uppercase',
-          }}
-        >
-          Every Box Includes
-        </p>
-
-        <div className="grid sm:grid-cols-2 gap-x-8 gap-y-2.5">
-          {[
-            'Velvet pouch for each piece',
-            'Handwritten message card',
-            'Care instructions card',
-            'Bleu Amoure tissue wrap',
-          ].map((item) => (
-            <div
-              key={item}
-              className="flex items-center gap-3"
-            >
-              <div className="w-4 h-4 rounded-full bg-gold-500/15 border border-gold-500/35 flex items-center justify-center flex-shrink-0">
-                <svg
-                  width="8"
-                  height="7"
-                  viewBox="0 0 8 7"
-                  fill="none"
-                >
-                  <path
-                    d="M1 3.5L3 5.5L7 1"
-                    stroke="#A67C1A"
-                    strokeWidth="1.2"
-                    strokeLinecap="round"
-                    strokeLinejoin="round"
-                  />
-                </svg>
-              </div>
-
-              <span
-                className="font-sans text-ink-soft"
-                style={{
-                  fontSize:
-                    '0.8125rem',
-                }}
-              >
-                {item}
-              </span>
-            </div>
-          ))}
-        </div>
-      </div>
-
-      <style>{`
-        @keyframes cardEnter {
-          from {
-            opacity: 0;
-            transform: translateY(12px);
-          }
-          to {
-            opacity: 1;
-            transform: translateY(0);
-          }
-        }
-      `}</style>
     </div>
   );
 }

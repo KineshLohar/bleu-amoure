@@ -61,20 +61,6 @@ export function BuilderStep4Message() {
     <div>
       {/* Header */}
       <div className="mb-4">
-        {/* <p
-          className="font-sans text-gold-600 mb-3"
-          style={{
-            fontSize:
-              '0.625rem',
-            letterSpacing:
-              '0.25em',
-            textTransform:
-              'uppercase',
-          }}
-        >
-          Step 4 of 5
-        </p> */}
-
         <h2
           className="font-serif text-navy-900 font-light tracking-tight mb-1"
           style={{

@@ -17,6 +17,7 @@ import {
   CartBusinessError,
 } from '~/lib/cart/cart.errors';
 import { getGiftBoxById } from '~/lib/gift/gift.service.server';
+import { buildCuratedGiftLines, buildCustomGiftLines } from '~/lib/cart/cart.helpers';
 
 export const meta:
   Route.MetaFunction =
@@ -46,85 +47,7 @@ export async function loader({
     .getCart();
 }
 
-function buildCuratedGiftLines(
-  gift: NonNullable<
-    Awaited<
-      ReturnType<
-        typeof getGiftBoxById
-      >
-    >
-  >,
-  bundleId: string,
-  note?: string,
-) {
-  const sharedAttributes = [
-    {
-      key: '_bundle_type',
-      value: 'curated_gift',
-    },
-    {
-      key: '_bundle_id',
-      value: bundleId,
-    },
-    {
-      key: '_bundle_metaobject_id',
-      value: gift.id,
-    },
-    {
-      key: '_bundle_title',
-      value: gift.title,
-    },
-    {
-      key: '_bundle_handle',
-      value: gift.handle,
-    },
-    {
-      key: '_bundle_image',
-      value:
-        gift.heroImage?.url ??
-        '',
-    },
-    ...(note
-      ? [
-          {
-            key: '_bundle_note',
-            value: note,
-          },
-        ]
-      : []),
-  ];
 
-  const variantLines =
-    gift.includedVariants.map(
-      (variant) => ({
-        merchandiseId:
-          variant.id,
-        quantity: 1,
-        attributes:
-          sharedAttributes,
-      }),
-    );
-
-  const packagingLine =
-    gift.packagingVariant
-      ? [
-          {
-            merchandiseId:
-              gift
-                .packagingVariant
-                .id,
-            quantity: 1,
-            attributes:
-              sharedAttributes,
-          },
-        ]
-      : [];
-
-  return [
-    ...variantLines,
-    ...packagingLine,
-  ];
-}
 
 export async function action({
   request,
@@ -134,14 +57,14 @@ export async function action({
     const formData =
       await request.formData();
 
-      const parsed =
+    const parsed =
       CartForm.getFormInput(
         formData,
       );
-    
+
     const action =
       parsed.action as string;
-    
+
     const inputs =
       parsed.inputs as any;
 
@@ -160,7 +83,7 @@ export async function action({
           context,
           inputs.giftMetaobjectId,
         );
-    
+
       if (!gift) {
         return data(
           {
@@ -172,7 +95,7 @@ export async function action({
           },
         );
       }
-    
+
       if (
         !gift.availableForSale
       ) {
@@ -186,29 +109,29 @@ export async function action({
           },
         );
       }
-    
+
       const bundleId =
         crypto.randomUUID();
-    
+
       const lines =
         buildCuratedGiftLines(
           gift,
           bundleId,
           inputs.note,
         );
-    
+
       const result =
         await context
           .cartService
           .addLines(lines);
-    
+
       const headers =
         result?.cart?.id
           ? context.cart.setCartId(
-              result.cart.id,
-            )
+            result.cart.id,
+          )
           : new Headers();
-    
+
       return data(
         {
           cart:
@@ -216,6 +139,152 @@ export async function action({
           errors:
             result.userErrors ??
             [],
+          warnings:
+            result.warnings ??
+            [],
+        },
+        {
+          headers,
+        },
+      );
+    }
+
+    if (
+      action ===
+      'ADD_CUSTOM_GIFT'
+    ) {
+
+      if (
+        !Array.isArray(
+          inputs.selectedVariantIds,
+        ) ||
+        !inputs
+          .selectedVariantIds
+          .length
+      ) {
+        return data(
+          {
+            error:
+              'No products selected',
+          },
+          {
+            status: 400,
+          },
+        );
+      }
+
+      if (
+        !inputs
+          .packagingVariantId
+      ) {
+        return data(
+          {
+            error:
+              'Packaging missing',
+          },
+          {
+            status: 400,
+          },
+        );
+      }
+
+      const cart = await context.cartService.getCart();
+
+      if (
+        inputs
+          .editingBundleId
+      ) {
+
+        const existingLines =
+          cart?.lines?.nodes.filter(
+            (
+              line,
+            ) =>
+              line.attributes?.some(
+                (
+                  attr,
+                ) =>
+                  attr.key ===
+                  '_bundle_id' &&
+                  attr.value ===
+                  inputs
+                    .editingBundleId,
+              ),
+          ) ?? [];
+
+        if (
+          existingLines.length
+        ) {
+
+          await context
+            .cartService
+            .removeLines({
+              lineIds:
+                existingLines.map(
+                  (
+                    line,
+                  ) =>
+                    line.id,
+                ),
+            });
+        }
+      }
+
+      const bundleId =
+        inputs
+          .editingBundleId ??
+        crypto.randomUUID();
+
+      const lines =
+        buildCustomGiftLines({
+          bundleId,
+
+          selectedVariantIds:
+            inputs
+              .selectedVariantIds,
+
+          packagingVariantId:
+            inputs
+              .packagingVariantId,
+
+          recipientName:
+            inputs
+              .recipientName,
+
+          senderName:
+            inputs
+              .senderName,
+
+          message:
+            inputs.message,
+
+          occasionId:
+            inputs
+              .occasionId,
+        });
+
+      const result =
+        await context
+          .cartService
+          .addLines(lines);
+
+      const headers =
+        result?.cart?.id
+          ? context.cart
+            .setCartId(
+              result.cart.id,
+            )
+          : new Headers();
+
+      return data(
+        {
+          cart:
+            result.cart,
+
+          errors:
+            result.userErrors ??
+            [],
+
           warnings:
             result.warnings ??
             [],
@@ -247,7 +316,7 @@ export async function action({
                 }),
               ),
             );
-      
+
         break;
 
       case CartForm.ACTIONS
@@ -452,9 +521,9 @@ export default function Cart() {
 
   return (
     <>
-    <CartMain
-    layout="page"
-    />
+      <CartMain
+        layout="page"
+      />
     </>
   );
 

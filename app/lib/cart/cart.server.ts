@@ -10,9 +10,9 @@ import type {
 import type {
     AddProductPayload,
     BuyerIdentityInput,
-    CartLineInput,
     CartOperationResult,
     DiscountPayload,
+    InternalCartLineInput,
     RemoveLinePayload,
     UpdateLinePayload,
     VariantStockInfo,
@@ -180,7 +180,7 @@ export function createCartService({
     }
 
     async function createCart(
-        lines: CartLineInput[],
+        lines: InternalCartLineInput[],
         buyerIdentity?: BuyerIdentityInput,
     ) {
         console.log('========== createCart ==========');
@@ -296,7 +296,7 @@ export function createCartService({
     }
 
     async function addLines(
-        lines: CartLineInput[],
+        lines: InternalCartLineInput[],
     ) {
         console.log('========== addLines ==========');
         console.log(

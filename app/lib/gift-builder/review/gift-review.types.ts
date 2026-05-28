@@ -1,6 +1,6 @@
 export interface GiftReviewRequest {
     selectedVariantIds: string[];
-    packagingId: string;
+    packagingVariantId: string;
     occasionId: string;
     recipientName: string;
     senderName: string;
@@ -30,15 +30,24 @@ export interface GiftReviewRequest {
   }
   
   export interface GiftReviewPackaging {
-    id: string;
-    name: string;
-    description: string;
-    price: number;
+    variantId: string;
+  
+    title: string;
   
     image: {
       url: string;
       altText: string | null;
     } | null;
+  
+    price: {
+      amount: number;
+      currencyCode: string;
+    };
+  
+    availableForSale: boolean;
+  
+    quantityAvailable:
+      number | null;
   }
   
   export interface GiftReviewTotals {

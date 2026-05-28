@@ -103,7 +103,7 @@ function BuilderInner() {
             <div className="container-bleu py-3">
               <div className="flex items-center justify-between gap-4">
                 {/* Back */}
-                <button
+                {state.step > 1 && <button
                   onClick={
                     prevStep
                   }
@@ -121,7 +121,7 @@ function BuilderInner() {
                     size={14}
                   />
                   Back
-                </button>
+                </button>}
 
                 {/* Step info */}
                 <div className="text-center hidden sm:block">
@@ -235,9 +235,9 @@ function BuilderInner() {
 
 export default function GiftingBuild() {
   return (
-    <GiftBuilderProvider>
+    // <GiftBuilderProvider>
       <BuilderInner />
-    </GiftBuilderProvider>
+    // </GiftBuilderProvider>
   );
 }
 

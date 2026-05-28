@@ -604,6 +604,31 @@ export type CartApiQueryFragment = Pick<
   >;
 };
 
+export type CustomGiftVariantsQueryVariables = StorefrontAPI.Exact<{
+  ids:
+    | Array<StorefrontAPI.Scalars['ID']['input']>
+    | StorefrontAPI.Scalars['ID']['input'];
+  country?: StorefrontAPI.InputMaybe<StorefrontAPI.CountryCode>;
+  language?: StorefrontAPI.InputMaybe<StorefrontAPI.LanguageCode>;
+}>;
+
+export type CustomGiftVariantsQuery = {
+  nodes: Array<
+    StorefrontAPI.Maybe<
+      Pick<
+        StorefrontAPI.ProductVariant,
+        'id' | 'title' | 'availableForSale' | 'quantityAvailable'
+      > & {
+        image?: StorefrontAPI.Maybe<Pick<StorefrontAPI.Image, 'url'>>;
+        product: Pick<
+          StorefrontAPI.Product,
+          'id' | 'title' | 'availableForSale'
+        >;
+      }
+    >
+  >;
+};
+
 export type CartCreateMutationVariables = StorefrontAPI.Exact<{
   lines?: StorefrontAPI.InputMaybe<
     Array<StorefrontAPI.CartLineInput> | StorefrontAPI.CartLineInput
@@ -2024,12 +2049,28 @@ export type GiftPackagingQuery = {
         fields: Array<
           Pick<StorefrontAPI.MetaobjectField, 'key' | 'value'> & {
             reference?: StorefrontAPI.Maybe<
-              Pick<StorefrontAPI.MediaImage, 'id'> & {
+              Pick<
+                StorefrontAPI.ProductVariant,
+                | 'id'
+                | 'title'
+                | 'availableForSale'
+                | 'quantityAvailable'
+                | 'currentlyNotInStock'
+                | 'requiresShipping'
+              > & {
                 image?: StorefrontAPI.Maybe<
                   Pick<
                     StorefrontAPI.Image,
-                    'url' | 'altText' | 'width' | 'height'
+                    'id' | 'url' | 'altText' | 'width' | 'height'
                   >
+                >;
+                price: Pick<StorefrontAPI.MoneyV2, 'amount' | 'currencyCode'>;
+                compareAtPrice?: StorefrontAPI.Maybe<
+                  Pick<StorefrontAPI.MoneyV2, 'amount' | 'currencyCode'>
+                >;
+                product: Pick<
+                  StorefrontAPI.Product,
+                  'id' | 'title' | 'handle' | 'availableForSale'
                 >;
               }
             >;
@@ -2044,7 +2085,7 @@ export type GiftReviewQueryVariables = StorefrontAPI.Exact<{
   variantIds:
     | Array<StorefrontAPI.Scalars['ID']['input']>
     | StorefrontAPI.Scalars['ID']['input'];
-  packagingId: StorefrontAPI.Scalars['ID']['input'];
+  packagingVariantId: StorefrontAPI.Scalars['ID']['input'];
   country?: StorefrontAPI.InputMaybe<StorefrontAPI.CountryCode>;
   language?: StorefrontAPI.InputMaybe<StorefrontAPI.LanguageCode>;
 }>;
@@ -2068,15 +2109,22 @@ export type GiftReviewQuery = {
     >
   >;
   packaging?: StorefrontAPI.Maybe<
-    Pick<StorefrontAPI.Metaobject, 'id' | 'handle'> & {
-      fields: Array<
-        Pick<StorefrontAPI.MetaobjectField, 'key' | 'value'> & {
-          reference?: StorefrontAPI.Maybe<{
-            image?: StorefrontAPI.Maybe<
-              Pick<StorefrontAPI.Image, 'url' | 'altText'>
-            >;
-          }>;
-        }
+    Pick<
+      StorefrontAPI.ProductVariant,
+      | 'id'
+      | 'title'
+      | 'availableForSale'
+      | 'quantityAvailable'
+      | 'currentlyNotInStock'
+    > & {
+      image?: StorefrontAPI.Maybe<Pick<StorefrontAPI.Image, 'url' | 'altText'>>;
+      price: Pick<StorefrontAPI.MoneyV2, 'amount' | 'currencyCode'>;
+      compareAtPrice?: StorefrontAPI.Maybe<
+        Pick<StorefrontAPI.MoneyV2, 'amount' | 'currencyCode'>
+      >;
+      product: Pick<
+        StorefrontAPI.Product,
+        'id' | 'title' | 'handle' | 'availableForSale'
       >;
     }
   >;
@@ -2665,6 +2713,10 @@ interface GeneratedQueryTypes {
     return: BlogsQuery;
     variables: BlogsQueryVariables;
   };
+  '#graphql\n        query CustomGiftVariants(\n          $ids: [ID!]!\n          $country: CountryCode\n          $language: LanguageCode\n        )\n        @inContext(\n          country: $country\n          language: $language\n        ) {\n          nodes(ids: $ids) {\n            ... on ProductVariant {\n              id\n              title\n              availableForSale\n              quantityAvailable\n\n              image {\n                url\n              }\n\n              product {\n                id\n                title\n                availableForSale\n              }\n            }\n          }\n        }\n      ': {
+    return: CustomGiftVariantsQuery;
+    variables: CustomGiftVariantsQueryVariables;
+  };
   '#graphql\n    query GetCart(\n      $cartId: ID!\n      $country: CountryCode\n      $language: LanguageCode\n    )\n    @inContext(\n      country: $country\n      language: $language\n    ) {\n      cart(id: $cartId) {\n        ...CartApiQuery\n      }\n    }\n  \n    #graphql\n  fragment Money on MoneyV2 {\n    currencyCode\n    amount\n  }\n\n  fragment CartLine on CartLine {\n    id\n    quantity\n    attributes {\n      key\n      value\n    }\n\n    cost {\n      totalAmount {\n        ...Money\n      }\n      amountPerQuantity {\n        ...Money\n      }\n      compareAtAmountPerQuantity {\n        ...Money\n      }\n    }\n\n    merchandise {\n      ... on ProductVariant {\n        id\n        availableForSale\n        title\n        requiresShipping\n\n        compareAtPrice {\n          ...Money\n        }\n\n        price {\n          ...Money\n        }\n\n        image {\n          id\n          url\n          altText\n          width\n          height\n        }\n\n        product {\n          id\n          title\n          handle\n          vendor\n        }\n\n        selectedOptions {\n          name\n          value\n        }\n      }\n    }\n\n    parentRelationship {\n      parent {\n        id\n      }\n    }\n  }\n\n  fragment CartLineComponent on ComponentizableCartLine {\n    id\n    quantity\n    attributes {\n      key\n      value\n    }\n    cost {\n      totalAmount {\n        ...Money\n      }\n      amountPerQuantity {\n        ...Money\n      }\n      compareAtAmountPerQuantity {\n        ...Money\n      }\n    }\n    merchandise {\n      ... on ProductVariant {\n        id\n        availableForSale\n        compareAtPrice {\n          ...Money\n        }\n        price {\n          ...Money\n        }\n        requiresShipping\n        title\n        image {\n          id\n          url\n          altText\n          width\n          height\n        }\n        product {\n          handle\n          title\n          id\n          vendor\n        }\n        selectedOptions {\n          name\n          value\n        }\n      }\n    }\n    lineComponents {\n      ...CartLine\n    }\n  }\n\n  fragment CartApiQuery on Cart {\n    id\n    updatedAt\n    checkoutUrl\n    totalQuantity\n    note\n\n    buyerIdentity {\n      countryCode\n      email\n      phone\n\n      customer {\n        id\n        email\n        firstName\n        lastName\n        displayName\n      }\n    }\n\n    appliedGiftCards {\n      id\n      lastCharacters\n\n      amountUsed {\n        ...Money\n      }\n    }\n\n    lines(first: 100) {\n        nodes {\n          ... on CartLine {\n            ...CartLine\n          }\n          ... on ComponentizableCartLine {\n            ...CartLineComponent\n          }\n      }\n    }\n\n    cost {\n      subtotalAmount {\n        ...Money\n      }\n\n      totalAmount {\n        ...Money\n      }\n\n      totalDutyAmount {\n        ...Money\n      }\n\n      totalTaxAmount {\n        ...Money\n      }\n    }\n\n    attributes {\n      key\n      value\n    }\n\n    discountCodes {\n      code\n      applicable\n    }\n  }\n\n  ': {
     return: GetCartQuery;
     variables: GetCartQueryVariables;
@@ -2677,11 +2729,11 @@ interface GeneratedQueryTypes {
     return: GiftBuilderProductsQuery;
     variables: GiftBuilderProductsQueryVariables;
   };
-  '#graphql\nquery GiftPackaging(\n  $country: CountryCode\n  $language: LanguageCode\n) @inContext(\n  country: $country\n  language: $language\n) {\n  metaobjects(\n    type: "gift_packaging"\n    first: 20\n  ) {\n    nodes {\n      id\n      handle\n\n      fields {\n        key\n        value\n\n        reference {\n          ... on MediaImage {\n            id\n            image {\n              url\n              altText\n              width\n              height\n            }\n          }\n        }\n      }\n    }\n  }\n}\n': {
+  '#graphql\n  query GiftPackaging(\n    $country: CountryCode\n    $language: LanguageCode\n  )\n  @inContext(\n    country: $country\n    language: $language\n  ) {\n    metaobjects(\n      type: "gift_packaging"\n      first: 20\n    ) {\n      nodes {\n        id\n        handle\n\n        fields {\n          key\n          value\n\n          reference {\n            ... on ProductVariant {\n              id\n              title\n\n              availableForSale\n              quantityAvailable\n              currentlyNotInStock\n              requiresShipping\n\n              image {\n                id\n                url\n                altText\n                width\n                height\n              }\n\n              price {\n                amount\n                currencyCode\n              }\n\n              compareAtPrice {\n                amount\n                currencyCode\n              }\n\n              product {\n                id\n                title\n                handle\n                availableForSale\n              }\n            }\n          }\n        }\n      }\n    }\n  }\n': {
     return: GiftPackagingQuery;
     variables: GiftPackagingQueryVariables;
   };
-  '#graphql\nquery GiftReview(\n  $variantIds: [ID!]!\n  $packagingId: ID!\n  $country: CountryCode\n  $language: LanguageCode\n) @inContext(\n  country: $country\n  language: $language\n) {\n  nodes(ids: $variantIds) {\n    ... on ProductVariant {\n      id\n      title\n      availableForSale\n      quantityAvailable\n\n      price {\n        amount\n        currencyCode\n      }\n\n      image {\n        url\n        altText\n      }\n\n      product {\n        id\n        handle\n        title\n        productType\n      }\n    }\n  }\n\n  packaging: node(id: $packagingId) {\n    ... on Metaobject {\n      id\n      handle\n\n      fields {\n        key\n        value\n\n        reference {\n          ... on MediaImage {\n            image {\n              url\n              altText\n            }\n          }\n        }\n      }\n    }\n  }\n}\n': {
+  '#graphql\nquery GiftReview(\n  $variantIds: [ID!]!\n  $packagingVariantId: ID!\n  $country: CountryCode\n  $language: LanguageCode\n)\n@inContext(\n  country: $country\n  language: $language\n) {\n  nodes(ids: $variantIds) {\n    ... on ProductVariant {\n      id\n      title\n\n      availableForSale\n      quantityAvailable\n\n      price {\n        amount\n        currencyCode\n      }\n\n      image {\n        url\n        altText\n      }\n\n      product {\n        id\n        handle\n        title\n        productType\n      }\n    }\n  }\n\n  packaging: node(\n    id: $packagingVariantId\n  ) {\n    ... on ProductVariant {\n      id\n      title\n\n      availableForSale\n      quantityAvailable\n      currentlyNotInStock\n\n      image {\n        url\n        altText\n      }\n\n      price {\n        amount\n        currencyCode\n      }\n\n      compareAtPrice {\n        amount\n        currencyCode\n      }\n\n      product {\n        id\n        title\n        handle\n        availableForSale\n      }\n    }\n  }\n}\n': {
     return: GiftReviewQuery;
     variables: GiftReviewQueryVariables;
   };

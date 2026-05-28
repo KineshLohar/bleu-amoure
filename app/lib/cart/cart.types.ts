@@ -99,7 +99,7 @@ export interface CartLineAttribute {
   value: string;
 }
 
-export interface CartLineInput {
+export interface InternalCartLineInput {
   merchandiseId: string;
   quantity: number;
   attributes?: CartLineAttribute[];

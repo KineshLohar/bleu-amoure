@@ -1,10 +1,11 @@
 export const GIFT_REVIEW_QUERY = `#graphql
 query GiftReview(
   $variantIds: [ID!]!
-  $packagingId: ID!
+  $packagingVariantId: ID!
   $country: CountryCode
   $language: LanguageCode
-) @inContext(
+)
+@inContext(
   country: $country
   language: $language
 ) {
@@ -12,6 +13,7 @@ query GiftReview(
     ... on ProductVariant {
       id
       title
+
       availableForSale
       quantityAvailable
 
@@ -34,23 +36,37 @@ query GiftReview(
     }
   }
 
-  packaging: node(id: $packagingId) {
-    ... on Metaobject {
+  packaging: node(
+    id: $packagingVariantId
+  ) {
+    ... on ProductVariant {
       id
-      handle
+      title
 
-      fields {
-        key
-        value
+      availableForSale
+      quantityAvailable
+      currentlyNotInStock
 
-        reference {
-          ... on MediaImage {
-            image {
-              url
-              altText
-            }
-          }
-        }
+      image {
+        url
+        altText
+      }
+
+      price {
+        amount
+        currencyCode
+      }
+
+      compareAtPrice {
+        amount
+        currencyCode
+      }
+
+      product {
+        id
+        title
+        handle
+        availableForSale
       }
     }
   }

@@ -23,6 +23,7 @@ import {
   useEffect,
   type ReactNode,
 } from 'react';
+import type { GiftPackaging } from '~/lib/gift-builder/packaging/packaging.types';
 
 const STORAGE_KEY =
   'gift_builder_draft_v1';
@@ -35,11 +36,13 @@ export interface GiftBuilderState {
   step: number;
   occasionId: string | null;
   selectedVariantIds: string[];
-  packagingId: string | null;
+  selectedPackaging: GiftPackaging | null;
   recipientName: string;
   senderName: string;
   message: string;
   draftVersion: number;
+  editingBundleId: string | null;
+  editingPackagingVariantId: string | null;
 }
 
 type Action =
@@ -60,7 +63,7 @@ type Action =
   }
   | {
     type: 'SET_PACKAGING';
-    payload: string;
+    payload: GiftPackaging;
   }
   | {
     type: 'SET_RECIPIENT_NAME';
@@ -89,6 +92,24 @@ type Action =
     payload: GiftBuilderState;
   }
   | {
+    type: 'LOAD_EXISTING_BUNDLE';
+
+    payload: {
+      bundleId: string;
+
+      occasionId: string | null;
+
+      selectedVariantIds: string[];
+
+      selectedPackaging: GiftPackaging | null;
+      selectedPackagingVariantId: string | null;
+      recipientName: string;
+
+      senderName: string;
+
+      message: string;
+    };
+  } | {
     type: 'RESET';
   };
 
@@ -98,12 +119,13 @@ const initialState: GiftBuilderState =
   step: 1,
   occasionId: null,
   selectedVariantIds: [],
-  packagingId: null,
+  selectedPackaging: null,
   recipientName: '',
   senderName: '',
   message: '',
-  draftVersion:
-    DRAFT_VERSION,
+  editingBundleId: null,
+  draftVersion: DRAFT_VERSION,
+  editingPackagingVariantId: null,
 };
 
 function isGiftBuilderState(
@@ -127,8 +149,7 @@ function isGiftBuilderState(
     typeof draft.step ===
     'number' &&
     (
-      typeof draft
-        .occasionId ===
+      typeof draft.occasionId ===
       'string' ||
       draft.occasionId ===
       null
@@ -137,18 +158,15 @@ function isGiftBuilderState(
       draft.selectedVariantIds,
     ) &&
     draft.selectedVariantIds.every(
-      (
-        id,
-      ) =>
+      (id) =>
         typeof id ===
         'string',
     ) &&
     (
-      typeof draft
-        .packagingId ===
-      'string' ||
-      draft.packagingId ===
-      null
+      draft.selectedPackaging ===
+      null ||
+      typeof draft.selectedPackaging ===
+      'object'
     ) &&
     typeof draft.recipientName ===
     'string' &&
@@ -156,6 +174,12 @@ function isGiftBuilderState(
     'string' &&
     typeof draft.message ===
     'string' &&
+    (
+      typeof draft.editingBundleId ===
+      'string' ||
+      draft.editingBundleId ===
+      null
+    ) &&
     typeof draft.draftVersion ===
     'number'
   );
@@ -218,8 +242,10 @@ function reducer(
     case 'SET_PACKAGING':
       return {
         ...state,
-        packagingId:
+        selectedPackaging:
           action.payload,
+        editingPackagingVariantId:
+          null,
       };
 
     case 'SET_RECIPIENT_NAME':
@@ -270,6 +296,45 @@ function reducer(
         ),
       };
 
+    case 'LOAD_EXISTING_BUNDLE':
+
+      return {
+        ...state,
+
+        step: 1,
+
+        editingBundleId:
+          action.payload
+            .bundleId,
+
+        occasionId:
+          action.payload
+            .occasionId,
+
+        selectedVariantIds:
+          action.payload
+            .selectedVariantIds,
+
+        selectedPackaging:
+          action.payload
+            .selectedPackaging,
+
+        recipientName:
+          action.payload
+            .recipientName,
+
+        senderName:
+          action.payload
+            .senderName,
+
+        message:
+          action.payload
+            .message,
+        editingPackagingVariantId:
+          action.payload
+            .selectedPackagingVariantId,
+      };
+
     case 'HYDRATE':
       return action.payload;
 
@@ -302,7 +367,7 @@ interface GiftBuilderContextValue {
   clearVariants: () => void;
 
   setPackaging: (
-    id: string,
+    packaging: GiftPackaging,
   ) => void;
 
   setRecipientName: (
@@ -327,6 +392,18 @@ interface GiftBuilderContextValue {
 
   resetBuilder: () => void;
   canProceed: boolean;
+  loadExistingBundle: (
+    payload: {
+      bundleId: string;
+      occasionId: string | null;
+      selectedVariantIds: string[];
+      selectedPackaging: GiftPackaging | null;
+      selectedPackagingVariantId: string | null;
+      recipientName: string;
+      senderName: string;
+      message: string;
+    },
+  ) => void;
 
 }
 
@@ -336,52 +413,52 @@ const BuilderContext = createContext<GiftBuilderContextValue | null>(null);
 
 export function GiftBuilderProvider({ children }: { children: ReactNode }) {
   const [state, dispatch] =
-  useReducer(
-    reducer,
-    initialState,
-    (
-      defaultState,
-    ) => {
-      if (
-        typeof window ===
-        'undefined'
-      ) {
-        return defaultState;
-      }
-
-      try {
-        const raw =
-          localStorage.getItem(
-            STORAGE_KEY,
-          );
-
-        if (!raw) {
+    useReducer(
+      reducer,
+      initialState,
+      (
+        defaultState,
+      ) => {
+        if (
+          typeof window ===
+          'undefined'
+        ) {
           return defaultState;
         }
 
-        const parsed: unknown =
-          JSON.parse(raw);
+        try {
+          const raw =
+            localStorage.getItem(
+              STORAGE_KEY,
+            );
 
-        if (
-          !isGiftBuilderState(
-            parsed,
-          )
-        ) {
+          if (!raw) {
+            return defaultState;
+          }
+
+          const parsed: unknown =
+            JSON.parse(raw);
+
+          if (
+            !isGiftBuilderState(
+              parsed,
+            )
+          ) {
+            localStorage.removeItem(
+              STORAGE_KEY,
+            );
+            return defaultState;
+          }
+
+          return parsed;
+        } catch {
           localStorage.removeItem(
             STORAGE_KEY,
           );
           return defaultState;
         }
-
-        return parsed;
-      } catch {
-        localStorage.removeItem(
-          STORAGE_KEY,
-        );
-        return defaultState;
-      }
-    },
-  );
+      },
+    );
 
   useEffect(() => {
     if (
@@ -429,8 +506,12 @@ export function GiftBuilderProvider({ children }: { children: ReactNode }) {
         type:
           'HYDRATE',
         payload:
-          {...initialState,...parsed},
+          { ...initialState, ...parsed },
       });
+      window.scrollTo({
+        top: 0,
+        behavior: "instant"
+      })
     } catch {
       localStorage.removeItem(
         STORAGE_KEY,
@@ -514,13 +595,13 @@ export function GiftBuilderProvider({ children }: { children: ReactNode }) {
   const setPackaging =
     useCallback(
       (
-        id: string,
+        packaging: GiftPackaging,
       ) => {
         dispatch({
           type:
             'SET_PACKAGING',
           payload:
-            id,
+            packaging,
         });
       },
       [],
@@ -571,49 +652,49 @@ export function GiftBuilderProvider({ children }: { children: ReactNode }) {
       [],
     );
 
-    const canProceed =
-  (() => {
-    switch (
+  const canProceed =
+    (() => {
+      switch (
       state.step
-    ) {
-      case 1:
-        return !!state.occasionId;
+      ) {
+        case 1:
+          return !!state.occasionId;
 
-      case 2:
-        return (
-          state
-            .selectedVariantIds
-            .length > 0
-        );
+        case 2:
+          return (
+            state
+              .selectedVariantIds
+              .length > 0
+          );
 
-      case 3:
-        return !!state.packagingId;
+        case 3:
+          return !!state.selectedPackaging;
 
-      case 4:
-        return true;
+        case 4:
+          return true;
 
-      case 5:
-        return false;
+        case 5:
+          return false;
 
-      default:
-        return false;
-    }
-  })();
+        default:
+          return false;
+      }
+    })();
 
   const nextStep =
-  useCallback(
-    () => {
-      if (!canProceed) {
-        return;
-      }
+    useCallback(
+      () => {
+        if (!canProceed) {
+          return;
+        }
 
-      dispatch({
-        type:
-          'NEXT_STEP',
-      });
-    },
-    [canProceed],
-  );
+        dispatch({
+          type:
+            'NEXT_STEP',
+        });
+      },
+      [canProceed],
+    );
 
   const prevStep =
     useCallback(
@@ -656,35 +737,56 @@ export function GiftBuilderProvider({ children }: { children: ReactNode }) {
       [],
     );
 
+  const loadExistingBundle =
+    useCallback(
+      (
+        payload: {
+          bundleId: string;
+          occasionId: string | null;
+          selectedVariantIds: string[];
+          selectedPackaging: GiftPackaging | null;
+          recipientName: string;
+          senderName: string;
+          message: string;
+          selectedPackagingVariantId: string | null;
+        },
+      ) => {
+
+        dispatch({
+          type:
+            'LOAD_EXISTING_BUNDLE',
+
+          payload,
+        });
+
+        window.scrollTo({
+          top: 0,
+          behavior:
+            'smooth',
+        });
+
+      },
+      [],
+    );
+
   const value =
     useMemo(
       () => ({
         state,
-
         setOccasion,
-
         addVariant,
-
         removeVariant,
-
         clearVariants,
-
         setPackaging,
-
         setRecipientName,
-
         setSenderName,
-
         setMessage,
-
         nextStep,
-
         prevStep,
-
         goToStep,
-
         resetBuilder,
-        canProceed
+        canProceed,
+        loadExistingBundle
       }),
       [
         state,
@@ -700,7 +802,8 @@ export function GiftBuilderProvider({ children }: { children: ReactNode }) {
         prevStep,
         goToStep,
         resetBuilder,
-        canProceed
+        canProceed,
+        loadExistingBundle
       ],
     );
 

@@ -1,3 +1,4 @@
+// cart.classifier.ts
 import type {
   CartApiQueryFragment,
 } from 'storefrontapi.generated';
@@ -5,6 +6,7 @@ import type {
 import type {
   ClassifiedCartItem,
   CuratedGiftCartItem,
+  CustomGiftGroupedItem,
 } from './cart.types';
 
 type CartLine =
@@ -37,9 +39,12 @@ function isCuratedGift(
 function isCustomGift(
   line: CartLine,
 ) {
-  return !!getAttribute(
-    line,
-    '_custom_gift_group',
+  return (
+    getAttribute(
+      line,
+      '_bundle_type',
+    ) ===
+    'custom_gift'
   );
 }
 
@@ -144,7 +149,9 @@ export function classifyCartLines(
     );
 
   const customGroups =
-    []; // keep your existing custom logic here
+    buildCustomGroups(
+      customLines,
+    );// keep your existing custom logic here
 
   const standardItems =
     standardLines.map(
@@ -161,141 +168,102 @@ export function classifyCartLines(
   ];
 }
 
-// // app/lib/cart/cart.classifier.ts
+export function buildCustomGroups(
+  lines: CartLine[],
+): ClassifiedCartItem[] {
+  const groups =
+    new Map<
+      string,
+      CustomGiftGroupedItem
+    >();
 
-// import {
-//     CART_ATTRIBUTE_KEYS,
-//   } from './cart.constants';
-  
-//   import {
-//     getLineAttribute,
-//     isCuratedGiftLine,
-//     isCustomGiftLine,
-//   } from './cart.helpers';
-  
-//   import type {
-//     CartLineNode,
-//     ClassifiedCartItem,
-//   } from './cart.types';
-  
-//   export function classifyCartLines(
-//     lines: CartLineNode[],
-//   ): ClassifiedCartItem[] {
-//     const result: ClassifiedCartItem[] =
-//       [];
-  
-//     const customGroups =
-//       new Map<
-//         string,
-//         {
-//           productLines: CartLineNode[];
-//           packagingLine: CartLineNode | null;
-//           recipient: string | null;
-//           sender: string | null;
-//           message: string | null;
-//           occasion: string | null;
-//         }
-//       >();
-  
-//     for (const line of lines) {
-//       if (isCuratedGiftLine(line)) {
-//         result.push({
-//           type: 'curated',
-//           line,
-//           giftMetaobjectId:
-//             getLineAttribute(
-//               line,
-//               CART_ATTRIBUTE_KEYS.GIFT_METAOBJECT_ID,
-//             ) ?? '',
-//         });
-  
-//         continue;
-//       }
-  
-//       if (isCustomGiftLine(line)) {
-//         const groupId =
-//           getLineAttribute(
-//             line,
-//             CART_ATTRIBUTE_KEYS.GIFT_GROUP_ID,
-//           );
-  
-//         if (!groupId) {
-//           continue;
-//         }
-  
-//         if (!customGroups.has(groupId)) {
-//           customGroups.set(
-//             groupId,
-//             {
-//               productLines: [],
-//               packagingLine:
-//                 null,
-//               recipient:
-//                 getLineAttribute(
-//                   line,
-//                   CART_ATTRIBUTE_KEYS.GIFT_RECIPIENT,
-//                 ),
-//               sender:
-//                 getLineAttribute(
-//                   line,
-//                   CART_ATTRIBUTE_KEYS.GIFT_SENDER,
-//                 ),
-//               message:
-//                 getLineAttribute(
-//                   line,
-//                   CART_ATTRIBUTE_KEYS.GIFT_MESSAGE,
-//                 ),
-//               occasion:
-//                 getLineAttribute(
-//                   line,
-//                   CART_ATTRIBUTE_KEYS.GIFT_OCCASION,
-//                 ),
-//             },
-//           );
-//         }
-  
-//         const group =
-//           customGroups.get(
-//             groupId,
-//           )!;
-  
-//         const title =
-//           line.merchandise.product
-//             .title
-//             .toLowerCase();
-  
-//         if (
-//           title.includes(
-//             'packaging',
-//           )
-//         ) {
-//           group.packagingLine =
-//             line;
-//         } else {
-//           group.productLines.push(
-//             line,
-//           );
-//         }
-  
-//         continue;
-//       }
-  
-//       result.push({
-//         type: 'standard',
-//         line,
-//       });
-//     }
-  
-//     for (const [
-//       groupId,
-//       group,
-//     ] of customGroups) {
-//       result.push({
-//         type: 'custom',
-//         groupId,
-//         ...group,
-//       });
-//     }
-  
-//     return result;
-//   }
+  for (const line of lines) {
+    const bundleId =
+      getAttribute(
+        line,
+        '_bundle_id',
+      );
+
+    if (!bundleId) {
+      continue;
+    }
+
+    const role =
+      getAttribute(
+        line,
+        '_bundle_role',
+      );
+
+    const existing =
+      groups.get(
+        bundleId,
+      );
+
+    if (existing) {
+      if (
+        role ===
+        'packaging'
+      ) {
+        existing.packagingLine =
+          line;
+      } else {
+        existing.productLines.push(
+          line,
+        );
+      }
+
+      continue;
+    }
+
+    groups.set(
+      bundleId,
+      {
+        type:
+          'custom',
+
+        groupId:
+          bundleId,
+
+        productLines:
+          role ===
+            'packaging'
+            ? []
+            : [line],
+
+        packagingLine:
+          role ===
+            'packaging'
+            ? line
+            : null,
+
+        recipient:
+          getAttribute(
+            line,
+            '_recipient_name',
+          ),
+
+        sender:
+          getAttribute(
+            line,
+            '_sender_name',
+          ),
+
+        message:
+          getAttribute(
+            line,
+            '_gift_message',
+          ),
+
+        occasion:
+          getAttribute(
+            line,
+            '_occasion_id',
+          ),
+      },
+    );
+  }
+
+  return Array.from(
+    groups.values(),
+  );
+}

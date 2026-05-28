@@ -30,7 +30,7 @@ import type {
   
     if (
       !payload
-        .packagingId
+        .packagingVariantId
     ) {
       throw new Error(
         'Packaging not selected',
@@ -43,7 +43,7 @@ import type {
         payload
           .selectedVariantIds,
         payload
-          .packagingId,
+          .packagingVariantId,
       );
   
     return mapGiftReviewResponse(
