@@ -1,8 +1,8 @@
-import {useState} from 'react';
-import {Link} from 'react-router';
-import {Heart} from 'lucide-react';
-import {cn, formatPrice} from '~/lib/utils';
-import type {ProductCardModel} from '~/lib/product/product.types';
+import { useState } from 'react';
+import { Link } from 'react-router';
+import { Heart } from 'lucide-react';
+import { cn, formatPrice } from '~/lib/utils';
+import type { ProductCardModel } from '~/lib/product/product.types';
 
 interface ProductCardProps {
   product: ProductCardModel;
@@ -35,7 +35,7 @@ export function ProductCard({
   const onSale =
     compareAt &&
     parseFloat(compareAt.amount) >
-      parseFloat(price.amount);
+    parseFloat(price.amount);
 
   return (
     <article
@@ -95,7 +95,7 @@ export function ProductCard({
           <div className="absolute inset-0 bg-gray-100" />
         )}
 
-        <button
+        {/* <button
           onClick={(e) => {
             e.preventDefault();
             setWishlisted(
@@ -124,24 +124,24 @@ export function ProductCard({
             }
             strokeWidth={1.5}
           />
-        </button>
+        </button> */}
         <div className="absolute top-4 left-4 flex flex-col gap-2">
-  {!product.availableForSale && (
-    <div className="px-3 py-1.5 rounded-full bg-navy-950/90 backdrop-blur-md border border-white/10">
-      <span
-        className="font-sans text-ivory"
-        style={{
-          fontSize: '0.62rem',
-          letterSpacing: '0.14em',
-          textTransform: 'uppercase',
-        }}
-      >
-        Out of Stock
-      </span>
-    </div>
-  )}
+          {!product.availableForSale && (
+            <div className="px-3 py-1.5 rounded-full bg-navy-950/90 backdrop-blur-md border border-white/10">
+              <span
+                className="font-sans text-ivory"
+                style={{
+                  fontSize: '0.62rem',
+                  letterSpacing: '0.14em',
+                  textTransform: 'uppercase',
+                }}
+              >
+                Out of Stock
+              </span>
+            </div>
+          )}
 
-  {/* {onSale && (
+          {/* {onSale && (
     <div className="px-3 py-1.5 rounded-full bg-gold-500/95 backdrop-blur-md">
       <span
         className="font-sans text-navy-950"
@@ -156,7 +156,7 @@ export function ProductCard({
       </span>
     </div>
   )} */}
-</div>
+        </div>
         <div
           className={cn(
             'absolute inset-x-0 bottom-0 h-24 transition-opacity duration-500',

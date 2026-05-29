@@ -8,8 +8,7 @@ import { ProductCard } from '~/components/home/ProductCard';
 import {
   buildNextPageUrl,
   buildPreviousPageUrl,
-  CollectionEndOrnament,
-  EmptyState,
+  EmptyState
 } from '~/lib/collection-utils';
 
 import { cn } from '~/lib/utils';
@@ -132,16 +131,6 @@ export default function CollectionsAll() {
       )
       : null;
 
-  // const activeCategory = filters.category[0];
-  // const activeSpecial = filters.special[0];
-  // const heading =
-  //   activeSpecial === 'bestseller' ? 'Best Sellers' :
-  //     // activeSpecial === 'new-arrival' ? 'New Arrivals' :
-  //       activeSpecial === 'sale' ? 'On Sale' :
-  //         activeCategory ? activeCategory.replace(/-/g, ' ') :
-  //           'All Jewelry';
-
-
   return (
     <div className="min-h-screen bg-ivory">
       <div className="container-bleu py-6 lg:py-14-">
@@ -220,9 +209,6 @@ export default function CollectionsAll() {
     </div>
   );
 }
-
-
-
 
 
 

@@ -108,7 +108,7 @@ export function Footer() {
       {title: 'Ethnic Bridal', url: '/collections/ethnic-bridal'},
     ],
     help: [
-      {title: 'FAQ', url: '/faq'},
+      // {title: 'FAQ', url: '/faq'},
       {title: 'Contact Us', url: '/contact'},
       {title: 'Shipping Policy', url: '/policies/shipping'},
       {title: 'Returns', url: '/policies/returns'},

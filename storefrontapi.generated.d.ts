@@ -604,31 +604,6 @@ export type CartApiQueryFragment = Pick<
   >;
 };
 
-export type CustomGiftVariantsQueryVariables = StorefrontAPI.Exact<{
-  ids:
-    | Array<StorefrontAPI.Scalars['ID']['input']>
-    | StorefrontAPI.Scalars['ID']['input'];
-  country?: StorefrontAPI.InputMaybe<StorefrontAPI.CountryCode>;
-  language?: StorefrontAPI.InputMaybe<StorefrontAPI.LanguageCode>;
-}>;
-
-export type CustomGiftVariantsQuery = {
-  nodes: Array<
-    StorefrontAPI.Maybe<
-      Pick<
-        StorefrontAPI.ProductVariant,
-        'id' | 'title' | 'availableForSale' | 'quantityAvailable'
-      > & {
-        image?: StorefrontAPI.Maybe<Pick<StorefrontAPI.Image, 'url'>>;
-        product: Pick<
-          StorefrontAPI.Product,
-          'id' | 'title' | 'availableForSale'
-        >;
-      }
-    >
-  >;
-};
-
 export type CartCreateMutationVariables = StorefrontAPI.Exact<{
   lines?: StorefrontAPI.InputMaybe<
     Array<StorefrontAPI.CartLineInput> | StorefrontAPI.CartLineInput
@@ -2646,6 +2621,31 @@ export type HomepageBestsellersFallbackQuery = {
   };
 };
 
+export type WishlistProductsQueryVariables = StorefrontAPI.Exact<{
+  country?: StorefrontAPI.InputMaybe<StorefrontAPI.CountryCode>;
+  language?: StorefrontAPI.InputMaybe<StorefrontAPI.LanguageCode>;
+  ids:
+    | Array<StorefrontAPI.Scalars['ID']['input']>
+    | StorefrontAPI.Scalars['ID']['input'];
+}>;
+
+export type WishlistProductsQuery = {
+  nodes: Array<
+    StorefrontAPI.Maybe<
+      Pick<
+        StorefrontAPI.ProductVariant,
+        'id' | 'title' | 'availableForSale' | 'quantityAvailable'
+      > & {
+        image?: StorefrontAPI.Maybe<
+          Pick<StorefrontAPI.Image, 'url' | 'altText'>
+        >;
+        price: Pick<StorefrontAPI.MoneyV2, 'amount' | 'currencyCode'>;
+        product: Pick<StorefrontAPI.Product, 'id' | 'handle' | 'title'>;
+      }
+    >
+  >;
+};
+
 export type PageQueryVariables = StorefrontAPI.Exact<{
   language?: StorefrontAPI.InputMaybe<StorefrontAPI.LanguageCode>;
   country?: StorefrontAPI.InputMaybe<StorefrontAPI.CountryCode>;
@@ -2713,10 +2713,6 @@ interface GeneratedQueryTypes {
     return: BlogsQuery;
     variables: BlogsQueryVariables;
   };
-  '#graphql\n        query CustomGiftVariants(\n          $ids: [ID!]!\n          $country: CountryCode\n          $language: LanguageCode\n        )\n        @inContext(\n          country: $country\n          language: $language\n        ) {\n          nodes(ids: $ids) {\n            ... on ProductVariant {\n              id\n              title\n              availableForSale\n              quantityAvailable\n\n              image {\n                url\n              }\n\n              product {\n                id\n                title\n                availableForSale\n              }\n            }\n          }\n        }\n      ': {
-    return: CustomGiftVariantsQuery;
-    variables: CustomGiftVariantsQueryVariables;
-  };
   '#graphql\n    query GetCart(\n      $cartId: ID!\n      $country: CountryCode\n      $language: LanguageCode\n    )\n    @inContext(\n      country: $country\n      language: $language\n    ) {\n      cart(id: $cartId) {\n        ...CartApiQuery\n      }\n    }\n  \n    #graphql\n  fragment Money on MoneyV2 {\n    currencyCode\n    amount\n  }\n\n  fragment CartLine on CartLine {\n    id\n    quantity\n    attributes {\n      key\n      value\n    }\n\n    cost {\n      totalAmount {\n        ...Money\n      }\n      amountPerQuantity {\n        ...Money\n      }\n      compareAtAmountPerQuantity {\n        ...Money\n      }\n    }\n\n    merchandise {\n      ... on ProductVariant {\n        id\n        availableForSale\n        title\n        requiresShipping\n\n        compareAtPrice {\n          ...Money\n        }\n\n        price {\n          ...Money\n        }\n\n        image {\n          id\n          url\n          altText\n          width\n          height\n        }\n\n        product {\n          id\n          title\n          handle\n          vendor\n        }\n\n        selectedOptions {\n          name\n          value\n        }\n      }\n    }\n\n    parentRelationship {\n      parent {\n        id\n      }\n    }\n  }\n\n  fragment CartLineComponent on ComponentizableCartLine {\n    id\n    quantity\n    attributes {\n      key\n      value\n    }\n    cost {\n      totalAmount {\n        ...Money\n      }\n      amountPerQuantity {\n        ...Money\n      }\n      compareAtAmountPerQuantity {\n        ...Money\n      }\n    }\n    merchandise {\n      ... on ProductVariant {\n        id\n        availableForSale\n        compareAtPrice {\n          ...Money\n        }\n        price {\n          ...Money\n        }\n        requiresShipping\n        title\n        image {\n          id\n          url\n          altText\n          width\n          height\n        }\n        product {\n          handle\n          title\n          id\n          vendor\n        }\n        selectedOptions {\n          name\n          value\n        }\n      }\n    }\n    lineComponents {\n      ...CartLine\n    }\n  }\n\n  fragment CartApiQuery on Cart {\n    id\n    updatedAt\n    checkoutUrl\n    totalQuantity\n    note\n\n    buyerIdentity {\n      countryCode\n      email\n      phone\n\n      customer {\n        id\n        email\n        firstName\n        lastName\n        displayName\n      }\n    }\n\n    appliedGiftCards {\n      id\n      lastCharacters\n\n      amountUsed {\n        ...Money\n      }\n    }\n\n    lines(first: 100) {\n        nodes {\n          ... on CartLine {\n            ...CartLine\n          }\n          ... on ComponentizableCartLine {\n            ...CartLineComponent\n          }\n      }\n    }\n\n    cost {\n      subtotalAmount {\n        ...Money\n      }\n\n      totalAmount {\n        ...Money\n      }\n\n      totalDutyAmount {\n        ...Money\n      }\n\n      totalTaxAmount {\n        ...Money\n      }\n    }\n\n    attributes {\n      key\n      value\n    }\n\n    discountCodes {\n      code\n      applicable\n    }\n  }\n\n  ': {
     return: GetCartQuery;
     variables: GetCartQueryVariables;
@@ -2768,6 +2764,10 @@ interface GeneratedQueryTypes {
   '#graphql\n  query HomepageBestsellersFallback(\n    $country: CountryCode\n    $language: LanguageCode\n    $first: Int!\n  )\n  @inContext(\n    country: $country\n    language: $language\n  ) {\n    products(\n      first: $first\n      sortKey: BEST_SELLING\n    ) {\n      nodes {\n        ...ProductCard\n      }\n    }\n  }\n\n  #graphql\n  fragment ProductCard on Product {\n    id\n    title\n    handle\n    availableForSale\n    featuredImage {\n      id\n      url\n      altText\n      width\n      height\n    }\n    priceRange {\n      minVariantPrice {\n        amount\n        currencyCode\n      }\n    }\n    compareAtPriceRange {\n      minVariantPrice {\n        amount\n        currencyCode\n      }\n    }\n  }\n\n': {
     return: HomepageBestsellersFallbackQuery;
     variables: HomepageBestsellersFallbackQueryVariables;
+  };
+  '#graphql\nquery WishlistProducts(\n  $country: CountryCode\n  $language: LanguageCode\n  $ids: [ID!]!\n)\n@inContext(\n  country: $country\n  language: $language\n) {\n  nodes(ids: $ids) {\n\n    ... on ProductVariant {\n\n      id\n\n      title\n\n      availableForSale\n\n      quantityAvailable\n\n      image {\n        url\n        altText\n      }\n\n      price {\n        amount\n        currencyCode\n      }\n\n      product {\n        id\n        handle\n        title\n      }\n    }\n  }\n}\n': {
+    return: WishlistProductsQuery;
+    variables: WishlistProductsQueryVariables;
   };
   '#graphql\n  query Page(\n    $language: LanguageCode,\n    $country: CountryCode,\n    $handle: String!\n  )\n  @inContext(language: $language, country: $country) {\n    page(handle: $handle) {\n      handle\n      id\n      title\n      body\n      seo {\n        description\n        title\n      }\n    }\n  }\n': {
     return: PageQuery;

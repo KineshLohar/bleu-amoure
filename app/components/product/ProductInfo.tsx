@@ -2,7 +2,7 @@
  * PRODUCT INFO — Bleu Amoure
  */
 
-import { Trash2 } from 'lucide-react';
+import { Heart, Trash2 } from 'lucide-react';
 import { useEffect } from 'react';
 import {
   Link,
@@ -19,6 +19,7 @@ import type {
 import { formatPrice } from '~/lib/utils';
 import { useCart } from '../cart/CartContext';
 import { CartForm } from '@shopify/hydrogen';
+import { useWishlist } from '../wishlist/WishlistContext';
 
 interface ProductInfoProps {
   product: ProductDetailModel;
@@ -349,8 +350,32 @@ export function ProductInfo({
   const fetcher = useFetcher();
 
   const { cart, setCart } = useCart();
+  const {
+    toggle,
+    contains,
+  } = useWishlist();
 
-  const selectedVariant = product.selectedVariant;
+  const selectedVariant =
+    product.selectedVariant;
+
+  const wishlistItem =
+    selectedVariant
+      ? {
+        type:
+          'variant' as const,
+
+        variantId:
+          selectedVariant.id,
+      }
+      : null;
+
+  const wishlisted =
+    wishlistItem
+      ? contains(
+        wishlistItem,
+      )
+      : false;
+
   const variant =
     product.selectedVariant;
 
@@ -414,6 +439,19 @@ export function ProductInfo({
 
     }
   }, [fetcher.data, setCart]);
+
+  function handleWishlist() {
+
+    if (
+      !wishlistItem
+    ) {
+      return;
+    }
+
+    toggle(
+      wishlistItem,
+    );
+  }
 
   function submitCartAction(
     action: string,
@@ -729,14 +767,45 @@ export function ProductInfo({
         )}
 
         <button
-          className="w-full py-4 rounded-full border border-black/10 hover:border-black/20 transition-all cursor-pointer"
+          type="button"
+          onClick={
+            handleWishlist
+          }
+          disabled={
+            !wishlistItem
+          }
+          className={[
+            'w-full py-4 rounded-full border transition-all duration-300 cursor-pointer flex items-center justify-center gap-3',
+
+            wishlisted
+              ? 'border-gold-500 bg-gold-500/5 text-gold-700'
+              : 'border-black/10 hover:border-black/20 text-navy-900',
+          ].join(
+            ' ',
+          )}
           style={{
-            fontSize: '0.82rem',
-            letterSpacing: '0.08em',
-            textTransform: 'uppercase',
+            fontSize:
+              '0.82rem',
+
+            letterSpacing:
+              '0.08em',
+
+            textTransform:
+              'uppercase',
           }}
         >
-          Save for Later
+          <Heart
+            size={16}
+            fill={
+              wishlisted
+                ? 'currentColor'
+                : 'none'
+            }
+          />
+
+          {wishlisted
+            ? 'Saved to Your Collection'
+            : 'Save to Your Collection'}
         </button>
       </div>
 

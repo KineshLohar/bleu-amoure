@@ -15,6 +15,7 @@ import { MobileNav } from './MobileNav';
 import { SearchOverlay } from './SearchOverlay';
 import { CartProvider } from '../cart/CartContext';
 import { GiftBuilderProvider } from '../gifting';
+import { WishlistProvider } from '../wishlist/WishlistContext';
 
 interface PageLayoutProps {
   // footer: Promise<FooterData | null>;
@@ -32,29 +33,30 @@ export function PageLayout({ cart, isLoggedIn, children }: PageLayoutProps) {
 
   return (
     <CartProvider initialCart={cart}>
-      <GiftBuilderProvider>
-        <Aside.Provider>
-          <SearchOverlay
-            open={searchOpen}
-            onClose={() => setSearchOpen(false)}
-          />
+      <WishlistProvider>
+        <GiftBuilderProvider>
+          <Aside.Provider>
+            <SearchOverlay
+              open={searchOpen}
+              onClose={() => setSearchOpen(false)}
+            />
 
-          <div className="flex flex-col min-h-screen p-0">
-            {/* Announcement Bar */}
-            {!isAccountRoute && <AnnouncementBar />}
+            <div className="flex flex-col min-h-screen p-0">
+              {/* Announcement Bar */}
+              {!isAccountRoute && <AnnouncementBar />}
 
-            {!isAccountRoute && (
-              <Header
-                isLoggedIn={isLoggedIn}
-                onSearchOpen={() => setSearchOpen(true)}
-              />
-            )}
-            {/* Main Content */}
-            <main className="flex-1">{children}</main>
+              {!isAccountRoute && (
+                <Header
+                  isLoggedIn={isLoggedIn}
+                  onSearchOpen={() => setSearchOpen(true)}
+                />
+              )}
+              {/* Main Content */}
+              <main className="flex-1">{children}</main>
 
-            {/* Footer */}
-            <Footer />
-            {/* <Suspense
+              {/* Footer */}
+              <Footer />
+              {/* <Suspense
           fallback={
             <div className="h-96 bg-navy-950" />
           }
@@ -63,44 +65,45 @@ export function PageLayout({ cart, isLoggedIn, children }: PageLayoutProps) {
             {(resolvedFooter) => <Footer footer={Promise.resolve(resolvedFooter)} />}
           </Await>
         </Suspense> */}
-          </div>
-
-          {/* Aside Panels */}
-
-          {/* Mobile Navigation */}
-          <Aside type="mobile" heading="Menu">
-            <Suspense fallback={<div className="p-6">Loading...</div>}>
-              <Await resolve={isLoggedIn} errorElement={null}>
-                {(loggedIn) => (
-                  <MobileNav isLoggedIn={!!loggedIn} />
-                )}
-              </Await>
-            </Suspense>
-          </Aside>
-
-          {/* Search */}
-          <Aside type="search" heading="Search">
-            <div className="p-6">
-              <input
-                type="search"
-                placeholder="Search jewelry, collections..."
-                autoFocus
-                className="w-full px-4 py-3 bg-ivory-dark border border-pearl rounded-xl text-ink placeholder:text-ink-muted focus:border-gold-500/50 focus:outline-none transition-colors"
-              />
-              <p className="mt-4 text-sm text-ink-muted">
-                Try searching for "kundan", "earrings", or "bridal"
-              </p>
             </div>
-          </Aside>
 
-          <Aside type="cart" heading="Your Cart">
-            <CartMain
-              layout="aside"
-            // cart={cart}
-            />
-          </Aside>
-        </Aside.Provider>
-      </GiftBuilderProvider>
+            {/* Aside Panels */}
+
+            {/* Mobile Navigation */}
+            <Aside type="mobile" heading="Menu">
+              <Suspense fallback={<div className="p-6">Loading...</div>}>
+                <Await resolve={isLoggedIn} errorElement={null}>
+                  {(loggedIn) => (
+                    <MobileNav isLoggedIn={!!loggedIn} />
+                  )}
+                </Await>
+              </Suspense>
+            </Aside>
+
+            {/* Search */}
+            <Aside type="search" heading="Search">
+              <div className="p-6">
+                <input
+                  type="search"
+                  placeholder="Search jewelry, collections..."
+                  autoFocus
+                  className="w-full px-4 py-3 bg-ivory-dark border border-pearl rounded-xl text-ink placeholder:text-ink-muted focus:border-gold-500/50 focus:outline-none transition-colors"
+                />
+                <p className="mt-4 text-sm text-ink-muted">
+                  Try searching for "kundan", "earrings", or "bridal"
+                </p>
+              </div>
+            </Aside>
+
+            <Aside type="cart" heading="Your Cart">
+              <CartMain
+                layout="aside"
+              // cart={cart}
+              />
+            </Aside>
+          </Aside.Provider>
+        </GiftBuilderProvider>
+      </WishlistProvider>
     </CartProvider>
   );
 }

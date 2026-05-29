@@ -8,20 +8,6 @@ import type { MoneyV2 } from "@shopify/hydrogen/storefront-api-types";
     width: number | null;
     height: number | null;
   }
-  
-  // export interface GiftIncludedProductModel {
-  //   id: string;
-  //   handle: string;
-  //   title: string;
-  
-  //   availableForSale: boolean;
-  
-  //   featuredImage:
-  //     GiftMediaModel | null;
-  
-  //   price: MoneyV2;
-  // }
-
   export interface GiftIncludedVariantModel {
     id: string;
   

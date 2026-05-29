@@ -1,36 +1,130 @@
-/**
- * /contact — Bleu Amoure
- *
- * PHILOSOPHY:
- * This is not a "Help Center."
- * It is not a support portal with ticket numbers.
- * It is the way you reach people who care about your question.
- *
- * The page does not say "We're here to help!"
- * It says: we are here. Talk to us.
- *
- * Structure:
- *   1. Header — minimal, direct
- *   2. Direct channels — WhatsApp (primary), Email
- *   3. Contact form — subject pills, no labels that feel like forms
- *   4. FAQ — the five questions everyone actually has, answered honestly
- *   5. Closing note — dark, human
- */
 
-import {useState} from 'react';
-import {Link} from 'react-router';
-import {MessageCircle, Mail, Clock, CheckCircle} from 'lucide-react';
-import {cn} from '~/lib/utils';
+import { useState } from 'react';
+import { Link, useFetcher } from 'react-router';
+import { MessageCircle, Mail, Clock, CheckCircle } from 'lucide-react';
+import { cn } from '~/lib/utils';
+import { submitContactForm } from '~/lib/contact/contact.service.server';
+import type { Route } from './+types/contact._index';
+import { captureException } from '~/lib/infrastructure/monitoring.server';
+import { ContactFormSchema } from '~/lib/contact/contact.validation';
 
-// ── Label ─────────────────────────────────────────────────────────────────────
+export async function action({
+  request,
+}: Route.ActionArgs) {
 
-function SectionLabel({children}: {children: string}) {
+  try {
+
+    const formData =
+      await request.formData();
+
+    /*
+      Honeypot
+    */
+    const website =
+      String(
+        formData.get(
+          'website',
+        ) ?? '',
+      );
+
+    if (
+      website
+    ) {
+      return Response.json({
+        success: true,
+      });
+    }
+
+    const parsed =
+      ContactFormSchema.safeParse(
+        {
+          name:
+            formData.get(
+              'name',
+            ),
+
+          email:
+            formData.get(
+              'email',
+            ),
+
+          subject:
+            formData.get(
+              'subject',
+            ),
+
+          message:
+            formData.get(
+              'message',
+            ),
+        },
+      );
+
+    if (
+      !parsed.success
+    ) {
+
+      return Response.json(
+        {
+          success:
+            false,
+
+          error:
+            parsed.error
+              .issues[0]
+              ?.message ??
+            'Invalid form data',
+        },
+        {
+          status: 400,
+        },
+      );
+    }
+
+    await submitContactForm(
+      parsed.data,
+    );
+
+    return Response.json({
+      success: true,
+    });
+
+  } catch (
+  error
+  ) {
+
+    captureException(
+      error,
+      {
+        metadata: {
+          operation:
+            'contact_form_action',
+        },
+      },
+    );
+
+    return Response.json(
+      {
+        success:
+          false,
+
+        error:
+          'Unable to send message. Please try again later.',
+      },
+      {
+        status: 500,
+      },
+    );
+  }
+}
+
+function SectionLabel({ children }: { children: string }) {
   return (
     <div className="flex items-center gap-4 mb-7">
       <div className="h-px w-8 bg-gold-500/50" />
       <span
         className="font-sans text-gold-600"
-        style={{fontSize: '0.6rem', letterSpacing: '0.3em', textTransform: 'uppercase'}}
+        style={{ fontSize: '0.6rem', letterSpacing: '0.3em', textTransform: 'uppercase' }}
       >
         {children}
       </span>
@@ -65,7 +159,7 @@ const FAQS = [
 
 // ── FAQ Item ──────────────────────────────────────────────────────────────────
 
-function FaqItem({q, a}: {q: string; a: string}) {
+function FaqItem({ q, a }: { q: string; a: string }) {
   const [open, setOpen] = useState(false);
 
   return (
@@ -77,7 +171,7 @@ function FaqItem({q, a}: {q: string; a: string}) {
       >
         <span
           className="font-sans font-medium text-navy-900 group-hover:text-gold-700 transition-colors pr-8 leading-snug"
-          style={{fontSize: '0.9375rem'}}
+          style={{ fontSize: '0.9375rem' }}
         >
           {q}
         </span>
@@ -113,7 +207,7 @@ function FaqItem({q, a}: {q: string; a: string}) {
       >
         <p
           className="font-sans text-ink-soft leading-relaxed"
-          style={{fontSize: '0.9rem', lineHeight: 1.85}}
+          style={{ fontSize: '0.9rem', lineHeight: 1.85 }}
         >
           {a}
         </p>
@@ -133,6 +227,11 @@ const SUBJECTS = [
 ];
 
 function ContactForm() {
+  const fetcher = useFetcher<{
+    success: boolean;
+    error?: string;
+  }>();
+
   const [form, setForm] = useState({
     name: '',
     email: '',
@@ -142,14 +241,7 @@ function ContactForm() {
   const [focused, setFocused] = useState<string | null>(null);
   const [status, setStatus] = useState<'idle' | 'sending' | 'sent'>('idle');
 
-  const handleSubmit = async (e: React.FormEvent) => {
-    e.preventDefault();
-    if (!form.name || !form.email || !form.message) return;
-    setStatus('sending');
-    // TODO: Replace with actual email action (Shopify contact form / Klaviyo)
-    await new Promise((r) => setTimeout(r, 1000));
-    setStatus('sent');
-  };
+  const sending = fetcher.state !== 'idle';
 
   const fieldClass = (field: string) =>
     cn(
@@ -159,7 +251,7 @@ function ContactForm() {
         : 'border-pearl hover:border-navy-900/20',
     );
 
-  if (status === 'sent') {
+  if (fetcher.data?.success) {
     return (
       <div className="flex flex-col items-center justify-center py-16 text-center">
         <div className="w-14 h-14 rounded-full bg-gold-500/10 border border-gold-500/25 flex items-center justify-center mb-6">
@@ -167,11 +259,11 @@ function ContactForm() {
         </div>
         <h3
           className="font-serif text-navy-900 font-light mb-3"
-          style={{fontSize: '1.75rem'}}
+          style={{ fontSize: '1.75rem' }}
         >
           We have your message.
         </h3>
-        <p className="font-sans text-ink-soft" style={{fontSize: '0.9375rem'}}>
+        <p className="font-sans text-ink-soft" style={{ fontSize: '0.9375rem' }}>
           Expect a reply within one business day.
         </p>
       </div>
@@ -179,22 +271,34 @@ function ContactForm() {
   }
 
   return (
-    <form onSubmit={handleSubmit} className="space-y-5">
+    <fetcher.Form method='post' className="space-y-5">
+      <div
+        aria-hidden="true"
+        className="hidden"
+      >
+        <input
+          type="text"
+          name="website"
+          tabIndex={-1}
+          autoComplete="off"
+        />
+      </div>
       {/* Name + Email */}
       <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
         <div>
           <label
             htmlFor="contact-name"
             className="block font-sans text-navy-900 mb-2.5"
-            style={{fontSize: '0.7rem', letterSpacing: '0.12em', textTransform: 'uppercase'}}
+            style={{ fontSize: '0.7rem', letterSpacing: '0.12em', textTransform: 'uppercase' }}
           >
             Your Name
           </label>
           <input
             id="contact-name"
             type="text"
+            name='name'
             value={form.name}
-            onChange={(e) => setForm((f) => ({...f, name: e.target.value}))}
+            onChange={(e) => setForm((f) => ({ ...f, name: e.target.value }))}
             onFocus={() => setFocused('name')}
             onBlur={() => setFocused(null)}
             placeholder="Priya Mehta"
@@ -206,15 +310,16 @@ function ContactForm() {
           <label
             htmlFor="contact-email"
             className="block font-sans text-navy-900 mb-2.5"
-            style={{fontSize: '0.7rem', letterSpacing: '0.12em', textTransform: 'uppercase'}}
+            style={{ fontSize: '0.7rem', letterSpacing: '0.12em', textTransform: 'uppercase' }}
           >
             Email Address
           </label>
           <input
             id="contact-email"
             type="email"
+            name='email'
             value={form.email}
-            onChange={(e) => setForm((f) => ({...f, email: e.target.value}))}
+            onChange={(e) => setForm((f) => ({ ...f, email: e.target.value }))}
             onFocus={() => setFocused('email')}
             onBlur={() => setFocused(null)}
             placeholder="priya@email.com"
@@ -223,12 +328,16 @@ function ContactForm() {
           />
         </div>
       </div>
-
+      <input
+        type="hidden"
+        name="subject"
+        value={form.subject}
+      />
       {/* Subject pills */}
       <div>
         <p
           className="font-sans text-navy-900 mb-3"
-          style={{fontSize: '0.7rem', letterSpacing: '0.12em', textTransform: 'uppercase'}}
+          style={{ fontSize: '0.7rem', letterSpacing: '0.12em', textTransform: 'uppercase' }}
         >
           What is this about?
         </p>
@@ -237,14 +346,14 @@ function ContactForm() {
             <button
               key={s}
               type="button"
-              onClick={() => setForm((f) => ({...f, subject: s}))}
+              onClick={() => setForm((f) => ({ ...f, subject: s }))}
               className={cn(
                 'px-4 py-2 rounded-full border font-sans transition-all duration-200',
                 form.subject === s
                   ? 'bg-navy-900 border-navy-900 text-ivory'
                   : 'border-pearl text-ink-soft hover:border-navy-900/30 hover:text-navy-900',
               )}
-              style={{fontSize: '0.8125rem'}}
+              style={{ fontSize: '0.8125rem' }}
             >
               {s}
             </button>
@@ -257,14 +366,15 @@ function ContactForm() {
         <label
           htmlFor="contact-message"
           className="block font-sans text-navy-900 mb-2.5"
-          style={{fontSize: '0.7rem', letterSpacing: '0.12em', textTransform: 'uppercase'}}
+          style={{ fontSize: '0.7rem', letterSpacing: '0.12em', textTransform: 'uppercase' }}
         >
           Your Message
         </label>
         <textarea
           id="contact-message"
+          name='message'
           value={form.message}
-          onChange={(e) => setForm((f) => ({...f, message: e.target.value}))}
+          onChange={(e) => setForm((f) => ({ ...f, message: e.target.value }))}
           onFocus={() => setFocused('message')}
           onBlur={() => setFocused(null)}
           placeholder="Tell us what you need. We read everything."
@@ -273,15 +383,22 @@ function ContactForm() {
           className={cn(fieldClass('message'), 'resize-none')}
         />
       </div>
-
-      {/* Submit */}
+      {fetcher.data?.error && (
+        <div className="rounded-xl border border-red-200 bg-red-50 p-4">
+          <p className="text-sm text-red-700">
+            {
+              fetcher.data.error
+            }
+          </p>
+        </div>
+      )}
       <button
         type="submit"
-        disabled={status === 'sending' || !form.name || !form.email || !form.message}
+        disabled={sending || !form.name || !form.email || !form.message}
         className="w-full py-4 bg-navy-900 hover:bg-navy-800 text-ivory rounded-xl font-sans font-semibold tracking-wider uppercase transition-all duration-300 hover:-translate-y-0.5 disabled:opacity-40 disabled:cursor-not-allowed disabled:hover:translate-y-0"
-        style={{fontSize: '0.75rem', letterSpacing: '0.15em'}}
+        style={{ fontSize: '0.75rem', letterSpacing: '0.15em' }}
       >
-        {status === 'sending' ? (
+        {sending ? (
           <span className="flex items-center justify-center gap-2">
             <div className="w-4 h-4 border-2 border-ivory/30 border-t-ivory rounded-full animate-spin" />
             Sending
@@ -290,7 +407,7 @@ function ContactForm() {
           'Send Message'
         )}
       </button>
-    </form>
+    </fetcher.Form>
   );
 }
 
@@ -309,7 +426,7 @@ export default function Contact() {
           <SectionLabel>Contact</SectionLabel>
           <h1
             className="font-serif text-navy-900 font-light tracking-tight"
-            style={{fontSize: 'clamp(2.5rem, 5vw, 4.5rem)', lineHeight: 1.05}}
+            style={{ fontSize: 'clamp(2.5rem, 5vw, 4.5rem)', lineHeight: 1.05 }}
           >
             We are here.
             <br />
@@ -317,7 +434,7 @@ export default function Contact() {
           </h1>
           <p
             className="mt-5 font-sans text-ink-soft font-light"
-            style={{fontSize: '1rem', maxWidth: '38ch', lineHeight: 1.85}}
+            style={{ fontSize: '1rem', maxWidth: '38ch', lineHeight: 1.85 }}
           >
             Real people. No bots. No ticket numbers.
             Every message is read by someone who cares about your experience.
@@ -348,19 +465,19 @@ export default function Contact() {
                 </div>
                 <p
                   className="font-sans font-semibold text-navy-900 mb-1"
-                  style={{fontSize: '0.9375rem'}}
+                  style={{ fontSize: '0.9375rem' }}
                 >
                   WhatsApp
                 </p>
                 <p
                   className="font-sans text-ink-soft font-light leading-relaxed flex-1 mb-4"
-                  style={{fontSize: '0.875rem', lineHeight: 1.7}}
+                  style={{ fontSize: '0.875rem', lineHeight: 1.7 }}
                 >
                   Fastest response. Mon–Sat, 10am – 7pm IST.
                 </p>
                 <div className="flex items-center gap-2 text-[#25D366]">
                   <Clock size={13} />
-                  <span className="font-sans" style={{fontSize: '0.75rem'}}>
+                  <span className="font-sans" style={{ fontSize: '0.75rem' }}>
                     Replies in under 2 hours
                   </span>
                 </div>
@@ -376,19 +493,19 @@ export default function Contact() {
                 </div>
                 <p
                   className="font-sans font-semibold text-navy-900 mb-1"
-                  style={{fontSize: '0.9375rem'}}
+                  style={{ fontSize: '0.9375rem' }}
                 >
                   Email
                 </p>
                 <p
                   className="font-sans text-ink-soft font-light leading-relaxed flex-1 mb-4"
-                  style={{fontSize: '0.875rem', lineHeight: 1.7}}
+                  style={{ fontSize: '0.875rem', lineHeight: 1.7 }}
                 >
                   hello@bleuamoure.com — for detailed enquiries, custom requests, or anything that needs thought.
                 </p>
                 <div className="flex items-center gap-2 text-gold-600">
                   <Clock size={13} />
-                  <span className="font-sans" style={{fontSize: '0.75rem'}}>
+                  <span className="font-sans" style={{ fontSize: '0.75rem' }}>
                     Replies within 1 business day
                   </span>
                 </div>
@@ -400,7 +517,7 @@ export default function Contact() {
               <div className="h-px flex-1 bg-pearl" />
               <span
                 className="font-sans text-ink-muted"
-                style={{fontSize: '0.75rem', letterSpacing: '0.1em'}}
+                style={{ fontSize: '0.75rem', letterSpacing: '0.1em' }}
               >
                 or
               </span>
@@ -411,7 +528,7 @@ export default function Contact() {
             <div>
               <h2
                 className="font-serif text-navy-900 font-light tracking-tight mb-8"
-                style={{fontSize: 'clamp(1.5rem, 2.5vw, 2rem)'}}
+                style={{ fontSize: 'clamp(1.5rem, 2.5vw, 2rem)' }}
               >
                 Send us a message.
               </h2>
@@ -424,7 +541,7 @@ export default function Contact() {
             <div className="lg:sticky lg:top-28">
               <h2
                 className="font-serif text-navy-900 font-light tracking-tight mb-8"
-                style={{fontSize: 'clamp(1.5rem, 2.5vw, 2rem)'}}
+                style={{ fontSize: 'clamp(1.5rem, 2.5vw, 2rem)' }}
               >
                 Common questions.
               </h2>
@@ -436,7 +553,7 @@ export default function Contact() {
               </div>
 
               <div className="mt-8 pt-6 border-t border-pearl">
-                <p className="font-sans text-ink-soft" style={{fontSize: '0.875rem'}}>
+                <p className="font-sans text-ink-soft" style={{ fontSize: '0.875rem' }}>
                   More detailed answers in our{' '}
                   <Link
                     to="/policies/shipping"
@@ -459,7 +576,7 @@ export default function Contact() {
         <div className="container-bleu text-center max-w-xl mx-auto">
           <p
             className="font-serif text-ivory/50 font-light italic leading-relaxed"
-            style={{fontSize: 'clamp(1rem, 1.8vw, 1.2rem)', lineHeight: 1.65}}
+            style={{ fontSize: 'clamp(1rem, 1.8vw, 1.2rem)', lineHeight: 1.65 }}
           >
             &ldquo;We are a small team. When you write to us,
             a person reads it — not a system. That matters to us.&rdquo;
@@ -468,7 +585,7 @@ export default function Contact() {
             <div className="h-px w-10 bg-gold-500/20" />
             <span
               className="font-sans text-ivory/20"
-              style={{fontSize: '0.6rem', letterSpacing: '0.2em', textTransform: 'uppercase'}}
+              style={{ fontSize: '0.6rem', letterSpacing: '0.2em', textTransform: 'uppercase' }}
             >
               Bleu Amoure
             </span>
