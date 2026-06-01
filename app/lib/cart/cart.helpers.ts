@@ -306,3 +306,13 @@ export function getBundleRole(
     '_bundle_role',
   );
 }
+
+
+export function getBundleType(
+  line: CartLineNode,
+) {
+  return getLineAttribute(
+    line,
+    '_bundle_type',
+  );
+}

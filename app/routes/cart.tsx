@@ -1,6 +1,7 @@
 // cart.tsx
 import {
   data,
+  useLoaderData,
   type HeadersFunction
 } from 'react-router';
 
@@ -18,6 +19,7 @@ import {
 } from '~/lib/cart/cart.errors';
 import { getGiftBoxById } from '~/lib/gift/gift.service.server';
 import { buildCuratedGiftLines, buildCustomGiftLines } from '~/lib/cart/cart.helpers';
+import { validateCheckout } from '~/lib/checkout/checkout.service.server';
 
 export const meta:
   Route.MetaFunction =
@@ -42,9 +44,24 @@ export const headers:
 export async function loader({
   context,
 }: Route.LoaderArgs) {
-  return await context
-    .cartService
-    .getCart();
+
+  const cart =
+    await context
+      .cartService
+      .getCart();
+
+  const validation =
+    cart
+      ? await validateCheckout(
+        context,
+        cart,
+      )
+      : null;
+
+  return {
+    cart,
+    validation,
+  };
 }
 
 
@@ -72,6 +89,56 @@ export async function action({
       throw new Error(
         'No cart action provided.',
       );
+    }
+
+    if (
+      action ===
+      'VALIDATE_CHECKOUT'
+    ) {
+
+      const cart =
+        await context
+          .cartService
+          .getCart();
+
+      if (!cart) {
+        return data(
+          {
+            success: false,
+            error:
+              'Cart is empty',
+          },
+          {
+            status: 400,
+          },
+        );
+      }
+
+      const validation =
+        await validateCheckout(
+          context,
+          cart,
+        );
+
+      if (
+        !validation.valid
+      ) {
+        return data(
+          {
+            success: false,
+            validation,
+          },
+          {
+            status: 400,
+          },
+        );
+      }
+
+      return data({
+        success: true,
+        checkoutUrl:
+          cart.checkoutUrl,
+      });
     }
 
     if (
@@ -518,11 +585,17 @@ export async function action({
 }
 
 export default function Cart() {
+  const data = useLoaderData<
+    typeof loader
+  >();
 
   return (
     <>
       <CartMain
         layout="page"
+        validation={
+          data.validation
+        }
       />
     </>
   );

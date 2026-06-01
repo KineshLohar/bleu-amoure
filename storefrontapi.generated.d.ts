@@ -1960,6 +1960,25 @@ export type GetVariantQuery = {
   >;
 };
 
+export type CheckoutValidationQueryVariables = StorefrontAPI.Exact<{
+  ids:
+    | Array<StorefrontAPI.Scalars['ID']['input']>
+    | StorefrontAPI.Scalars['ID']['input'];
+  country?: StorefrontAPI.InputMaybe<StorefrontAPI.CountryCode>;
+  language?: StorefrontAPI.InputMaybe<StorefrontAPI.LanguageCode>;
+}>;
+
+export type CheckoutValidationQuery = {
+  nodes: Array<
+    StorefrontAPI.Maybe<
+      Pick<
+        StorefrontAPI.ProductVariant,
+        'id' | 'availableForSale' | 'quantityAvailable' | 'currentlyNotInStock'
+      >
+    >
+  >;
+};
+
 export type GiftBuilderProductsQueryVariables = StorefrontAPI.Exact<{
   country?: StorefrontAPI.InputMaybe<StorefrontAPI.CountryCode>;
   language?: StorefrontAPI.InputMaybe<StorefrontAPI.LanguageCode>;
@@ -2720,6 +2739,10 @@ interface GeneratedQueryTypes {
   '#graphql\n    query GetVariant(\n      $variantId: ID!\n      $country: CountryCode\n      $language: LanguageCode\n    )\n    @inContext(\n      country: $country\n      language: $language\n    ) {\n      node(id: $variantId) {\n        ... on ProductVariant {\n          id\n          availableForSale\n          quantityAvailable\n          currentlyNotInStock\n          requiresShipping\n        }\n      }\n    }\n  ': {
     return: GetVariantQuery;
     variables: GetVariantQueryVariables;
+  };
+  '#graphql\nquery CheckoutValidation(\n  $ids: [ID!]!\n  $country: CountryCode\n  $language: LanguageCode\n)\n@inContext(\n  country: $country\n  language: $language\n) {\n  nodes(ids: $ids) {\n    ... on ProductVariant {\n      id\n\n      availableForSale\n\n      quantityAvailable\n\n      currentlyNotInStock\n    }\n  }\n}\n': {
+    return: CheckoutValidationQuery;
+    variables: CheckoutValidationQueryVariables;
   };
   '#graphql\nquery GiftBuilderProducts(\n  $country: CountryCode\n  $language: LanguageCode\n  $first: Int!\n  $after: String\n  $query: String\n) @inContext(\n  country: $country\n  language: $language\n) {\n  products(\n    first: $first\n    after: $after\n    query: $query\n    sortKey: RELEVANCE\n  ) {\n    pageInfo {\n      hasNextPage\n      endCursor\n    }\n\n    nodes {\n      id\n      handle\n      title\n      vendor\n      productType\n      tags\n      availableForSale\n\n      featuredImage {\n        id\n        url\n        altText\n        width\n        height\n      }\n\n      priceRange {\n        minVariantPrice {\n          amount\n          currencyCode\n        }\n      }\n\n      variants(first: 20) {\n        nodes {\n          id\n          title\n          availableForSale\n          quantityAvailable\n\n          price {\n            amount\n            currencyCode\n          }\n\n          selectedOptions {\n            name\n            value\n          }\n        }\n      }\n    }\n  }\n}\n': {
     return: GiftBuilderProductsQuery;

@@ -10,20 +10,74 @@ import type {
     CartApiQueryFragment,
 } from 'storefrontapi.generated';
 import { useAside } from '../Aside';
+import type { CheckoutValidationResult } from '~/lib/checkout/checkout.types';
+import { CartValidationBanner } from './CartValidationBanner';
+import { useFetcher } from 'react-router';
+import { useEffect } from 'react';
 
 interface Props {
     cart: CartApiQueryFragment | null;
-
-    layout:
-    | 'page'
-    | 'aside';
+    layout: 'page' | 'aside';
+    validation: CheckoutValidationResult | null;
 }
 
 export function CartSummary({
     cart,
     layout,
+    validation
 }: Props) {
     const { close } = useAside();
+
+    const checkoutFetcher = useFetcher<{
+        success: boolean;
+        checkoutUrl?: string;
+        validation?: any;
+    }>();
+
+    const checkoutDisabled =
+        validation
+            ? !validation.valid
+            : false;
+
+    useEffect(() => {
+
+        if (
+            checkoutFetcher
+                .data?.success &&
+            checkoutFetcher
+                .data?.checkoutUrl
+        ) {
+            window.location.href =
+                checkoutFetcher
+                    .data
+                    .checkoutUrl;
+        }
+
+    }, [
+        checkoutFetcher.data,
+    ]);
+
+    function handleCheckout() {
+        const formData = new FormData();
+
+        formData.append(
+            CartForm.INPUT_NAME,
+            JSON.stringify({
+                action:
+                    'VALIDATE_CHECKOUT',
+                inputs: {},
+            }),
+        );
+
+        checkoutFetcher.submit(
+            formData,
+            {
+                method: 'post',
+                action: '/cart',
+            },
+        );
+    }
+
     if (!cart) {
         return null;
     }
@@ -98,15 +152,49 @@ export function CartSummary({
                 )}
             </div>
 
-            {/* checkout */}
-            <Link 
-            to={layout === "aside" ? '/cart' : cart.checkoutUrl}
-            onClick={close}
-            className="block w-full text-center py-4 rounded-2xl bg-navy-900 hover:bg-navy-800 text-ivory font-medium transition-all"
-            >
-                Proceed to Checkout
-            </Link>
-       
+            {validation &&
+                !validation.valid && (
+                    <CartValidationBanner
+                        validation={
+                            validation
+                        }
+                    />
+                )}
+            {layout === 'page' ? (
+                checkoutDisabled ? (
+                    <button
+                        disabled
+                        className=" block w-full text-center py-4 rounded-2xl bg-gray-300 text-gray-500 cursor-not-allowed"
+                    >
+                        Resolve Cart Issues
+                    </button>
+                ) : (
+                    <button
+                        type="button"
+                        onClick={
+                            handleCheckout
+                        }
+                        disabled={checkoutFetcher.state !== 'idle'}
+                        className=" block w-full py-4 rounded-2xl bg-navy-900 text-ivory "
+                    >
+                        {
+                            checkoutFetcher.state !==
+                                'idle'
+                                ? 'Validating...'
+                                : 'Proceed to Checkout'
+                        }
+                    </button>
+                )
+            ) : (
+                <Link
+                    to="/cart"
+                    onClick={close}
+                    className="block w-full text-center py-4 rounded-2xl bg-navy-900 hover:bg-navy-800 text-ivory"
+                >
+                    View Cart
+                </Link>
+            )}
+
 
             {/* discount */}
             <div className="mt-8">

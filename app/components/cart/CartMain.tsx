@@ -14,6 +14,7 @@ import { useCart } from './CartContext';
 import {
   CartEmpty,
 } from './CartEmpty';
+import type { CheckoutValidationResult } from '~/lib/checkout/checkout.types';
 
 export type CartLayout =
   | 'page'
@@ -22,10 +23,12 @@ export type CartLayout =
 interface CartMainProps {
   // cart: CartApiQueryFragment | null;
   layout: CartLayout;
+  validation: CheckoutValidationResult | null;
 }
 
 export function CartMain({
   layout,
+  validation
 }: CartMainProps) {
 
   const { cart } = useCart();
@@ -57,6 +60,7 @@ export function CartMain({
         <CartSummary
           cart={cart}
           layout="aside"
+          validation={validation}
         />
       </section>
     );
@@ -74,6 +78,7 @@ export function CartMain({
         <CartSummary
           cart={cart}
           layout="page"
+          validation={validation}
         />
       </div>
     </section>
