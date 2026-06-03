@@ -23,7 +23,7 @@ export type CartLayout =
 interface CartMainProps {
   // cart: CartApiQueryFragment | null;
   layout: CartLayout;
-  validation: CheckoutValidationResult | null;
+  validation?: CheckoutValidationResult | null;
 }
 
 export function CartMain({

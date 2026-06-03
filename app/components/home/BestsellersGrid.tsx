@@ -15,7 +15,7 @@ interface BestsellersGridProps {
 export function BestsellersGrid({
   products,
 }: BestsellersGridProps) {
-  console.log("BEST", products);
+  // console.log("BEST", products);
   if (!products?.length) {
     return null;
   }

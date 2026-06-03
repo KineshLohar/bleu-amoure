@@ -25,13 +25,17 @@ declare global {
   }
 }
 
+type ExtendedEnv = Env & {
+  SHOPIFY_ADMIN_API_ACCESS_TOKEN?: string;
+}
+
 /**
  * Creates Hydrogen context for React Router 7.9.x
  * Returns HydrogenRouterContextProvider with hybrid access patterns
  * */
 export async function createHydrogenRouterContext(
   request: Request,
-  env: Env,
+  env: ExtendedEnv,
   executionContext: ExecutionContext,
 ) {
   /**

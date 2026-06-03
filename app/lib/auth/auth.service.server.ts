@@ -70,7 +70,7 @@ import type {
   AuthState,
 } from './auth.types';
 import type { RouteContext } from '../types/route-context';
-
+import { restoreOrMergeCustomerCart } from '../cart/cart-customer.service.server';
 /* -------------------------------------------------------------------------- */
 /* Types                                                                      */
 /* -------------------------------------------------------------------------- */
@@ -195,6 +195,12 @@ export async function loginCustomer(
       throw new InvalidCredentialsError();
     }
 
+    const cartResult = await restoreOrMergeCustomerCart(
+      context,
+      profile.customer.id,
+      token.accessToken,
+    );
+
     logInfo('Customer login successful', {
       customerEmail: input.email,
       operation: 'customer_login',
@@ -206,6 +212,7 @@ export async function loginCustomer(
         accessToken: token.accessToken,
         expiresAt: token.expiresAt,
       },
+      cartHeaders: cartResult?.headers,
     };
   } catch (error) {
     captureException(error, {
@@ -227,27 +234,22 @@ export async function registerCustomer(
   context: RouteContext,
   request: Request,
   payload: unknown,
-  csrfToken:unknown
+  csrfToken: unknown
 ): Promise<RegisterResult> {
-  console.log("Before csr");
-  
+
   await validateCsrfToken(csrfToken, context.session);
-  console.log("Before limit");
-  
+
   checkRateLimit(request);
-  console.log("Before parse");
-  
+
   const input: RegisterInput =
-  parseRegisterInput(payload);
-  
+    parseRegisterInput(payload);
+
   try {
-    console.log("Before log");
     logInfo('Customer registration started', {
       customerEmail: input.email,
       operation: 'customer_register',
     });
-    
-    console.log("Before execute");
+
     const result =
       await executeShopifyMutation<ShopifyRegisterResponse>(
         context,

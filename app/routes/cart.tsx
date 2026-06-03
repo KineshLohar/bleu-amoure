@@ -386,8 +386,7 @@ export async function action({
 
         break;
 
-      case CartForm.ACTIONS
-        .LinesUpdate:
+      case CartForm.ACTIONS.LinesUpdate:
         result =
           await context
             .cartService
@@ -406,8 +405,7 @@ export async function action({
 
         break;
 
-      case CartForm.ACTIONS
-        .LinesRemove:
+      case CartForm.ACTIONS.LinesRemove:
         result =
           await context
             .cartService
@@ -417,8 +415,7 @@ export async function action({
             });
         break;
 
-      case CartForm.ACTIONS
-        .DiscountCodesUpdate:
+      case CartForm.ACTIONS.DiscountCodesUpdate:
         result =
           await context
             .cartService
@@ -450,8 +447,7 @@ export async function action({
             });
         break;
 
-      case CartForm.ACTIONS
-        .BuyerIdentityUpdate:
+      case CartForm.ACTIONS.BuyerIdentityUpdate:
         const buyer =
           inputs.buyerIdentity;
 

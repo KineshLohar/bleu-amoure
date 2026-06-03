@@ -22,7 +22,7 @@ import type {
   const DEFAULT_LANGUAGE: LanguageCode = 'EN';
 
   type EnvVariables = Env & {
-    PUBLIC_STORE_COUNTRY_CODE?: string
+    PUBLIC_STORE_COUNTRY_CODE?: string;
   }
   
   export async function resolveMarket(

@@ -121,7 +121,7 @@ export function AddCuratedGiftButton({
       setCart(
         fetcher.data.cart,
       );
-      console.log("EFFECT", fetcher.data);
+      // console.log("EFFECT", fetcher.data);
       onClose?.();
       
       setError(null);

@@ -179,28 +179,47 @@ export function createCartService({
         return result?.cart ?? null;
     }
 
+    async function getCartById(
+        cartId: string,
+      ): Promise<CartApiQueryFragment | null> {
+        const result =
+          await storefront.query(
+            GET_CART_QUERY,
+            {
+              variables: {
+                cartId,
+                country: market.country,
+                language: market.language,
+              },
+              cache: storefront.CacheNone(),
+            },
+          );
+      
+        return result?.cart ?? null;
+      }
+
     async function createCart(
         lines: InternalCartLineInput[],
         buyerIdentity?: BuyerIdentityInput,
     ) {
-        console.log('========== createCart ==========');
+        // console.log('========== createCart ==========');
 
-        console.log(
-            'CREATE LINES:',
-            JSON.stringify(lines, null, 2),
-        );
+        // console.log(
+        //     'CREATE LINES:',
+        //     JSON.stringify(lines, null, 2),
+        // );
 
-        console.log(
-            'CREATE BUYER:',
-            JSON.stringify(buyerIdentity, null, 2),
-        );
+        // console.log(
+        //     'CREATE BUYER:',
+        //     JSON.stringify(buyerIdentity, null, 2),
+        // );
 
-        console.log(
-            'CREATE MARKET:',
-            market,
-        );
+        // console.log(
+        //     'CREATE MARKET:',
+        //     market,
+        // );
 
-        console.log('RUNNING CART_CREATE_MUTATION');
+        // console.log('RUNNING CART_CREATE_MUTATION');
 
         const result =
         await storefront.mutate(
@@ -218,10 +237,10 @@ export function createCartService({
       const payload =
         getMutationPayload(result);
        
-        console.log(
-            'CREATE MUTATION RESULT:',
-            JSON.stringify(payload, null, 2),
-        );
+        // console.log(
+        //     'CREATE MUTATION RESULT:',
+        //     JSON.stringify(payload, null, 2),
+        // );
 
         throwIfCartErrors(
             payload,
@@ -246,9 +265,9 @@ export function createCartService({
         variantId,
         quantity,
     }: AddProductPayload) {
-        console.log('========== addProduct START ==========');
-        console.log('PAYLOAD:', variantId, quantity);
-        console.log('MARKET:', market);
+        // console.log('========== addProduct START ==========');
+        // console.log('PAYLOAD:', variantId, quantity);
+        // console.log('MARKET:', market);
         await validateVariantStock(
             storefront,
             market,
@@ -256,15 +275,15 @@ export function createCartService({
             quantity,
         );
 
-        console.log('STOCK VALIDATION PASSED');
+        // console.log('STOCK VALIDATION PASSED');
 
         const existingCart =
             await getCart();
 
-        console.log(
-            'EXISTING CART:',
-            JSON.stringify(existingCart, null, 2),
-        );
+        // console.log(
+        //     'EXISTING CART:',
+        //     JSON.stringify(existingCart, null, 2),
+        // );
 
         if (!existingCart) {
             console.log('NO CART FOUND -> CREATING NEW');
@@ -282,7 +301,7 @@ export function createCartService({
                 },
             );
         }
-        console.log('EXISTING CART FOUND -> ADDING LINES');
+        // console.log('EXISTING CART FOUND -> ADDING LINES');
 
         return addLines(
             [
@@ -298,22 +317,22 @@ export function createCartService({
     async function addLines(
         lines: InternalCartLineInput[],
     ) {
-        console.log('========== addLines ==========');
-        console.log(
-            'LINES:',
-            JSON.stringify(lines, null, 2),
-        );
+        // console.log('========== addLines ==========');
+        // console.log(
+        //     'LINES:',
+        //     JSON.stringify(lines, null, 2),
+        // );
 
         const existingCart =
             await getCart();
 
-        console.log(
-            'CART BEFORE ADD:',
-            JSON.stringify(existingCart, null, 2),
-        );
+        // console.log(
+        //     'CART BEFORE ADD:',
+        //     JSON.stringify(existingCart, null, 2),
+        // );
 
         if (!existingCart) {
-            console.log('NO CART FOUND, CREATING CART');
+            // console.log('NO CART FOUND, CREATING CART');
             return createCart(
                 lines,
                 {
@@ -332,8 +351,8 @@ export function createCartService({
             );
         }
 
-        console.log('ADDING TO CART ID:', existingCart.id);
-        console.log('MARKET:', market);
+        // console.log('ADDING TO CART ID:', existingCart.id);
+        // console.log('MARKET:', market);
 
         const result =
             await storefront.mutate(
@@ -350,10 +369,10 @@ export function createCartService({
                     },
                 },
             );
-        console.log(
-            'ADD RESULT:',
-            JSON.stringify(result, null, 2),
-        );
+        // console.log(
+        //     'ADD RESULT:',
+        //     JSON.stringify(result, null, 2),
+        // );
         const payload =
             getMutationPayload(
                 result,
@@ -557,6 +576,39 @@ export function createCartService({
         return payload;
     }
 
+    async function updateBuyerIdentityForCart(
+        cartId: string,
+        buyerIdentity: BuyerIdentityInput,
+      ) {
+        const result =
+          await storefront.mutate(
+            CART_BUYER_IDENTITY_UPDATE_MUTATION,
+            {
+              variables: {
+                cartId,
+                buyerIdentity,
+                country: market.country,
+                language: market.language,
+              },
+            },
+          );
+      
+        const payload =
+          getMutationPayload(
+            result,
+          );
+      
+        throwIfCartErrors(
+          payload,
+        );
+      
+        throwIfCartWarnings(
+          payload,
+        );
+      
+        return payload;
+      }
+
     async function clearCart() {
         const existingCart =
             await getCart();
@@ -581,6 +633,82 @@ export function createCartService({
         });
     }
 
+    async function addLinesToCart(
+        cartId: string,
+        lines: InternalCartLineInput[],
+      ) {
+        const result =
+          await storefront.mutate(
+            CART_LINES_ADD_MUTATION,
+            {
+              variables: {
+                cartId,
+                lines,
+                country:
+                  market.country,
+                language:
+                  market.language,
+              },
+            },
+          );
+      
+        const payload =
+          getMutationPayload(
+            result,
+          );
+      
+        throwIfCartErrors(
+          payload,
+        );
+      
+        throwIfCartWarnings(
+          payload,
+        );
+      
+        return payload;
+      }
+
+      async function updateLinesForCart(
+        cartId: string,
+        lines: UpdateLinePayload[],
+      ) {
+        const result =
+          await storefront.mutate(
+            CART_LINES_UPDATE_MUTATION,
+            {
+              variables: {
+                cartId,
+                lines: lines.map(
+                  (line) => ({
+                    id: line.lineId,
+                    quantity:
+                      line.quantity,
+                  }),
+                ),
+                country:
+                  market.country,
+                language:
+                  market.language,
+              },
+            },
+          );
+      
+        const payload =
+          getMutationPayload(
+            result,
+          );
+      
+        throwIfCartErrors(
+          payload,
+        );
+      
+        throwIfCartWarnings(
+          payload,
+        );
+      
+        return payload;
+      }
+
     return {
         getCart,
         createCart,
@@ -591,5 +719,9 @@ export function createCartService({
         applyDiscount,
         updateBuyerIdentity,
         clearCart,
+        getCartById,
+        updateBuyerIdentityForCart,
+        addLinesToCart,
+        updateLinesForCart
     };
 }

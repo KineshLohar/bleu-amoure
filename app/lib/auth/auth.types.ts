@@ -37,6 +37,7 @@ export interface CustomerSession {
   export interface LoginResult {
     customer: AuthenticatedCustomer | null;
     session: CustomerSession;
+    cartHeaders?: Headers
   }
   
   export interface RegisterResult {

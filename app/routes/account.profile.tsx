@@ -125,6 +125,7 @@ export default function AccountProfile() {
   const [firstName, setFirstName] = useState(customer?.firstName ?? '');
   const [lastName,  setLastName]  = useState(customer?.lastName  ?? '');
   const [phone,     setPhone]     = useState(customer?.phone      ?? '');
+ console.log("CUSTOMER", customer);
  
   // Sync if context customer changes (parent revalidates)
   useEffect(() => {
@@ -134,13 +135,6 @@ export default function AccountProfile() {
       setPhone(actionData.customer.phone         ?? '');
     }
   }, [actionData?.customer]);
- 
-  // Build display name for avatar
-  const displayName = [customer?.firstName, customer?.lastName].filter(Boolean).join(' ');
-  const initials    = [customer?.firstName, customer?.lastName]
-    .filter(Boolean)
-    .map((n) => n![0].toUpperCase())
-    .join('') || '?';
  
   return (
     <div className="min-h-full">

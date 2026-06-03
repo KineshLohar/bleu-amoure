@@ -435,7 +435,7 @@ export function ProductInfo({
   useEffect(() => {
     if (fetcher.data?.cart) {
       setCart(fetcher.data.cart);
-      console.log("FETCHER CART", fetcher.data);
+      // console.log("FETCHER CART", fetcher.data);
 
     }
   }, [fetcher.data, setCart]);

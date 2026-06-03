@@ -18,7 +18,7 @@ import { useEffect } from 'react';
 interface Props {
     cart: CartApiQueryFragment | null;
     layout: 'page' | 'aside';
-    validation: CheckoutValidationResult | null;
+    validation?: CheckoutValidationResult | null;
 }
 
 export function CartSummary({
