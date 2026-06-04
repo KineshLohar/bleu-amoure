@@ -54,11 +54,11 @@ const NAV_ITEMS = [
     description: 'Name, email, preferences',
   },
   {
-    to:    '/account/wishlist',
+    to:    '/wishlist',
     label: 'Wishlist',
     icon:  Heart,
     description: 'Saved pieces',
-    soon:  true,
+    // soon:  true,
   },
 ] as const;
 

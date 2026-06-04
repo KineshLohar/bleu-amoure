@@ -378,7 +378,7 @@ export function BoxDetailDrawer({ box, onClose }: BoxDetailDrawerProps) {
                       className="w-full px-5 py-4 rounded-xl border border-pearl hover:border-navy-900/25 focus:border-gold-500 focus:outline-none bg-white resize-none"
                     />
 
-                    <div className="flex justify-end mt-2">
+                    <div className="flex justify-end my-2">
                       <span className="text-xs text-ink-muted">
                         {
                           message.length
@@ -389,7 +389,7 @@ export function BoxDetailDrawer({ box, onClose }: BoxDetailDrawerProps) {
                   </div>
                 )}
 
-                <div className="p-5 rounded-2xl bg-navy-900/3 border border-navy-900/8">
+                {/* <div className="p-5 rounded-2xl bg-navy-900/3 border border-navy-900/8">
                   <p
                     className="font-serif text-navy-900/55 font-light italic leading-relaxed"
                     style={{ fontSize: '0.9rem', lineHeight: 1.7 }}
@@ -398,7 +398,7 @@ export function BoxDetailDrawer({ box, onClose }: BoxDetailDrawerProps) {
                     Allow 7–14 days for crafting and delivery.
                     The wait is part of the intention.&rdquo;
                   </p>
-                </div>
+                </div> */}
                 <div className="space-y-2 border-t border-pearl pt-5">
                   <div className="flex justify-between">
                     <span className="text-sm text-ink-soft">

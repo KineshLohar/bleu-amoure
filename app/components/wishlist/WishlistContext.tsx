@@ -4,6 +4,7 @@ import {
   useContext,
   useEffect,
   useMemo,
+  useRef,
   useState,
 } from 'react';
 import { saveWishlist, syncWishlist } from '~/lib/wishlist/wishlist-sync.client';
@@ -42,9 +43,13 @@ export function WishlistProvider({
   children: React.ReactNode;
   isLoggedIn: boolean
 }) {
+  const saveTimeout =
+  useRef<
+    ReturnType<
+      typeof setTimeout
+    > | null
+  >(null);
 
-  console.log("IsLoGGEDIN", isLoggedIn);
-  
   const [hasSynced, setHasSynced] = useState(false);
   const [items, setItems] = useState<WishlistItem[]>([]);
 
@@ -52,6 +57,16 @@ export function WishlistProvider({
     setItems(
       getWishlist(),
     );
+
+    return () => {
+      if (
+        saveTimeout.current
+      ) {
+        clearTimeout(
+          saveTimeout.current,
+        );
+      }
+    };
   }, []);
 
   useEffect(() => {
@@ -118,17 +133,32 @@ export function WishlistProvider({
       if (
         isLoggedIn
       ) {
-        try {
-          await saveWishlist(
-            updated,
-          );
-        } catch (
-          error
+      
+        if (
+          saveTimeout.current
         ) {
-          console.error(
-            error,
+          clearTimeout(
+            saveTimeout.current,
           );
         }
+      
+        saveTimeout.current =
+          setTimeout(
+            async () => {
+              try {
+                await saveWishlist(
+                  updated,
+                );
+              } catch (
+                error
+              ) {
+                console.error(
+                  error,
+                );
+              }
+            },
+            500,
+          );
       }
     },
     [
