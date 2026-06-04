@@ -1,49 +1,49 @@
-import { CUSTOMER_CART_METAFIELD } from './customer-cart.types';
 import type { RouteContext } from '~/lib/types/route-context';
+import { adminGraphQL } from '../shopify/admin.server';
 
-interface AdminGraphQLResponse<T> {
-  data?: T;
-  errors?: unknown[];
-}
+// interface AdminGraphQLResponse<T> {
+//   data?: T;
+//   errors?: unknown[];
+// }
 
-async function adminGraphQL<T>(
-  context: RouteContext,
-  query: string,
-  variables?: Record<string, unknown>,
-): Promise<T> {
-  const response = await fetch(
-    `${context.env.PUBLIC_STORE_DOMAIN}/admin/api/2025-07/graphql.json`,
-    {
-      method: 'POST',
-      headers: {
-        'Content-Type': 'application/json',
-        'X-Shopify-Access-Token':
-          context.env.SHOPIFY_ADMIN_API_ACCESS_TOKEN,
-      },
-      body: JSON.stringify({
-        query,
-        variables,
-      }),
-    },
-  );
+// async function adminGraphQL<T>(
+//   context: RouteContext,
+//   query: string,
+//   variables?: Record<string, unknown>,
+// ): Promise<T> {
+//   const response = await fetch(
+//     `${context.env.PUBLIC_STORE_DOMAIN}/admin/api/2025-07/graphql.json`,
+//     {
+//       method: 'POST',
+//       headers: {
+//         'Content-Type': 'application/json',
+//         'X-Shopify-Access-Token':
+//           context.env.SHOPIFY_ADMIN_API_ACCESS_TOKEN,
+//       },
+//       body: JSON.stringify({
+//         query,
+//         variables,
+//       }),
+//     },
+//   );
 
-  const json =
-    (await response.json()) as AdminGraphQLResponse<T>;
+//   const json =
+//     (await response.json()) as AdminGraphQLResponse<T>;
 
-  if (json.errors?.length) {
-    throw new Error(
-      JSON.stringify(json.errors),
-    );
-  }
+//   if (json.errors?.length) {
+//     throw new Error(
+//       JSON.stringify(json.errors),
+//     );
+//   }
 
-  if (!json.data) {
-    throw new Error(
-      'Admin API returned no data',
-    );
-  }
+//   if (!json.data) {
+//     throw new Error(
+//       'Admin API returned no data',
+//     );
+//   }
 
-  return json.data;
-}
+//   return json.data;
+// }
 
 const GET_CUSTOMER_CART_QUERY = `#graphql
 query GetCustomerCart(

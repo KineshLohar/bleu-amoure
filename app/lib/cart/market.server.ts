@@ -2,6 +2,7 @@ import type {
     CountryCode,
     LanguageCode,
   } from '@shopify/hydrogen/storefront-api-types';
+import type { ExtendedEnv } from '../context';
   
   export interface MarketContext {
     country: CountryCode;
@@ -21,13 +22,10 @@ import type {
   const DEFAULT_COUNTRY: CountryCode = 'IN';
   const DEFAULT_LANGUAGE: LanguageCode = 'EN';
 
-  type EnvVariables = Env & {
-    PUBLIC_STORE_COUNTRY_CODE?: string;
-  }
   
   export async function resolveMarket(
     request: Request,
-    env: EnvVariables,
+    env: ExtendedEnv,
   ): Promise<MarketContext> {
     const headerCountry =
       request.headers

@@ -16,6 +16,8 @@ import favicon from '~/assets/favicon.svg';
 import { PageLayout } from './components/layout/PageLayout';
 import type { Route } from './routes/+types/$';
 import tailwindCss from './styles/tailwind.css?url';
+import { getCustomerAccessToken } from './lib/auth/customer-session.server';
+import { fetchCustomerProfile } from './lib/customer/customer.repository.server';
 
 // export type RootLoader = typeof loader;
 
@@ -72,7 +74,7 @@ export function links() {
 }
 
 export async function loader(args: Route.LoaderArgs) {
-  const {context} = args;
+  const { context } = args;
 
   // const deferredData = await loadDeferredData(args);
   const [cart] = await Promise.all([
@@ -84,9 +86,25 @@ export async function loader(args: Route.LoaderArgs) {
 
   const { storefront, env } = args.context;
 
+  const customerToken =
+    getCustomerAccessToken(
+      context,
+    );
+
+  let customer = null;
+
+  if (customerToken) {
+    customer =
+      await fetchCustomerProfile(
+        context,
+        customerToken,
+      );
+  }
+
   return {
     cart,
-    isLoggedIn: false,
+    customer,
+    isLoggedIn: !!customer,
     market: context.market,
     // ...deferredData,
     // ...criticalData,

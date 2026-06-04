@@ -33,7 +33,7 @@ export function PageLayout({ cart, isLoggedIn, children }: PageLayoutProps) {
 
   return (
     <CartProvider initialCart={cart}>
-      <WishlistProvider>
+      <WishlistProvider isLoggedIn={isLoggedIn} >
         <GiftBuilderProvider>
           <Aside.Provider>
             <SearchOverlay
@@ -42,7 +42,7 @@ export function PageLayout({ cart, isLoggedIn, children }: PageLayoutProps) {
             />
 
             <div className="flex flex-col min-h-screen p-0">
-              {/* Announcement Bar */}
+
               {!isAccountRoute && <AnnouncementBar />}
 
               {!isAccountRoute && (
@@ -51,25 +51,12 @@ export function PageLayout({ cart, isLoggedIn, children }: PageLayoutProps) {
                   onSearchOpen={() => setSearchOpen(true)}
                 />
               )}
-              {/* Main Content */}
               <main className="flex-1">{children}</main>
 
-              {/* Footer */}
               <Footer />
-              {/* <Suspense
-          fallback={
-            <div className="h-96 bg-navy-950" />
-          }
-        >
-          <Await resolve={footer} errorElement={<FooterFallback />}>
-            {(resolvedFooter) => <Footer footer={Promise.resolve(resolvedFooter)} />}
-          </Await>
-        </Suspense> */}
+
             </div>
 
-            {/* Aside Panels */}
-
-            {/* Mobile Navigation */}
             <Aside type="mobile" heading="Menu">
               <Suspense fallback={<div className="p-6">Loading...</div>}>
                 <Await resolve={isLoggedIn} errorElement={null}>
@@ -80,7 +67,6 @@ export function PageLayout({ cart, isLoggedIn, children }: PageLayoutProps) {
               </Suspense>
             </Aside>
 
-            {/* Search */}
             <Aside type="search" heading="Search">
               <div className="p-6">
                 <input

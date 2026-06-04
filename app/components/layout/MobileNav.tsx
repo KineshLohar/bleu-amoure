@@ -14,6 +14,7 @@ interface MobileNavProps {
 }
 
 export function MobileNav({ isLoggedIn}: MobileNavProps) {
+  
   const menuItems = MOCK_HEADER?.menu?.items ?? []
   const {close} = useAside();
   const [openGroup, setOpenGroup] = useState<string | null>(null);

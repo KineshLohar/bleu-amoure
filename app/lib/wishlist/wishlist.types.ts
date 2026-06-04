@@ -39,3 +39,8 @@ export interface WishlistProduct {
 
   price: MoneyV2;
 }
+
+export interface CustomerWishlist {
+  customerId: string;
+  items: WishlistItem[];
+}

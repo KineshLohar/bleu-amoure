@@ -25,8 +25,9 @@ declare global {
   }
 }
 
-type ExtendedEnv = Env & {
+export type ExtendedEnv = Env & {
   SHOPIFY_ADMIN_API_ACCESS_TOKEN?: string;
+  PUBLIC_STORE_COUNTRY_CODE?: string;
 }
 
 /**

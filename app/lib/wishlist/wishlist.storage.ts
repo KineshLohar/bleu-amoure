@@ -2,8 +2,7 @@ import type {
     WishlistItem,
   } from './wishlist.types';
   
-  const STORAGE_KEY =
-    'bleu-wishlist';
+  export const WISHLIST_STORAGE_KEY =  'bleu-wishlist';
   
   function readWishlist(): WishlistItem[] {
   
@@ -18,7 +17,7 @@ import type {
   
       const raw =
         localStorage.getItem(
-          STORAGE_KEY,
+          WISHLIST_STORAGE_KEY,
         );
   
       if (!raw) {
@@ -40,7 +39,7 @@ import type {
   ) {
   
     localStorage.setItem(
-      STORAGE_KEY,
+      WISHLIST_STORAGE_KEY,
       JSON.stringify(
         items,
       ),

@@ -21,7 +21,7 @@ interface HeaderProps {
 
 function CartBadge() {
   const { open } = useAside();
-  const {cart} = useCart();
+  const { cart } = useCart();
   const total = getDisplayCartQuantity(cart);
   return (
     <button
@@ -212,61 +212,33 @@ export function Header({ isLoggedIn, onSearchOpen }: HeaderProps) {
             <Heart size={18} strokeWidth={1.6} />
           </Link>
 
-          {/* Account (desktop only) */}
-          <Suspense fallback={null}>
-            <Await resolve={isLoggedIn} errorElement={null}>
-              {(loggedIn) => {
-                if (loggedIn) {
-                  return (
-                    <Link
-                      to="/account"
-                      aria-label="Account"
-                      className="hidden lg:flex w-9 h-9 items-center justify-center rounded-lg transition-colors hover:text-gold-600"
-                    >
-                      <User size={18} strokeWidth={1.6} />
-                    </Link>
-                  );
-                }
 
-                // Using a standard <a> tag for the login link 
-                // This is the "Nuclear Option" to fix Cross-domain redirect errors
-                return (
-                  <Link
-                    to="/account/login"
-                    aria-label="Sign in"
-                    className="hidden lg:flex w-9 h-9 items-center justify-center rounded-lg transition-colors hover:text-gold-600"
-                  >
-                    <User size={18} strokeWidth={1.6} />
-                  </Link>
-                );
-              }}
-            </Await>
-          </Suspense>
-          {/* <Suspense fallback={null}>
-            <Await resolve={isLoggedIn} errorElement={null}>
-              {(loggedIn) => (
-                <Link
-                  to={loggedIn ? '/account' : '/account/login'}
-                  reloadDocument={!loggedIn}
-                  aria-label="Account"
-                  className={cn('hidden lg:flex w-9 h-9 items-center justify-center rounded-lg transition-colors hover:text-gold-600')}
-                    
-                >
-                  <User size={18} strokeWidth={1.6} />
-                </Link>
-              )}
-            </Await>
-          </Suspense> */}
+          {isLoggedIn ? <Link
+            to="/account"
+            aria-label="Account"
+            className="hidden lg:flex w-9 h-9 items-center justify-center rounded-lg transition-colors hover:text-gold-600"
+          >
+            <User size={18} strokeWidth={1.6} />
+          </Link>
+            :
+            <Link
+              to="/account/login"
+              aria-label="Sign in"
+              className="hidden lg:flex w-9 h-9 items-center justify-center rounded-lg transition-colors hover:text-gold-600"
+            >
+              <User size={18} strokeWidth={1.6} />
+            </Link>
+          }
 
-          {/* Cart */}
+
           <div
             className={`w-9 h-9 flex items-center justify-center rounded-lg transition-colors hover:text-gold-600`}
           >
             {/* <Suspense fallback={<CartBadge count={0} />}>
               <Await resolve={cart} errorElement={<CartBadge count={0} />}>
                 {(cartData) => ( */}
-                  <CartBadge/>
-                  {/* )}
+            <CartBadge />
+            {/* )}
               </Await>
             </Suspense> */}
           </div>

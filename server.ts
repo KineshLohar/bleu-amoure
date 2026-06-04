@@ -1,6 +1,6 @@
 import * as serverBuild from 'virtual:react-router/server-build';
 import {createRequestHandler, storefrontRedirect} from '@shopify/hydrogen';
-import {createHydrogenRouterContext} from '~/lib/context';
+import {createHydrogenRouterContext, type ExtendedEnv} from '~/lib/context';
 
 /**
  * Export a fetch handler in module format.
@@ -8,7 +8,7 @@ import {createHydrogenRouterContext} from '~/lib/context';
 export default {
   async fetch(
     request: Request,
-    env: Env,
+    env: ExtendedEnv,
     executionContext: ExecutionContext,
   ): Promise<Response> {
     try {
