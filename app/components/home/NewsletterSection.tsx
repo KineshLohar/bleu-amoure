@@ -4,21 +4,101 @@
  * "10% off your first order" is not us. This is us.
  */
 
-import {useState} from 'react';
-import {cn} from '~/lib/utils';
+import { useState } from 'react';
+import { subscribeToNewsletter } from '~/lib/newsletter/newsletter.client';
+import { cn } from '~/lib/utils';
 
 export function NewsletterSection() {
   const [email, setEmail] = useState('');
-  const [status, setStatus] = useState<'idle' | 'loading' | 'done'>('idle');
+  const [status, setStatus] =
+    useState<
+      | 'idle'
+      | 'loading'
+      | 'success'
+      | 'error'
+    >('idle');
+
+  const [message, setMessage] =
+    useState('');
   const [focused, setFocused] = useState(false);
 
-  const submit = async (e: React.FormEvent) => {
-    e.preventDefault();
-    if (!email || status !== 'idle') return;
-    setStatus('loading');
-    await new Promise((r) => setTimeout(r, 900));
-    setStatus('done');
-  };
+  const submit =
+    async (
+      e: React.FormEvent,
+    ) => {
+      e.preventDefault();
+
+      if (
+        !email ||
+        status ===
+        'loading'
+      ) {
+        return;
+      }
+
+      try {
+        setStatus(
+          'loading',
+        );
+
+        setMessage('');
+
+        const result =
+          await subscribeToNewsletter(
+            email,
+            'BLUE_CIRCLE',
+          );
+
+        if (
+          !result.success
+        ) {
+          setStatus(
+            'error',
+          );
+
+          setMessage(
+            result.message,
+          );
+
+          return;
+        }
+
+        setStatus(
+          'success',
+        );
+
+        setMessage(
+          result.message,
+        );
+
+        setEmail('');
+
+        setTimeout(
+          () => {
+            setStatus(
+              'idle',
+            );
+
+            setMessage('');
+          },
+          5000,
+        );
+      } catch (
+      error
+      ) {
+        console.error(
+          error,
+        );
+
+        setStatus(
+          'error',
+        );
+
+        setMessage(
+          'Unable to subscribe right now.',
+        );
+      }
+    };
 
   return (
     <section className="relative bg-navy-950 overflow-hidden">
@@ -76,11 +156,11 @@ export function NewsletterSection() {
           </div>
 
           {/* The invitation */}
-          {status === 'done' ? (
+          {status === "success" ? (
             <>
               <h2
                 className="font-serif text-ivory font-light leading-[1.1] tracking-tight mb-6"
-                style={{fontSize: 'clamp(2rem, 4vw, 3.5rem)'}}
+                style={{ fontSize: 'clamp(2rem, 4vw, 3.5rem)' }}
               >
                 You are in
                 <br />
@@ -88,23 +168,23 @@ export function NewsletterSection() {
               </h2>
               <p
                 className="text-ivory/40 font-sans font-light"
-                style={{fontSize: '1rem', lineHeight: 1.7}}
+                style={{ fontSize: '1rem', lineHeight: 1.7 }}
               >
-                Expect something quiet and beautiful in your inbox.
+                {message}
               </p>
             </>
           ) : (
             <>
               <span
                 className="block font-sans font-medium text-gold-500/80 mb-6"
-                style={{fontSize: '0.7rem', letterSpacing: '0.3em', textTransform: 'uppercase'}}
+                style={{ fontSize: '0.7rem', letterSpacing: '0.3em', textTransform: 'uppercase' }}
               >
                 The Blue Circle
               </span>
 
               <h2
                 className="font-serif text-ivory leading-[1.1] tracking-tight mb-4"
-                style={{fontSize: 'clamp(2.5rem, 4vw, 3.75rem)'}}
+                style={{ fontSize: 'clamp(2.5rem, 4vw, 3.75rem)' }}
               >
                 Written for those
                 <br />
@@ -113,7 +193,7 @@ export function NewsletterSection() {
 
               <p
                 className="text-ivory/60 font-sans font-light mb-10 mx-auto"
-                style={{fontSize: '1rem', lineHeight: 1.75, maxWidth: '38ch'}}
+                style={{ fontSize: '1rem', lineHeight: 1.75, maxWidth: '38ch' }}
               >
                 Arrivals before they are announced. Stories behind
                 the pieces. Occasional letters from the atelier.
@@ -146,7 +226,7 @@ export function NewsletterSection() {
                   type="submit"
                   disabled={status === 'loading' || !email}
                   className="flex-shrink-0 px-8 py-4 rounded-xl font-sans font-semibold tracking-wider uppercase bg-gold-500 hover:bg-gold-400 text-navy-900 transition-all duration-300 hover:-translate-y-0.5 disabled:opacity-40 disabled:cursor-not-allowed disabled:hover:translate-y-0"
-                  style={{fontSize: '0.7rem', letterSpacing: '0.15em'}}
+                  style={{ fontSize: '0.7rem', letterSpacing: '0.15em' }}
                 >
                   {status === 'loading' ? (
                     <div className="w-4 h-4 border-2 border-navy-900/30 border-t-navy-900 rounded-full animate-spin mx-auto" />
@@ -155,10 +235,19 @@ export function NewsletterSection() {
                   )}
                 </button>
               </form>
-
+              {status === 'error' && (
+                <p
+                  className="mt-4 text-red-300 font-sans"
+                  style={{
+                    fontSize: '0.85rem',
+                  }}
+                >
+                  {message}
+                </p>
+              )}
               <p
                 className="mt-5 text-ivory/48 font-sans"
-                style={{fontSize: '0.7rem', letterSpacing: '0.04em'}}
+                style={{ fontSize: '0.7rem', letterSpacing: '0.04em' }}
               >
                 We treat your inbox the way we treat fine jewelry — with care.
               </p>
