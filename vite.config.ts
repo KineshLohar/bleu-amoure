@@ -31,6 +31,7 @@ export default defineConfig({
        * @see https://vitejs.dev/config/dep-optimization-options
        */
       include: [
+        'argon2',
         '@neondatabase/serverless',
         'postgres-array',
         '@prisma/client',
@@ -42,12 +43,7 @@ export default defineConfig({
         'cookie',
         'react-router',
       ],
-    },
-    noExternal: [
-      '@prisma/client',
-      '@prisma/adapter-neon',
-      '@neondatabase/serverless',
-    ],
+    }
   },
   server: {
     allowedHosts: ['.tryhydrogen.dev', '.ngrok-free.app'],

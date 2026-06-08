@@ -14,6 +14,9 @@ const graphqlConfig: IGraphQLConfig = {
         './*.{ts,tsx,js,jsx}',
         './app/**/*.{ts,tsx,js,jsx}',
         '!./app/graphql/**/*.{ts,tsx,js,jsx}',
+
+        '!./app/lib/wishlist/**/*.admin.{ts,tsx,js,jsx}',
+        '!./app/lib/customer-cart/**/*.admin.{ts,tsx,js,jsx}',
       ],
     },
 

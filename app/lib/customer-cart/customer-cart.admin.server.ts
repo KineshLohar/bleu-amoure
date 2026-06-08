@@ -1,5 +1,6 @@
 import type { RouteContext } from '~/lib/types/route-context';
 import { adminGraphQL } from '../shopify/admin.server';
+import { DELETE_CUSTOMER_CART_MUTATION, GET_CUSTOMER_CART_QUERY, SAVE_CUSTOMER_CART_MUTATION } from '../../graphql/customer-cart.query';
 
 // interface AdminGraphQLResponse<T> {
 //   data?: T;
@@ -45,76 +46,6 @@ import { adminGraphQL } from '../shopify/admin.server';
 //   return json.data;
 // }
 
-const GET_CUSTOMER_CART_QUERY = `#graphql
-query GetCustomerCart(
-  $customerId: ID!
-) {
-  customer(id: $customerId) {
-    id
-
-    metafield(
-      namespace: "custom"
-      key: "active_cart_id"
-    ) {
-      value
-    }
-  }
-}
-`;
-
-const SAVE_CUSTOMER_CART_MUTATION = `#graphql
-mutation SaveCustomerCart(
-  $customerId: ID!
-  $cartId: String!
-) {
-  metafieldsSet(
-    metafields: [
-      {
-        ownerId: $customerId
-        namespace: "custom"
-        key: "active_cart_id"
-        type: "single_line_text_field"
-        value: $cartId
-      }
-    ]
-  ) {
-    metafields {
-      id
-      value
-    }
-
-    userErrors {
-      field
-      message
-      code
-    }
-  }
-}
-`;
-
-const DELETE_CUSTOMER_CART_MUTATION = `#graphql
-mutation DeleteCustomerCart(
-  $customerId: ID!
-) {
-  metafieldsSet(
-    metafields: [
-      {
-        ownerId: $customerId
-        namespace: "custom"
-        key: "active_cart_id"
-        type: "single_line_text_field"
-        value: ""
-      }
-    ]
-  ) {
-    userErrors {
-      field
-      message
-      code
-    }
-  }
-}
-`;
 
 export async function getCustomerCartMetafield(
   context: RouteContext,

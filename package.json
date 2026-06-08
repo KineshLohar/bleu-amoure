@@ -10,12 +10,14 @@
     "preview": "shopify hydrogen preview --build",
     "lint": "eslint --no-error-on-unmatched-pattern .",
     "typecheck": "react-router typegen && tsc --noEmit",
-    "codegen": "shopify hydrogen codegen && react-router typegen"
+    "codegen": "shopify hydrogen codegen && react-router typegen",
+    "create-admin": "tsx scripts/create-admin.ts"
   },
   "prettier": "@shopify/prettier-config",
   "dependencies": {
     "@fontsource-variable/geist": "^5.2.8",
     "@neondatabase/serverless": "^1.1.0",
+    "@oslojs/crypto": "^1.0.1",
     "@shopify/hydrogen": "2026.4.0",
     "class-variance-authority": "^0.7.1",
     "clsx": "^2.1.1",
