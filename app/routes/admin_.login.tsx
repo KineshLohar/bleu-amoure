@@ -6,7 +6,7 @@ import {
 
 import type {
   Route,
-} from './+types/admin.login';
+} from './+types/admin_.login';
 
 import {
   loginAdmin,

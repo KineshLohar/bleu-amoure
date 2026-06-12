@@ -1,78 +1,65 @@
-import type { RouteContext } from '../types/route-context';
 import {
-  activateSubscriber,
   createSubscriber,
   findSubscriberByEmail,
+  activateSubscriber,
 } from './newsletter.repository.server';
 
+
 import type {
-  CreateSubscriberInput,
-  SubscribeResult,
-} from './newsletter.types';
+  RouteContext,
+} from '~/lib/types/route-context';
 
 export async function subscribeToNewsletter(
   context: RouteContext,
-  input: CreateSubscriberInput,
-): Promise<SubscribeResult> {
+  email: string,
+  source:
+    | 'FOOTER'
+    | 'BLUE_CIRCLE'
+    | 'BLOG'
+    | 'POPUP'
+    | 'ACCOUNT'
+    | 'CHECKOUT'
+    | 'MANUAL',
+) {
   const existing =
     await findSubscriberByEmail(
       context,
-      input.email,
+      email,
     );
 
-  if (
-    existing &&
-    existing.status ===
-      'ACTIVE'
-  ) {
-    return {
-      success: true,
-
-      created: false,
-
-      alreadySubscribed: true,
-
-      message:
-        'You are already subscribed.',
-    };
-  }
-
-  if (
-    existing &&
-    existing.status ===
+  if (existing) {
+    if (
+      existing.status ===
       'UNSUBSCRIBED'
-  ) {
-    await activateSubscriber(
-      context,
-      input.email,
-    );
+    ) {
+      await activateSubscriber(
+        context,
+        email,
+      );
+    }
 
-    return {
-      success: true,
-
-      created: false,
-
-      alreadySubscribed: false,
-
-      message:
-        'Subscription restored.',
-    };
+    return existing;
   }
 
-  await createSubscriber(
-    context,
-    input.email,
-    input.source,
-  );
+  const subscriber =
+    await createSubscriber(
+      context,
+      email,
+      source,
+    );
 
-  return {
-    success: true,
+  // const settings =
+  //   await getEmailSettings(
+  //     context,
+  //   );
 
-    created: true,
+  // if (
+  //   settings?.welcomeEmailEnabled
+  // ) {
+  //   await sendWelcomeEmail(
+  //     email,
+  //   );
+  // }
 
-    alreadySubscribed: false,
-
-    message:
-      'Successfully subscribed.',
-  };
+  return subscriber;
 }

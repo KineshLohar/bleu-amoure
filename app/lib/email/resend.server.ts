@@ -1,4 +1,4 @@
-import {Resend} from 'resend';
+import { Resend } from 'resend';
 
 import type {
   SendEmailInput,
@@ -23,19 +23,11 @@ export async function sendResendEmail(
     );
 
   return resend.emails.send({
-    from:
-      process.env.EMAIL_FROM!,
-
-    to:
-      input.to,
-
-    subject:
-      input.subject,
-
-    html:
-      input.html,
-
-    replyTo:
-      input.replyTo,
+    from: process.env.EMAIL_FROM!,
+    to: input.to,
+    subject: input.subject,
+    html: input.html,
+    react: input.react,
+    replyTo: input.replyTo,
   });
 }

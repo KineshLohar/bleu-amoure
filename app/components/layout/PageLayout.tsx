@@ -30,6 +30,7 @@ export function PageLayout({ cart, isLoggedIn, children }: PageLayoutProps) {
   const location = useLocation();
 
   const isAccountRoute = location.pathname.startsWith('/account');
+  const isAdminRoute = location.pathname.startsWith('/admin');
 
   return (
     <CartProvider initialCart={cart}>
@@ -43,9 +44,9 @@ export function PageLayout({ cart, isLoggedIn, children }: PageLayoutProps) {
 
             <div className="flex flex-col min-h-screen p-0">
 
-              {!isAccountRoute && <AnnouncementBar />}
+              {!isAccountRoute && !isAdminRoute && <AnnouncementBar />}
 
-              {!isAccountRoute && (
+              {!isAccountRoute && !isAdminRoute && (
                 <Header
                   isLoggedIn={isLoggedIn}
                   onSearchOpen={() => setSearchOpen(true)}

@@ -1,4 +1,4 @@
-import { Analytics, getShopAnalytics, useNonce } from '@shopify/hydrogen';
+import {Analytics, getShopAnalytics, useNonce} from '@shopify/hydrogen';
 import {
   isRouteErrorResponse,
   Link,
@@ -9,16 +9,16 @@ import {
   ScrollRestoration,
   useRouteError,
   useRouteLoaderData,
-  type ShouldRevalidateFunction
+  type ShouldRevalidateFunction,
 } from 'react-router';
 // import type { Route } from './+types/root';
 import favicon from '~/assets/favicon.svg';
-import { PageLayout } from './components/layout/PageLayout';
-import type { Route } from './routes/+types/$';
+import {PageLayout} from './components/layout/PageLayout';
+import type {Route} from './routes/+types/$';
 import tailwindCss from './styles/tailwind.css?url';
-import { getCustomerAccessToken } from './lib/auth/customer-session.server';
-import { fetchCustomerProfile } from './lib/customer/customer.repository.server';
-
+import {getCustomerAccessToken} from './lib/auth/customer-session.server';
+import {fetchCustomerProfile} from './lib/customer/customer.repository.server';
+import {Toaster} from 'react-hot-toast';
 // export type RootLoader = typeof loader;
 
 /**
@@ -55,8 +55,12 @@ export const shouldRevalidate: ShouldRevalidateFunction = ({
  */
 export function links() {
   return [
-    { rel: 'preconnect', href: 'https://fonts.googleapis.com' },
-    { rel: 'preconnect', href: 'https://fonts.gstatic.com', crossOrigin: 'anonymous' as const },
+    {rel: 'preconnect', href: 'https://fonts.googleapis.com'},
+    {
+      rel: 'preconnect',
+      href: 'https://fonts.gstatic.com',
+      crossOrigin: 'anonymous' as const,
+    },
     {
       rel: 'stylesheet',
       href: 'https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;0,600;0,700;1,300;1,400;1,500;1,600&family=DM+Sans:ital,opsz,wght@0,9..40,300;0,9..40,400;0,9..40,500;0,9..40,600;1,9..40,300;1,9..40,400&display=swap',
@@ -69,36 +73,27 @@ export function links() {
       rel: 'preconnect',
       href: 'https://shop.app',
     },
-    { rel: 'icon', type: 'image/svg+xml', href: favicon },
+    {rel: 'icon', type: 'image/svg+xml', href: favicon},
   ];
 }
 
 export async function loader(args: Route.LoaderArgs) {
-  const { context } = args;
+  const {context} = args;
 
   // const deferredData = await loadDeferredData(args);
-  const [cart] = await Promise.all([
-    context.cartService.getCart(),
-  ]);
+  const [cart] = await Promise.all([context.cartService.getCart()]);
 
   // Await the critical data required to render initial state of the page
   // const criticalData = await loadCriticalData(args);
 
-  const { storefront, env } = args.context;
+  const {storefront, env} = args.context;
 
-  const customerToken =
-    getCustomerAccessToken(
-      context,
-    );
+  const customerToken = getCustomerAccessToken(context);
 
   let customer = null;
 
   if (customerToken) {
-    customer =
-      await fetchCustomerProfile(
-        context,
-        customerToken,
-      );
+    customer = await fetchCustomerProfile(context, customerToken);
   }
 
   return {
@@ -159,7 +154,7 @@ export async function loader(args: Route.LoaderArgs) {
 //   };
 // }
 
-export function Layout({ children }: { children?: React.ReactNode }) {
+export function Layout({children}: {children?: React.ReactNode}) {
   const nonce = useNonce();
 
   return (
@@ -182,9 +177,7 @@ export function Layout({ children }: { children?: React.ReactNode }) {
 }
 
 export default function App() {
-
-
-  const data = useRouteLoaderData('root')
+  const data = useRouteLoaderData('root');
 
   if (!data) {
     return <Outlet />;
@@ -198,6 +191,12 @@ export default function App() {
     >
       <PageLayout {...data}>
         <Outlet />
+        <Toaster
+          position="top-right"
+          toastOptions={{
+            duration: 4000,
+          }}
+        />
       </PageLayout>
     </Analytics.Provider>
   );
@@ -227,7 +226,8 @@ export function ErrorBoundary() {
       <div
         className="fixed top-1/3 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[600px] h-[600px] pointer-events-none"
         style={{
-          background: 'radial-gradient(circle, rgba(201,168,76,0.06) 0%, transparent 70%)',
+          background:
+            'radial-gradient(circle, rgba(201,168,76,0.06) 0%, transparent 70%)',
         }}
       />
 
@@ -295,7 +295,12 @@ export function ErrorBoundary() {
               stroke="currentColor"
               viewBox="0 0 24 24"
             >
-              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M10 19l-7-7m0 0l7-7m-7 7h18" />
+              <path
+                strokeLinecap="round"
+                strokeLinejoin="round"
+                strokeWidth={2}
+                d="M10 19l-7-7m0 0l7-7m-7 7h18"
+              />
             </svg>
             Back to Home
           </Link>
@@ -304,14 +309,19 @@ export function ErrorBoundary() {
             to="/collections"
             className="group inline-flex items-center justify-center gap-2 px-8 py-4 border border-gold-500/30 hover:border-gold-500/70 hover:bg-gold-500/10 rounded-md font-sans text-xs font-medium tracking-wider uppercase transition-all duration-300 "
           >
-            <span className='text-white'>Explore Collections</span>
+            <span className="text-white">Explore Collections</span>
             <svg
               className="w-4 h-4 transition-transform group-hover:translate-x-1 text-white"
               fill="none"
               stroke="currentColor"
               viewBox="0 0 24 24"
             >
-              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M14 5l7 7m0 0l-7 7m7-7H3" />
+              <path
+                strokeLinecap="round"
+                strokeLinejoin="round"
+                strokeWidth={2}
+                d="M14 5l7 7m0 0l-7 7m7-7H3"
+              />
             </svg>
           </Link>
         </div>

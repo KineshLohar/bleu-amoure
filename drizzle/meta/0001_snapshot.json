@@ -1,6 +1,6 @@
 {
-  "id": "6e1b5f2d-6173-42a6-bf09-c024d90c38f5",
-  "prevId": "0d36d323-e66d-4781-870b-bb49fe11bb23",
+  "id": "d2b17945-cc4c-4906-900a-cae4c4965847",
+  "prevId": "4a029557-1c9f-430a-8c52-8b72b5c320b3",
   "version": "7",
   "dialect": "postgresql",
   "tables": {
@@ -127,6 +127,110 @@
       "checkConstraints": {},
       "isRLSEnabled": false
     },
+    "public.email_templates": {
+      "name": "email_templates",
+      "schema": "",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "text",
+          "primaryKey": true,
+          "notNull": true
+        },
+        "name": {
+          "name": "name",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "slug": {
+          "name": "slug",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "category": {
+          "name": "category",
+          "type": "email_template_category",
+          "typeSchema": "public",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "description": {
+          "name": "description",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "subject": {
+          "name": "subject",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "previewText": {
+          "name": "previewText",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "html": {
+          "name": "html",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "variables": {
+          "name": "variables",
+          "type": "jsonb",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "'[]'::jsonb"
+        },
+        "isDefault": {
+          "name": "isDefault",
+          "type": "boolean",
+          "primaryKey": false,
+          "notNull": true,
+          "default": false
+        },
+        "created_by": {
+          "name": "created_by",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "createdAt": {
+          "name": "createdAt",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "now()"
+        },
+        "updatedAt": {
+          "name": "updatedAt",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "now()"
+        }
+      },
+      "indexes": {},
+      "foreignKeys": {},
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {
+        "email_templates_slug_unique": {
+          "name": "email_templates_slug_unique",
+          "nullsNotDistinct": false,
+          "columns": [
+            "slug"
+          ]
+        }
+      },
+      "policies": {},
+      "checkConstraints": {},
+      "isRLSEnabled": false
+    },
     "public.newsletter_subscribers": {
       "name": "newsletter_subscribers",
       "schema": "",
@@ -205,6 +309,24 @@
         "ADMIN",
         "EDITOR",
         "MARKETER"
+      ]
+    },
+    "public.email_audience": {
+      "name": "email_audience",
+      "schema": "public",
+      "values": [
+        "ALL",
+        "COLLECTIONS",
+        "STORIES",
+        "GIFTING"
+      ]
+    },
+    "public.email_template_category": {
+      "name": "email_template_category",
+      "schema": "public",
+      "values": [
+        "NEWSLETTER",
+        "CAMPAIGN"
       ]
     },
     "public.subscriber_source": {

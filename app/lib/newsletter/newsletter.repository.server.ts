@@ -18,6 +18,9 @@ const DEFAULT_PREFERENCES: NewsletterPreferences = {
   collections: true,
   stories: true,
   gifting: true,
+  marketingConsent: true,
+  consentDate:
+    new Date().toISOString(),
 };
 
 export async function findSubscriberByEmail(

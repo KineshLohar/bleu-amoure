@@ -31,11 +31,9 @@ export default defineConfig({
        * @see https://vitejs.dev/config/dep-optimization-options
        */
       include: [
-        'argon2',
+        '@babel/runtime/helpers/objectWithoutPropertiesLoose',
+        '@babel/runtime/helpers/extends',
         '@neondatabase/serverless',
-        'postgres-array',
-        '@prisma/client',
-        'nodemailer',
         'resend',
         'standardwebhooks',
         'use-sync-external-store/shim',
@@ -43,7 +41,7 @@ export default defineConfig({
         'cookie',
         'react-router',
       ],
-    }
+    },
   },
   server: {
     allowedHosts: ['.tryhydrogen.dev', '.ngrok-free.app'],
