@@ -32,7 +32,7 @@ import {
         .where(
           eq(
             adminUsers.email,
-            email,
+            email.toLocaleLowerCase(),
           ),
         )
         .limit(1);
