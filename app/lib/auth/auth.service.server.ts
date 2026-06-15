@@ -5,42 +5,28 @@
  * Server-only.
  */
 
-
 import {
   CUSTOMER_LOGIN_MUTATION,
   CUSTOMER_REGISTER_MUTATION,
   CUSTOMER_RECOVER_MUTATION,
 } from '~/graphql/customer-mutations';
 
-import {
-  CUSTOMER_PROFILE_QUERY,
-} from '~/graphql/customer-queries';
+import {CUSTOMER_PROFILE_QUERY} from '~/graphql/customer-queries';
 
 import {
   executeShopifyQuery,
   executeShopifyMutation,
 } from '~/lib/infrastructure/shopify-client.server';
 
-import {
-  logInfo,
-} from '~/lib/infrastructure/logger.server';
+import {logInfo} from '~/lib/infrastructure/logger.server';
 
-import {
-  captureException,
-} from '~/lib/infrastructure/monitoring.server';
+import {captureException} from '~/lib/infrastructure/monitoring.server';
 
-import {
-  mapShopifyUserErrors,
-} from '~/lib/infrastructure/error-mapper.server';
+import {mapShopifyUserErrors} from '~/lib/infrastructure/error-mapper.server';
 
-import {
-  validateCsrfToken,
-} from '~/lib/security/csrf.server';
+import {validateCsrfToken} from '~/lib/security/csrf.server';
 
-import {
-  checkRateLimit,
-  clearRateLimit,
-} from '~/lib/security/rate-limit.server';
+import {checkRateLimit, clearRateLimit} from '~/lib/security/rate-limit.server';
 
 import {
   setCustomerSession,
@@ -69,8 +55,8 @@ import type {
   PasswordRecoveryResult,
   AuthState,
 } from './auth.types';
-import type { RouteContext } from '../types/route-context';
-import { restoreOrMergeCustomerCart } from '../cart/cart-customer.service.server';
+import type {RouteContext} from '../types/route-context';
+import {restoreOrMergeCustomerCart} from '../cart/cart-customer.service.server';
 /* -------------------------------------------------------------------------- */
 /* Types                                                                      */
 /* -------------------------------------------------------------------------- */
@@ -132,7 +118,7 @@ export async function loginCustomer(
   context: RouteContext,
   request: Request,
   payload: unknown,
-  csrfToken: unknown
+  csrfToken: unknown,
 ): Promise<LoginResult> {
   await validateCsrfToken(csrfToken, context.session);
 
@@ -146,27 +132,23 @@ export async function loginCustomer(
       operation: 'customer_login',
     });
 
-    const result =
-      await executeShopifyMutation<ShopifyLoginResponse>(
-        context,
-        CUSTOMER_LOGIN_MUTATION,
-        {
-          input: {
-            email: input.email,
-            password: input.password,
-          },
+    const result = await executeShopifyMutation<ShopifyLoginResponse>(
+      context,
+      CUSTOMER_LOGIN_MUTATION,
+      {
+        input: {
+          email: input.email,
+          password: input.password,
         },
-        {
-          operation: 'customer_login',
-        },
-      );
-
-    mapShopifyUserErrors(
-      result.customerAccessTokenCreate.customerUserErrors,
+      },
+      {
+        operation: 'customer_login',
+      },
     );
 
-    const token =
-      result.customerAccessTokenCreate.customerAccessToken;
+    mapShopifyUserErrors(result.customerAccessTokenCreate.customerUserErrors);
+
+    const token = result.customerAccessTokenCreate.customerAccessToken;
 
     if (!token) {
       throw new InvalidCredentialsError();
@@ -179,17 +161,16 @@ export async function loginCustomer(
 
     clearRateLimit(request);
 
-    const profile =
-      await executeShopifyQuery<ShopifyCustomerProfileResponse>(
-        context,
-        CUSTOMER_PROFILE_QUERY,
-        {
-          customerAccessToken: token.accessToken,
-        },
-        {
-          operation: 'customer_profile_after_login',
-        },
-      );
+    const profile = await executeShopifyQuery<ShopifyCustomerProfileResponse>(
+      context,
+      CUSTOMER_PROFILE_QUERY,
+      {
+        customerAccessToken: token.accessToken,
+      },
+      {
+        operation: 'customer_profile_after_login',
+      },
+    );
 
     if (!profile.customer) {
       throw new InvalidCredentialsError();
@@ -234,15 +215,13 @@ export async function registerCustomer(
   context: RouteContext,
   request: Request,
   payload: unknown,
-  csrfToken: unknown
+  csrfToken: unknown,
 ): Promise<RegisterResult> {
-
   await validateCsrfToken(csrfToken, context.session);
 
   checkRateLimit(request);
 
-  const input: RegisterInput =
-    parseRegisterInput(payload);
+  const input: RegisterInput = parseRegisterInput(payload);
 
   try {
     logInfo('Customer registration started', {
@@ -250,29 +229,26 @@ export async function registerCustomer(
       operation: 'customer_register',
     });
 
-    const result =
-      await executeShopifyMutation<ShopifyRegisterResponse>(
-        context,
-        CUSTOMER_REGISTER_MUTATION,
-        {
-          input: {
-            firstName: input.firstName,
-            lastName: input.lastName,
-            email: input.email,
-            password: input.password,
-          },
+    const result = await executeShopifyMutation<ShopifyRegisterResponse>(
+      context,
+      CUSTOMER_REGISTER_MUTATION,
+      {
+        input: {
+          firstName: input.firstName,
+          lastName: input.lastName,
+          email: input.email,
+          password: input.password,
+          acceptsMarketing: Boolean(input.acceptsMarketing),
         },
-        {
-          operation: 'customer_register',
-        },
-      );
-
-    mapShopifyUserErrors(
-      result.customerCreate.customerUserErrors,
+      },
+      {
+        operation: 'customer_register',
+      },
     );
 
-    const customer =
-      result.customerCreate.customer;
+    mapShopifyUserErrors(result.customerCreate.customerUserErrors);
+
+    const customer = result.customerCreate.customer;
 
     if (!customer) {
       throw new RegistrationError();
@@ -308,38 +284,33 @@ export async function recoverCustomerPassword(
   context: RouteContext,
   request: Request,
   payload: unknown,
-  csrfToken: unknown
+  csrfToken: unknown,
 ): Promise<PasswordRecoveryResult> {
   await validateCsrfToken(csrfToken, context.session);
 
   checkRateLimit(request);
 
-  const input: ForgotPasswordInput =
-    parseForgotPasswordInput(payload);
+  const input: ForgotPasswordInput = parseForgotPasswordInput(payload);
 
   try {
-    const result =
-      await executeShopifyMutation<ShopifyRecoverResponse>(
-        context,
-        CUSTOMER_RECOVER_MUTATION,
-        {
-          email: input.email,
-        },
-        {
-          operation: 'customer_password_recovery',
-        },
-      );
-
-    mapShopifyUserErrors(
-      result.customerRecover.customerUserErrors,
+    const result = await executeShopifyMutation<ShopifyRecoverResponse>(
+      context,
+      CUSTOMER_RECOVER_MUTATION,
+      {
+        email: input.email,
+      },
+      {
+        operation: 'customer_password_recovery',
+      },
     );
+
+    mapShopifyUserErrors(result.customerRecover.customerUserErrors);
 
     clearRateLimit(request);
 
     return {
       success: true,
-      message:
-        'If an account exists, a recovery email has been sent.',
+      message: 'If an account exists, a recovery email has been sent.',
     };
   } catch (error) {
     captureException(error, {
@@ -357,9 +328,7 @@ export async function recoverCustomerPassword(
 /* Logout                                                                     */
 /* -------------------------------------------------------------------------- */
 
-export async function logoutCustomer(
-  context: RouteContext,
-) {
+export async function logoutCustomer(context: RouteContext) {
   return destroyCustomerSession(context);
 }
 
@@ -367,9 +336,7 @@ export async function logoutCustomer(
 /* Auth State                                                                 */
 /* -------------------------------------------------------------------------- */
 
-export function getCustomerAuthState(
-  context: RouteContext,
-): AuthState {
+export function getCustomerAuthState(context: RouteContext): AuthState {
   const session = getCustomerSession(context);
 
   return {

@@ -44,6 +44,7 @@ export const CUSTOMER_REGISTER_MUTATION = `#graphql
         email
         firstName
         lastName
+        acceptsMarketing
       }
       customerUserErrors {
         code
@@ -100,6 +101,7 @@ export const CUSTOMER_UPDATE_MUTATION = `#graphql
         firstName
         lastName
         phone
+        acceptsMarketing
       }
       customerAccessToken {
         accessToken

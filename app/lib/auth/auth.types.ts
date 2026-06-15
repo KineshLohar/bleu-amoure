@@ -21,6 +21,7 @@ export interface CustomerSession {
     email: string;
     password: string;
     confirmPassword: string;
+    acceptsMarketing?: boolean;
   }
   
   export interface ForgotPasswordInput {

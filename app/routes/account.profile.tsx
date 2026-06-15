@@ -9,13 +9,11 @@ import {
 import type {Route} from './+types/account.profile';
 
 import {updateCustomerProfile} from '~/lib/customer/customer.service.server';
-import {
-  UnauthorizedError,
-} from '~/lib/auth/auth.errors';
-import { AlertCircle, CheckCircle } from 'lucide-react';
-import { cn } from '~/lib/utils';
-import { useEffect, useState } from 'react';
-import { AuthInput } from '~/components/account/AuthInput';
+import {UnauthorizedError} from '~/lib/auth/auth.errors';
+import {AlertCircle, CheckCircle} from 'lucide-react';
+import {cn} from '~/lib/utils';
+import {useEffect, useState} from 'react';
+import {AuthInput} from '~/components/account/AuthInput';
 
 type Customer = {
   id: string;
@@ -23,6 +21,7 @@ type Customer = {
   firstName?: string | null;
   lastName?: string | null;
   phone?: string | null;
+  acceptsMarketing?: boolean;
 };
 
 type AccountOutletContext = {
@@ -45,7 +44,7 @@ export async function action({request, context}: Route.ActionArgs) {
       {
         error: 'Method not allowed',
         customer: null,
-        success: false
+        success: false,
       },
       {
         status: 405,
@@ -59,20 +58,20 @@ export async function action({request, context}: Route.ActionArgs) {
     firstName: form.get('firstName'),
     lastName: form.get('lastName'),
     phone: form.get('phone') || undefined,
+    acceptsMarketing: form.get('acceptsMarketing') === 'true',
   };
 
   try {
-    const updatedCustomer =
-      (await updateCustomerProfile(
-        context,
-        payload,
-      )) as Customer;
+    const updatedCustomer = (await updateCustomerProfile(
+      context,
+      payload,
+    )) as Customer;
 
     return data<ActionResponse>(
       {
         error: null,
         customer: updatedCustomer,
-        success: true
+        success: true,
       },
       {
         status: 200,
@@ -85,12 +84,9 @@ export async function action({request, context}: Route.ActionArgs) {
 
     return data<ActionResponse>(
       {
-        error:
-          error instanceof Error
-            ? error.message
-            : 'Profile update failed',
+        error: error instanceof Error ? error.message : 'Profile update failed',
         customer: null,
-        success: false
+        success: false,
       },
       {
         status: 400,
@@ -103,7 +99,11 @@ function SectionLabel({children}: {children: string}) {
   return (
     <p
       className="font-sans font-semibold text-navy-900 mb-5"
-      style={{fontSize: '0.7rem', letterSpacing: '0.16em', textTransform: 'uppercase'}}
+      style={{
+        fontSize: '0.7rem',
+        letterSpacing: '0.16em',
+        textTransform: 'uppercase',
+      }}
     >
       {children}
     </p>
@@ -111,34 +111,35 @@ function SectionLabel({children}: {children: string}) {
 }
 
 export default function AccountProfile() {
-  const {customer: contextCustomer} =
-    useOutletContext<AccountOutletContext>();
- 
-  const actionData   = useActionData<ActionResponse>();
-  const navigation   = useNavigation();
+  const {customer: contextCustomer} = useOutletContext<AccountOutletContext>();
+
+  const actionData = useActionData<ActionResponse>();
+  const navigation = useNavigation();
   const isSubmitting = navigation.state !== 'idle';
- 
+
   // Merge live update if action returned updated customer
   const customer = actionData?.customer ?? contextCustomer;
- 
+
   // Local controlled values so floating labels work
   const [firstName, setFirstName] = useState(customer?.firstName ?? '');
-  const [lastName,  setLastName]  = useState(customer?.lastName  ?? '');
-  const [phone,     setPhone]     = useState(customer?.phone      ?? '');
- console.log("CUSTOMER", customer);
- 
+  const [lastName, setLastName] = useState(customer?.lastName ?? '');
+  const [phone, setPhone] = useState(customer?.phone ?? '');
+  const [acceptsMarketing, setAcceptsMarketing] = useState(
+    customer?.acceptsMarketing ?? false,
+  );
+
   // Sync if context customer changes (parent revalidates)
   useEffect(() => {
     if (actionData?.customer) {
       setFirstName(actionData.customer.firstName ?? '');
-      setLastName(actionData.customer.lastName   ?? '');
-      setPhone(actionData.customer.phone         ?? '');
+      setLastName(actionData.customer.lastName ?? '');
+      setPhone(actionData.customer.phone ?? '');
+      setAcceptsMarketing(actionData.customer.acceptsMarketing ?? false);
     }
   }, [actionData?.customer]);
- 
+
   return (
     <div className="min-h-full">
- 
       {/* ── Page header ──────────────────────────────────────────── */}
       {/* <div className="border-b border-pearl bg-white px-6 lg:px-10 py-6">
         <div className="flex items-center gap-4 max-w-2xl">
@@ -161,10 +162,9 @@ export default function AccountProfile() {
           </div>
         </div>
       </div> */}
- 
+
       {/* ── Content ──────────────────────────────────────────────── */}
       <div className="px-6 lg:px-10 py-8 lg:py-10 max-w-3xl">
- 
         {/* Success banner */}
         {actionData?.success && (
           <div
@@ -172,13 +172,20 @@ export default function AccountProfile() {
             className="flex items-center gap-3 px-4 py-3.5 rounded-xl bg-green-50 border border-green-100 mb-8"
             style={{animation: 'bannerEnter 0.3s ease both'}}
           >
-            <CheckCircle size={17} className="text-green-500 flex-shrink-0" strokeWidth={1.5} />
-            <p className="font-sans text-green-700" style={{fontSize: '0.875rem'}}>
+            <CheckCircle
+              size={17}
+              className="text-green-500 flex-shrink-0"
+              strokeWidth={1.5}
+            />
+            <p
+              className="font-sans text-green-700"
+              style={{fontSize: '0.875rem'}}
+            >
               Profile updated successfully.
             </p>
           </div>
         )}
- 
+
         {/* Error banner */}
         {actionData?.error && (
           <div
@@ -186,15 +193,21 @@ export default function AccountProfile() {
             className="flex items-center gap-3 px-4 py-3.5 rounded-xl bg-red-50 border border-red-100 mb-8"
             style={{animation: 'bannerEnter 0.3s ease both'}}
           >
-            <AlertCircle size={17} className="text-red-400 flex-shrink-0" strokeWidth={1.5} />
-            <p className="font-sans text-red-600" style={{fontSize: '0.875rem'}}>
+            <AlertCircle
+              size={17}
+              className="text-red-400 flex-shrink-0"
+              strokeWidth={1.5}
+            />
+            <p
+              className="font-sans text-red-600"
+              style={{fontSize: '0.875rem'}}
+            >
               {actionData.error}
             </p>
           </div>
         )}
- 
-        <Form method="PUT" noValidate className="space-y-10">
- 
+
+        <Form method="PUT" noValidate className="space-y-6">
           {/* ── Personal information ─────────────────────────────── */}
           <div>
             <SectionLabel>Personal Information</SectionLabel>
@@ -230,7 +243,7 @@ export default function AccountProfile() {
               />
             </div>
           </div>
- 
+
           {/* ── Email — read only ─────────────────────────────────── */}
           <div>
             <SectionLabel>Email Address</SectionLabel>
@@ -241,23 +254,58 @@ export default function AccountProfile() {
               >
                 <span
                   className="absolute top-2 left-4 font-sans text-gold-600"
-                  style={{fontSize: '0.625rem', letterSpacing: '0.2em', textTransform: 'uppercase'}}
+                  style={{
+                    fontSize: '0.625rem',
+                    letterSpacing: '0.2em',
+                    textTransform: 'uppercase',
+                  }}
                 >
                   Email Address
                 </span>
-                <span className="font-sans text-ink-soft" style={{fontSize: '0.9375rem'}}>
+                <span
+                  className="font-sans text-ink-soft"
+                  style={{fontSize: '0.9375rem'}}
+                >
                   {customer?.email}
                 </span>
               </div>
-              <p className="mt-2 font-sans text-ink-muted" style={{fontSize: '0.775rem'}}>
+              <p
+                className="mt-2 font-sans text-ink-muted"
+                style={{fontSize: '0.775rem'}}
+              >
                 To change your email address, please contact us directly.
               </p>
             </div>
           </div>
- 
+          <div>
+            <SectionLabel>Communication Preferences</SectionLabel>
+
+            <div className="rounded-2xl border border-pearl p-5">
+              <label className="flex items-start gap-4 cursor-pointer">
+                <input
+                  type="checkbox"
+                  name="acceptsMarketing"
+                  value="true"
+                  checked={acceptsMarketing}
+                  onChange={(event) => setAcceptsMarketing(event.target.checked)}
+                  className="mt-1 h-4 w-4"
+                />
+
+                <div>
+                  <p className="font-medium">Receive marketing emails</p>
+
+                  <p className="text-sm text-muted-foreground">
+                    New collections, gifting inspiration, journal stories and
+                    exclusive launches.
+                  </p>
+                </div>
+              </label>
+            </div>
+          </div>
+
           {/* ── Divider ──────────────────────────────────────────── */}
           <div className="h-px bg-gradient-to-r from-transparent via-pearl to-transparent" />
- 
+
           {/* ── Submit ───────────────────────────────────────────── */}
           <div className="flex items-center gap-4">
             <button
@@ -280,11 +328,14 @@ export default function AccountProfile() {
                 'Save Changes'
               )}
             </button>
- 
+
             {actionData?.success && !isSubmitting && (
               <span
                 className="flex items-center gap-1.5 font-sans text-green-600"
-                style={{fontSize: '0.8rem', animation: 'bannerEnter 0.3s ease both'}}
+                style={{
+                  fontSize: '0.8rem',
+                  animation: 'bannerEnter 0.3s ease both',
+                }}
               >
                 <CheckCircle size={14} strokeWidth={2} />
                 Saved
@@ -293,7 +344,7 @@ export default function AccountProfile() {
           </div>
         </Form>
       </div>
- 
+
       <style>{`
         @keyframes bannerEnter {
           from { opacity: 0; transform: translateY(-4px); }
@@ -303,10 +354,6 @@ export default function AccountProfile() {
     </div>
   );
 }
-
-
-
-
 
 // import type {CustomerFragment} from 'customer-accountapi.generated';
 // import type {CustomerUpdateInput} from '@shopify/hydrogen/customer-account-api-types';

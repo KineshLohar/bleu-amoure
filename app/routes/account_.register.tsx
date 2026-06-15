@@ -178,15 +178,11 @@ export async function action({
     email:           formData.get('email'),
     password:        formData.get('password'),
     confirmPassword: formData.get('confirmPassword'),
+    acceptsMarketing: formData.get('acceptsMarketing',) === 'true',
   };
 
-  console.log("Payload", payload);
-  
   // 1. Client-safe validation
   const validation = validateRegisterInput(payload);
-
-  console.log("VALIDATION DONE");
-  
 
   if (!validation.success) {
     return {fieldErrors: validation.errors} satisfies ActionData;

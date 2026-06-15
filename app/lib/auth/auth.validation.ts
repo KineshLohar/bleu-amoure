@@ -64,6 +64,8 @@ export const registerSchema = z
     email: emailSchema,
     password: passwordSchema,
     confirmPassword: passwordSchema,
+    acceptsMarketing:
+      z.boolean().optional(),
   })
   .refine(
     (data) => data.password === data.confirmPassword,
