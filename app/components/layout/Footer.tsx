@@ -3,11 +3,15 @@
  * Minimal luxury · Navy background · Responsive
  */
 
-import { useState, Suspense } from 'react';
-import { Link, Await } from 'react-router';
-import { Heart, ArrowRight, Mail, Square, SquareActivityIcon } from 'lucide-react';
-import type { FooterData } from '~/data/mock-nav';
-import { subscribeToNewsletter } from '~/lib/newsletter/newsletter.client';
+import {
+  ArrowRight,
+  Heart,
+  Mail,
+  Square,
+  SquareActivityIcon,
+} from 'lucide-react';
+import {useEffect, useState} from 'react';
+import {Link, useFetcher} from 'react-router';
 
 // Pinterest SVG (not in lucide)
 function PinterestIcon() {
@@ -23,182 +27,92 @@ function PinterestIcon() {
 // }
 
 function NewsletterForm() {
-  const [email, setEmail] =
-    useState('');
+  const fetcher = useFetcher<{
+    success: boolean;
+    message: string;
+  }>();
 
-  const [status, setStatus] =
-    useState<
-      | 'idle'
-      | 'loading'
-      | 'success'
-      | 'error'
-    >('idle');
+  const [email, setEmail] = useState('');
 
-  const [message, setMessage] =
-    useState('');
+  useEffect(() => {
+    if (fetcher.state === 'idle' && fetcher.data?.success) {
+      setEmail('');
+    }
+  }, [fetcher.state, fetcher.data]);
 
-  const handleSubmit =
-    async (
-      e: React.FormEvent,
-    ) => {
-      e.preventDefault();
+  const isSubmitting = fetcher.state === 'submitting';
 
-      if (
-        !email ||
-        status ===
-          'loading'
-      ) {
-        return;
-      }
+  const isSuccess = fetcher.state === 'idle' && fetcher.data?.success;
 
-      try {
-        setStatus(
-          'loading',
-        );
-
-        setMessage('');
-
-        const result =
-          await subscribeToNewsletter(
-            email,
-            'FOOTER',
-          );
-
-        if (
-          !result.success
-        ) {
-          setStatus(
-            'error',
-          );
-
-          setMessage(
-            result.message,
-          );
-
-          return;
-        }
-
-        setStatus(
-          'success',
-        );
-
-        setMessage(
-          result.message,
-        );
-
-        setEmail('');
-
-        setTimeout(
-          () => {
-            setStatus(
-              'idle',
-            );
-
-            setMessage(
-              '',
-            );
-          },
-          5000,
-        );
-      } catch (
-        error
-      ) {
-        console.error(
-          'NEWSLETTER_ERROR',
-          error,
-        );
-
-        setStatus(
-          'error',
-        );
-
-        setMessage(
-          'Unable to subscribe right now.',
-        );
-      }
-    };
+  const isError =
+    fetcher.state === 'idle' && fetcher.data && !fetcher.data.success;
 
   return (
     <div>
-      <form
-        onSubmit={
-          handleSubmit
-        }
-        className="space-y-3"
-      >
-        {status ===
-        'success' ? (
-          <div className="px-4 py-3 bg-gold-500/10 border border-gold-500/25 rounded-xl flex items-center gap-2">
-            <Heart
-              size={14}
-              className="text-gold-400 flex-shrink-0"
+      {isSuccess ? (
+        <div className="px-4 py-3 bg-gold-500/10 border border-gold-500/25 rounded-xl flex items-center gap-2">
+          <Heart size={14} className="text-gold-400 flex-shrink-0" />
+
+          <span className="text-gold-300 text-sm font-sans">
+            {fetcher.data?.message}
+          </span>
+        </div>
+      ) : (
+        <fetcher.Form
+          method="post"
+          action="/marketing/subscribe"
+          className="space-y-3"
+        >
+          <div className="flex gap-2">
+            <input
+              type="email"
+              name="email"
+              value={email}
+              onChange={(e) => setEmail(e.target.value)}
+              placeholder="your@email.com"
+              required
+              disabled={isSubmitting}
+              className="flex-1 px-4 py-2.5 bg-white/5 border border-gold-500/20 rounded-xl text-ivory text-sm font-sans placeholder:text-ivory/30 focus:border-gold-500/50 focus:outline-none transition-colors disabled:opacity-50"
             />
 
-            <span className="text-gold-300 text-sm font-sans">
-              {message}
-            </span>
+            <button
+              type="submit"
+              disabled={isSubmitting || !email.trim()}
+              aria-label="Subscribe"
+              className="w-11 h-11 flex items-center justify-center bg-gold-500 hover:bg-gold-400 rounded-xl text-navy-900 transition-colors disabled:opacity-70"
+            >
+              {isSubmitting ? (
+                <div className="w-4 h-4 border-2 border-navy-900/30 border-t-navy-900 rounded-full animate-spin" />
+              ) : (
+                <ArrowRight size={16} />
+              )}
+            </button>
           </div>
-        ) : (
-          <>
-            <div className="flex gap-2">
-              <input
-                type="email"
-                value={email}
-                onChange={(
-                  e,
-                ) =>
-                  setEmail(
-                    e.target
-                      .value,
-                  )
-                }
-                placeholder="your@email.com"
-                required
-                disabled={
-                  status ===
-                  'loading'
-                }
-                className="flex-1 px-4 py-2.5 bg-white/5 border border-gold-500/20 rounded-xl text-ivory text-sm font-sans placeholder:text-ivory/30 focus:border-gold-500/50 focus:outline-none transition-colors disabled:opacity-50"
-              />
 
-              <button
-                type="submit"
-                disabled={
-                  status ===
-                    'loading' ||
-                  !email
-                }
-                aria-label="Subscribe"
-                className="w-11 h-11 flex items-center justify-center bg-gold-500 hover:bg-gold-400 rounded-xl text-navy-900 transition-colors disabled:opacity-70"
-              >
-                {status ===
-                'loading' ? (
-                  <div className="w-4 h-4 border-2 border-navy-900/30 border-t-navy-900 rounded-full animate-spin" />
-                ) : (
-                  <ArrowRight
-                    size={
-                      16
-                    }
-                  />
-                )}
-              </button>
-            </div>
+          {isError && (
+            <p className="text-red-400 text-xs">{fetcher.data?.message}</p>
+          )}
 
-            {status ===
-              'error' && (
-              <p className="text-red-400 text-xs">
-                {
-                  message
-                }
-              </p>
-            )}
+          <label className="flex items-start gap-2">
+            <input
+              type="checkbox"
+              name="consent"
+              value="true"
+              required
+              className="mt-1"
+            />
 
-            <p className="text-ivory/45 text-xs font-sans tracking-wide">
-              No spam. Just blue love notes and new arrivals.
-            </p>
-          </>
-        )}
-      </form>
+            <span className="text-ivory/45 text-xs font-sans leading-relaxed">
+              I agree to receive marketing emails, product launches, journal
+              stories and updates from Bleu Amoure.
+            </span>
+          </label>
+
+          <p className="text-ivory/45 text-xs font-sans tracking-wide">
+            No spam. Just blue love notes and new arrivals.
+          </p>
+        </fetcher.Form>
+      )}
     </div>
   );
 }
@@ -208,7 +122,7 @@ function FooterCol({
   links,
 }: {
   title: string;
-  links: { title: string; url: string }[];
+  links: {title: string; url: string}[];
 }) {
   return (
     <div>
@@ -233,31 +147,43 @@ function FooterCol({
 export function Footer() {
   const footerLinks = {
     collections: [
-      { title: 'All Jewelry', url: '/collections/all' },
-      { title: 'Kundan', url: '/collections/kundan' },
-      { title: 'Polki', url: '/collections/polki' },
-      { title: 'Temple', url: '/collections/temple' },
-      { title: 'Silver', url: '/collections/silver' },
-      { title: 'Ethnic Bridal', url: '/collections/ethnic-bridal' },
+      {title: 'All Jewelry', url: '/collections/all'},
+      {title: 'Kundan', url: '/collections/kundan'},
+      {title: 'Polki', url: '/collections/polki'},
+      {title: 'Temple', url: '/collections/temple'},
+      {title: 'Silver', url: '/collections/silver'},
+      {title: 'Ethnic Bridal', url: '/collections/ethnic-bridal'},
     ],
     help: [
       // {title: 'FAQ', url: '/faq'},
-      { title: 'Contact Us', url: '/contact' },
-      { title: 'Shipping Policy', url: '/policies/shipping' },
-      { title: 'Returns', url: '/policies/returns' },
-      { title: 'Privacy Policy', url: '/policies/privacy' },
+      {title: 'Contact Us', url: '/contact'},
+      {title: 'Shipping Policy', url: '/policies/shipping'},
+      {title: 'Returns', url: '/policies/returns'},
+      {title: 'Privacy Policy', url: '/policies/privacy'},
     ],
     company: [
-      { title: 'About Us', url: '/about' },
-      { title: 'Journal', url: '/journal' },
-      { title: 'Gifting', url: '/gifting' },
+      {title: 'About Us', url: '/about'},
+      {title: 'Journal', url: '/journal'},
+      {title: 'Gifting', url: '/gifting'},
     ],
   };
 
   const social = [
-    { href: 'https://instagram.com/bleuamoure', label: 'Instagram', icon: Square },
-    { href: 'https://pinterest.com/bleuamoure', label: 'Pinterest', icon: PinterestIcon },
-    { href: 'https://youtube.com/@bleuamoure', label: 'YouTube', icon: SquareActivityIcon },
+    {
+      href: 'https://instagram.com/bleuamoure',
+      label: 'Instagram',
+      icon: Square,
+    },
+    {
+      href: 'https://pinterest.com/bleuamoure',
+      label: 'Pinterest',
+      icon: PinterestIcon,
+    },
+    {
+      href: 'https://youtube.com/@bleuamoure',
+      label: 'YouTube',
+      icon: SquareActivityIcon,
+    },
   ];
 
   return (
@@ -272,7 +198,9 @@ export function Footer() {
           <div className="lg:col-span-2">
             <Link to="/" className="inline-block mb-4">
               <span className="font-serif text-2xl text-ivory">Bleu</span>
-              <span className="font-serif text-2xl text-gold-400 ml-1">Amoure</span>
+              <span className="font-serif text-2xl text-gold-400 ml-1">
+                Amoure
+              </span>
             </Link>
             <p className="text-ivory/60 text-sm font-sans italic leading-relaxed mb-6 max-w-[220px]">
               Where Every Gem Tells a Blue Love Story.
@@ -280,7 +208,7 @@ export function Footer() {
 
             {/* Social */}
             <div className="flex gap-2 mb-6">
-              {social.map(({ href, label, icon: Icon }) => (
+              {social.map(({href, label, icon: Icon}) => (
                 <a
                   key={label}
                   href={href}
@@ -310,7 +238,7 @@ export function Footer() {
           <FooterCol title="Company" links={footerLinks.company} />
 
           {/* Newsletter */}
-          <div className='sm:col-span-2'>
+          <div className="sm:col-span-2">
             <h4 className="text-[0.625rem] font-sans font-semibold tracking-[0.2em] uppercase text-gold-500 mb-3">
               Join the Circle
             </h4>
@@ -332,9 +260,9 @@ export function Footer() {
           {/* Policy links */}
           <div className="flex gap-4 flex-wrap">
             {[
-              { title: 'Privacy', url: '/policies/privacy' },
-              { title: 'Terms', url: '/policies/terms' },
-              { title: 'Refunds', url: '/policies/returns' },
+              {title: 'Privacy', url: '/policies/privacy'},
+              {title: 'Terms', url: '/policies/terms'},
+              {title: 'Refunds', url: '/policies/returns'},
             ].map((link) => (
               <Link
                 key={link.url}
@@ -362,13 +290,6 @@ export function Footer() {
     </footer>
   );
 }
-
-
-
-
-
-
-
 
 // import {Suspense} from 'react';
 // import {Await, NavLink} from 'react-router';
