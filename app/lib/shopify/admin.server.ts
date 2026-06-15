@@ -31,10 +31,10 @@ export async function adminGraphQL<T>(
   const json =
     await response.json() as AdminGraphQLResponse<T>;
 
-    console.log(
-      'ADMIN GRAPHQL RESPONSE',
-      JSON.stringify(json, null, 2),
-    );
+    // console.log(
+    //   'ADMIN GRAPHQL RESPONSE',
+    //   JSON.stringify(json, null, 2),
+    // );
 
   if (
     json.errors?.length
