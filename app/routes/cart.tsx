@@ -1,70 +1,48 @@
-// cart.tsx
 import {
   data,
   useLoaderData,
-  type HeadersFunction
+  type HeadersFunction,
 } from 'react-router';
 
-import type {
-  Route,
-} from './+types/cart';
+import type {Route} from './+types/cart';
 
+import {CartMain} from '~/components/cart/CartMain';
+import {CartBusinessError} from '~/lib/cart/cart.errors';
+import {getGiftBoxById} from '~/lib/gift/gift.service.server';
 import {
-  CartForm
-} from '@shopify/hydrogen';
+  buildCuratedGiftLines,
+  buildCustomGiftLines,
+} from '~/lib/cart/cart.helpers';
+import {validateCheckout} from '~/lib/checkout/checkout.service.server';
+import { CART_ACTIONS } from '../lib/cart/cart.actions';
 
-import { CartMain } from '~/components/cart/CartMain';
-import {
-  CartBusinessError,
-} from '~/lib/cart/cart.errors';
-import { getGiftBoxById } from '~/lib/gift/gift.service.server';
-import { buildCuratedGiftLines, buildCustomGiftLines } from '~/lib/cart/cart.helpers';
-import { validateCheckout } from '~/lib/checkout/checkout.service.server';
+export const meta: Route.MetaFunction = () => {
+  return [
+    {
+      title: 'Cart',
+    },
+  ];
+};
 
-export const meta:
-  Route.MetaFunction =
-  () => {
-    return [
-      {
-        title:
-          'Cart',
-      },
-    ];
-  };
-// export function shouldRevalidate() {
-//   return true;
-// }
-
-export const headers:
-  HeadersFunction =
-  ({
-    actionHeaders,
-  }) => actionHeaders;
+export const headers: HeadersFunction = ({
+  actionHeaders,
+}) => actionHeaders;
 
 export async function loader({
   context,
 }: Route.LoaderArgs) {
-
   const cart =
-    await context
-      .cartService
-      .getCart();
+    await context.cartService.getCart();
 
-  const validation =
-    cart
-      ? await validateCheckout(
-        context,
-        cart,
-      )
-      : null;
+  const validation = cart
+    ? await validateCheckout(context, cart)
+    : null;
 
   return {
     cart,
     validation,
   };
 }
-
-
 
 export async function action({
   request,
@@ -74,387 +52,462 @@ export async function action({
     const formData =
       await request.formData();
 
-    const parsed =
-      CartForm.getFormInput(
-        formData,
-      );
+    /*
+     * Our cart protocol:
+     *
+     * action = "ADD_LINES"
+     * inputs = JSON string
+     *
+     * Example:
+     *
+     * action=ADD_LINES
+     * inputs={"lines":[...]}
+     */
 
-    const action =
-      parsed.action as string;
+    const actionValue =
+      formData.get('action');
 
-    const inputs =
-      parsed.inputs as any;
+    const rawInputs =
+      formData.get('inputs');
 
-    if (!action) {
+    if (
+      typeof actionValue !== 'string' ||
+      !actionValue
+    ) {
       throw new Error(
         'No cart action provided.',
       );
     }
 
+    const action =
+      actionValue;
+
+    let inputs: any = {};
+
     if (
-      action ===
-      'VALIDATE_CHECKOUT'
+      typeof rawInputs === 'string' &&
+      rawInputs
     ) {
-
-      const cart =
-        await context
-          .cartService
-          .getCart();
-
-      if (!cart) {
-        return data(
-          {
-            success: false,
-            error:
-              'Cart is empty',
-          },
-          {
-            status: 400,
-          },
+      try {
+        inputs =
+          JSON.parse(rawInputs);
+      } catch {
+        throw new Error(
+          'Invalid cart inputs.',
         );
       }
-
-      const validation =
-        await validateCheckout(
-          context,
-          cart,
-        );
-
-      if (
-        !validation.valid
-      ) {
-        return data(
-          {
-            success: false,
-            validation,
-          },
-          {
-            status: 400,
-          },
-        );
-      }
-
-      return data({
-        success: true,
-        checkoutUrl:
-          cart.checkoutUrl,
-      });
     }
 
-    if (
-      action ===
-      'ADD_CURATED_GIFT'
-    ) {
-      const gift =
-        await getGiftBoxById(
-          context,
-          inputs.giftMetaobjectId,
-        );
+    /*
+     * Some actions return directly because
+     * they have their own response behavior.
+     *
+     * Normal cart mutations assign their
+     * result to `result` and use the shared
+     * response handling below.
+     */
 
-      if (!gift) {
+    let result: any;
+
+    switch (action) {
+      /*
+       * ----------------------------------------------------------
+       * VALIDATE CHECKOUT
+       * ----------------------------------------------------------
+       */
+
+      case CART_ACTIONS.VALIDATE_CHECKOUT: {
+        const cart =
+          await context.cartService.getCart();
+
+        if (!cart) {
+          return data(
+            {
+              success: false,
+              error: 'Cart is empty',
+            },
+            {
+              status: 400,
+            },
+          );
+        }
+
+        const validation =
+          await validateCheckout(
+            context,
+            cart,
+          );
+
+        if (!validation.valid) {
+          return data(
+            {
+              success: false,
+              validation,
+            },
+            {
+              status: 400,
+            },
+          );
+        }
+
+        return data({
+          success: true,
+          checkoutUrl:
+            cart.checkoutUrl,
+        });
+      }
+
+      /*
+       * ----------------------------------------------------------
+       * ADD CURATED GIFT
+       * ----------------------------------------------------------
+       */
+
+      case CART_ACTIONS.ADD_CURATED_GIFT: {
+        const gift =
+          await getGiftBoxById(
+            context,
+            inputs.giftMetaobjectId,
+          );
+
+        if (!gift) {
+          return data(
+            {
+              error: 'Gift not found',
+            },
+            {
+              status: 404,
+            },
+          );
+        }
+
+        if (!gift.availableForSale) {
+          return data(
+            {
+              error:
+                'Gift unavailable',
+            },
+            {
+              status: 400,
+            },
+          );
+        }
+
+        const bundleId =
+          crypto.randomUUID();
+
+        const lines =
+          buildCuratedGiftLines(
+            gift,
+            bundleId,
+            inputs.note,
+          );
+
+        result =
+          await context.cartService.addLines(
+            lines,
+          );
+
+        const headers =
+          result?.cart?.id
+            ? context.cart.setCartId(
+                result.cart.id,
+              )
+            : new Headers();
+
         return data(
           {
-            error:
-              'Gift not found',
+            cart: result.cart,
+            errors:
+              result.userErrors ?? [],
+            warnings:
+              result.warnings ?? [],
           },
           {
-            status: 404,
+            headers,
           },
         );
       }
 
-      if (
-        !gift.availableForSale
-      ) {
-        return data(
-          {
-            error:
-              'Gift unavailable',
-          },
-          {
-            status: 400,
-          },
-        );
-      }
+      /*
+       * ----------------------------------------------------------
+       * ADD CUSTOM GIFT
+       * ----------------------------------------------------------
+       */
 
-      const bundleId =
-        crypto.randomUUID();
-
-      const lines =
-        buildCuratedGiftLines(
-          gift,
-          bundleId,
-          inputs.note,
-        );
-
-      const result =
-        await context
-          .cartService
-          .addLines(lines);
-
-      const headers =
-        result?.cart?.id
-          ? context.cart.setCartId(
-            result.cart.id,
-          )
-          : new Headers();
-
-      return data(
-        {
-          cart:
-            result.cart,
-          errors:
-            result.userErrors ??
-            [],
-          warnings:
-            result.warnings ??
-            [],
-        },
-        {
-          headers,
-        },
-      );
-    }
-
-    if (
-      action ===
-      'ADD_CUSTOM_GIFT'
-    ) {
-
-      if (
-        !Array.isArray(
-          inputs.selectedVariantIds,
-        ) ||
-        !inputs
-          .selectedVariantIds
-          .length
-      ) {
-        return data(
-          {
-            error:
-              'No products selected',
-          },
-          {
-            status: 400,
-          },
-        );
-      }
-
-      if (
-        !inputs
-          .packagingVariantId
-      ) {
-        return data(
-          {
-            error:
-              'Packaging missing',
-          },
-          {
-            status: 400,
-          },
-        );
-      }
-
-      const cart = await context.cartService.getCart();
-
-      if (
-        inputs
-          .editingBundleId
-      ) {
-
-        const existingLines =
-          cart?.lines?.nodes.filter(
-            (
-              line,
-            ) =>
-              line.attributes?.some(
-                (
-                  attr,
-                ) =>
-                  attr.key ===
-                  '_bundle_id' &&
-                  attr.value ===
-                  inputs
-                    .editingBundleId,
-              ),
-          ) ?? [];
+      case CART_ACTIONS.ADD_CUSTOM_GIFT: {
+        if (
+          !Array.isArray(
+            inputs.selectedVariantIds,
+          ) ||
+          !inputs.selectedVariantIds
+            .length
+        ) {
+          return data(
+            {
+              error:
+                'No products selected',
+            },
+            {
+              status: 400,
+            },
+          );
+        }
 
         if (
-          existingLines.length
+          !inputs.packagingVariantId
         ) {
-
-          await context
-            .cartService
-            .removeLines({
-              lineIds:
-                existingLines.map(
-                  (
-                    line,
-                  ) =>
-                    line.id,
-                ),
-            });
+          return data(
+            {
+              error:
+                'Packaging missing',
+            },
+            {
+              status: 400,
+            },
+          );
         }
+
+        const cart =
+          await context.cartService.getCart();
+
+        /*
+         * If this is an edit operation,
+         * remove the existing gift bundle
+         * before adding the replacement.
+         */
+
+        if (
+          inputs.editingBundleId
+        ) {
+          const existingLines =
+            cart?.lines?.nodes.filter(
+              (line) =>
+                line.attributes?.some(
+                  (attr) =>
+                    attr.key ===
+                      '_bundle_id' &&
+                    attr.value ===
+                      inputs.editingBundleId,
+                ),
+            ) ?? [];
+
+          if (existingLines.length) {
+            await context.cartService.removeLines(
+              {
+                lineIds:
+                  existingLines.map(
+                    (line) =>
+                      line.id,
+                  ),
+              },
+            );
+          }
+        }
+
+        const bundleId =
+          inputs.editingBundleId ??
+          crypto.randomUUID();
+
+        const lines =
+          buildCustomGiftLines({
+            bundleId,
+
+            selectedVariantIds:
+              inputs.selectedVariantIds,
+
+            packagingVariantId:
+              inputs.packagingVariantId,
+
+            recipientName:
+              inputs.recipientName,
+
+            senderName:
+              inputs.senderName,
+
+            message:
+              inputs.message,
+
+            occasionId:
+              inputs.occasionId,
+          });
+
+        result =
+          await context.cartService.addLines(
+            lines,
+          );
+
+        const headers =
+          result?.cart?.id
+            ? context.cart.setCartId(
+                result.cart.id,
+              )
+            : new Headers();
+
+        return data(
+          {
+            cart: result.cart,
+            errors:
+              result.userErrors ?? [],
+            warnings:
+              result.warnings ?? [],
+          },
+          {
+            headers,
+          },
+        );
       }
 
-      const bundleId =
-        inputs
-          .editingBundleId ??
-        crypto.randomUUID();
+      /*
+       * ----------------------------------------------------------
+       * ADD NORMAL LINES
+       * ----------------------------------------------------------
+       */
 
-      const lines =
-        buildCustomGiftLines({
-          bundleId,
+      case CART_ACTIONS.ADD_LINES: {
+        if (
+          !Array.isArray(inputs.lines)
+        ) {
+          throw new Error(
+            'Invalid lines input.',
+          );
+        }
 
-          selectedVariantIds:
-            inputs
-              .selectedVariantIds,
-
-          packagingVariantId:
-            inputs
-              .packagingVariantId,
-
-          recipientName:
-            inputs
-              .recipientName,
-
-          senderName:
-            inputs
-              .senderName,
-
-          message:
-            inputs.message,
-
-          occasionId:
-            inputs
-              .occasionId,
-        });
-
-      const result =
-        await context
-          .cartService
-          .addLines(lines);
-
-      const headers =
-        result?.cart?.id
-          ? context.cart
-            .setCartId(
-              result.cart.id,
-            )
-          : new Headers();
-
-      return data(
-        {
-          cart:
-            result.cart,
-
-          errors:
-            result.userErrors ??
-            [],
-
-          warnings:
-            result.warnings ??
-            [],
-        },
-        {
-          headers,
-        },
-      );
-    }
-
-    let result;
-
-    switch (
-    action
-    ) {
-      case CartForm.ACTIONS.LinesAdd:
         result =
-          await context
-            .cartService
-            .addLines(
-              inputs.lines.map(
-                (line) => ({
-                  merchandiseId:
-                    line.merchandiseId,
-                  quantity:
-                    line.quantity ?? 1,
-                  attributes:
-                    line.attributes ?? [],
-                }),
-              ),
-            );
+          await context.cartService.addLines(
+            inputs.lines.map(
+              (line: any) => ({
+                merchandiseId:
+                  line.merchandiseId,
+
+                quantity:
+                  line.quantity ?? 1,
+
+                attributes:
+                  line.attributes ?? [],
+              }),
+            ),
+          );
 
         break;
+      }
 
-      case CartForm.ACTIONS.LinesUpdate:
+      /*
+       * ----------------------------------------------------------
+       * UPDATE LINES
+       * ----------------------------------------------------------
+       */
+
+      case CART_ACTIONS.UPDATE_LINES: {
+        if (
+          !Array.isArray(inputs.lines)
+        ) {
+          throw new Error(
+            'Invalid lines input.',
+          );
+        }
+
         result =
-          await context
-            .cartService
-            .updateLines(
-              inputs.lines.map(
-                (line) => ({
-                  lineId:
-                    line.id,
-                  quantity:
-                    line.quantity ?? 1,
-                }),
-              ),
-            );
+          await context.cartService.updateLines(
+            inputs.lines.map(
+              (line: any) => ({
+                lineId: line.id,
 
-        console.log("LINE update", JSON.stringify(result));
+                quantity:
+                  line.quantity ?? 1,
+              }),
+            ),
+          );
+
+        console.log(
+          'LINE update',
+          JSON.stringify(result),
+        );
 
         break;
+      }
 
-      case CartForm.ACTIONS.LinesRemove:
+      /*
+       * ----------------------------------------------------------
+       * REMOVE LINES
+       * ----------------------------------------------------------
+       */
+
+      case CART_ACTIONS.REMOVE_LINES: {
+        if (
+          !Array.isArray(
+            inputs.lineIds,
+          )
+        ) {
+          throw new Error(
+            'Invalid lineIds input.',
+          );
+        }
+
         result =
-          await context
-            .cartService
-            .removeLines({
+          await context.cartService.removeLines(
+            {
               lineIds:
                 inputs.lineIds,
-            });
-        break;
+            },
+          );
 
-      case CartForm.ACTIONS.DiscountCodesUpdate:
+        break;
+      }
+
+      /*
+       * ----------------------------------------------------------
+       * UPDATE DISCOUNTS
+       * ----------------------------------------------------------
+       */
+
+      case CART_ACTIONS.UPDATE_DISCOUNTS: {
+        const discountCodes =
+          [
+            ...(Array.isArray(
+              inputs.discountCodes,
+            )
+              ? inputs.discountCodes.filter(
+                  (
+                    code: unknown,
+                  ): code is string =>
+                    typeof code ===
+                    'string',
+                )
+              : []),
+
+            ...(typeof
+            inputs.discountCode ===
+            'string'
+              ? [
+                  inputs.discountCode,
+                ]
+              : []),
+          ];
+
         result =
-          await context
-            .cartService
-            .applyDiscount({
-              discountCodes: [
-                ...(
-                  Array.isArray(
-                    inputs.discountCodes,
-                  )
-                    ? inputs.discountCodes.filter(
-                      (
-                        code,
-                      ): code is string =>
-                        typeof code ===
-                        'string',
-                    )
-                    : []
-                ),
+          await context.cartService.applyDiscount(
+            {
+              discountCodes,
+            },
+          );
 
-                ...(
-                  typeof inputs.discountCode ===
-                    'string'
-                    ? [
-                      inputs.discountCode,
-                    ]
-                    : []
-                ),
-              ],
-            });
         break;
+      }
 
-      case CartForm.ACTIONS.BuyerIdentityUpdate:
+      /*
+       * ----------------------------------------------------------
+       * UPDATE BUYER IDENTITY
+       * ----------------------------------------------------------
+       */
+
+      case CART_ACTIONS.UPDATE_BUYER_IDENTITY: {
         const buyer =
           inputs.buyerIdentity;
 
         result =
-          await context
-            .cartService
-            .updateBuyerIdentity({
+          await context.cartService.updateBuyerIdentity(
+            {
               countryCode:
                 context.market.country,
 
@@ -469,8 +522,17 @@ export async function action({
               customerAccessToken:
                 buyer?.customerAccessToken ??
                 undefined,
-            });
+            },
+          );
+
         break;
+      }
+
+      /*
+       * ----------------------------------------------------------
+       * UNKNOWN ACTION
+       * ----------------------------------------------------------
+       */
 
       default:
         throw new Error(
@@ -478,17 +540,25 @@ export async function action({
         );
     }
 
+    /*
+     * ------------------------------------------------------------
+     * SHARED CART RESPONSE
+     * ------------------------------------------------------------
+     *
+     * This is intentionally kept outside the
+     * switch so every normal cart mutation
+     * behaves exactly like before.
+     */
+
     const headers =
       result?.cart?.id
         ? context.cart.setCartId(
-          result.cart.id,
-        )
+            result.cart.id,
+          )
         : new Headers();
 
     const redirectTo =
-      formData.get(
-        'redirectTo',
-      );
+      formData.get('redirectTo');
 
     if (
       typeof redirectTo ===
@@ -501,14 +571,11 @@ export async function action({
 
       return data(
         {
-          cart:
-            result.cart,
+          cart: result.cart,
           errors:
-            result.userErrors ??
-            [],
+            result.userErrors ?? [],
           warnings:
-            result.warnings ??
-            [],
+            result.warnings ?? [],
         },
         {
           status: 303,
@@ -519,25 +586,19 @@ export async function action({
 
     return data(
       {
-        cart:
-          result.cart,
+        cart: result.cart,
         errors:
-          result.userErrors ??
-          [],
+          result.userErrors ?? [],
         warnings:
-          result.warnings ??
-          [],
+          result.warnings ?? [],
       },
       {
         headers,
       },
     );
-  } catch (
-  error
-  ) {
+  } catch (error) {
     if (
-      error instanceof
-      CartBusinessError
+      error instanceof CartBusinessError
     ) {
       return data(
         {
@@ -548,8 +609,7 @@ export async function action({
                 error.message,
             },
           ],
-          warnings:
-            [],
+          warnings: [],
         },
         {
           status: 400,
@@ -557,9 +617,7 @@ export async function action({
       );
     }
 
-    console.error(
-      error,
-    );
+    console.error(error);
 
     return data(
       {
@@ -570,8 +628,7 @@ export async function action({
               'Something went wrong.',
           },
         ],
-        warnings:
-          [],
+        warnings: [],
       },
       {
         status: 500,
@@ -581,9 +638,8 @@ export async function action({
 }
 
 export default function Cart() {
-  const data = useLoaderData<
-    typeof loader
-  >();
+  const data =
+    useLoaderData<typeof loader>();
 
   return (
     <>
@@ -595,5 +651,4 @@ export default function Cart() {
       />
     </>
   );
-
 }

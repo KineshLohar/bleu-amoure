@@ -456,7 +456,6 @@ export function BoxDetailDrawer({ box, onClose }: BoxDetailDrawerProps) {
             />
           )}
 
-
         </div>
       </div >
     </>

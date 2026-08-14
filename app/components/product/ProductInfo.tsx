@@ -2,24 +2,19 @@
  * PRODUCT INFO — Bleu Amoure
  */
 
-import { Heart, Trash2 } from 'lucide-react';
-import { useEffect } from 'react';
-import {
-  Link,
-  useFetcher,
-  useLocation,
-  useNavigate
-} from 'react-router';
-
+import {Heart, Trash2} from 'lucide-react';
+import {useEffect} from 'react';
+import {Link, useFetcher, useLocation, useNavigate} from 'react-router';
 
 import type {
   ProductDetailModel,
   ProductOptionModel,
 } from '~/lib/product/detail/product.detail.types';
-import { formatPrice } from '~/lib/utils';
-import { useCart } from '../cart/CartContext';
-import { CartForm } from '@shopify/hydrogen';
-import { useWishlist } from '../wishlist/WishlistContext';
+import {formatPrice} from '~/lib/utils';
+import {useCart} from '../cart/CartContext';
+import {useWishlist} from '../wishlist/WishlistContext';
+import {CART_ACTIONS} from '~/lib/cart/cart.actions';
+import { Analytics } from '@shopify/hydrogen';
 
 interface ProductInfoProps {
   product: ProductDetailModel;
@@ -31,15 +26,9 @@ function buildVariantUrl(
   optionName: string,
   optionValue: string,
 ) {
-  const params =
-    new URLSearchParams(
-      currentSearch,
-    );
+  const params = new URLSearchParams(currentSearch);
 
-  params.set(
-    optionName,
-    optionValue,
-  );
+  params.set(optionName, optionValue);
 
   return `${pathname}?${params.toString()}`;
 }
@@ -49,54 +38,32 @@ function isOptionCombinationValid(
   optionName: string,
   optionValue: string,
 ) {
-  const selectedVariant =
-    product.selectedVariant;
+  const selectedVariant = product.selectedVariant;
 
-  return product.variants.some(
-    (variant) => {
-      const variantOption =
-        variant.selectedOptions.find(
-          (option) =>
-            option.name ===
-            optionName,
-        );
+  return product.variants.some((variant) => {
+    const variantOption = variant.selectedOptions.find(
+      (option) => option.name === optionName,
+    );
 
-      if (
-        !variantOption ||
-        variantOption.value !==
-        optionValue
-      ) {
-        return false;
-      }
+    if (!variantOption || variantOption.value !== optionValue) {
+      return false;
+    }
 
-      if (
-        !selectedVariant
-      ) {
+    if (!selectedVariant) {
+      return true;
+    }
+
+    return selectedVariant.selectedOptions.every((selected) => {
+      if (selected.name === optionName) {
         return true;
       }
 
-      return selectedVariant.selectedOptions.every(
-        (
-          selected,
-        ) => {
-          if (
-            selected.name ===
-            optionName
-          ) {
-            return true;
-          }
-
-          return variant.selectedOptions.some(
-            (option) =>
-              option.name ===
-              selected.name &&
-              option.value ===
-              selected.value,
-          );
-        },
+      return variant.selectedOptions.some(
+        (option) =>
+          option.name === selected.name && option.value === selected.value,
       );
-    },
-  );
+    });
+  });
 }
 
 function isOptionCombinationAvailable(
@@ -104,60 +71,36 @@ function isOptionCombinationAvailable(
   optionName: string,
   optionValue: string,
 ) {
-  const selectedVariant =
-    product.selectedVariant;
+  const selectedVariant = product.selectedVariant;
 
-  return product.variants.some(
-    (variant) => {
-      if (
-        !variant.availableForSale
-      ) {
-        return false;
-      }
+  return product.variants.some((variant) => {
+    if (!variant.availableForSale) {
+      return false;
+    }
 
-      const variantOption =
-        variant.selectedOptions.find(
-          (option) =>
-            option.name ===
-            optionName,
-        );
+    const variantOption = variant.selectedOptions.find(
+      (option) => option.name === optionName,
+    );
 
-      if (
-        !variantOption ||
-        variantOption.value !==
-        optionValue
-      ) {
-        return false;
-      }
+    if (!variantOption || variantOption.value !== optionValue) {
+      return false;
+    }
 
-      if (
-        !selectedVariant
-      ) {
+    if (!selectedVariant) {
+      return true;
+    }
+
+    return selectedVariant.selectedOptions.every((selected) => {
+      if (selected.name === optionName) {
         return true;
       }
 
-      return selectedVariant.selectedOptions.every(
-        (
-          selected,
-        ) => {
-          if (
-            selected.name ===
-            optionName
-          ) {
-            return true;
-          }
-
-          return variant.selectedOptions.some(
-            (option) =>
-              option.name ===
-              selected.name &&
-              option.value ===
-              selected.value,
-          );
-        },
+      return variant.selectedOptions.some(
+        (option) =>
+          option.name === selected.name && option.value === selected.value,
       );
-    },
-  );
+    });
+  });
 }
 
 function OptionSelector({
@@ -167,103 +110,80 @@ function OptionSelector({
   option: ProductOptionModel;
   product: ProductDetailModel;
 }) {
-  const location =
-    useLocation();
+  const location = useLocation();
 
-  const selectedVariant =
-    product.selectedVariant;
+  const selectedVariant = product.selectedVariant;
 
-  const selectedValue =
-    selectedVariant
-      ?.selectedOptions.find(
-        (selected) =>
-          selected.name ===
-          option.name,
-      )?.value;
+  const selectedValue = selectedVariant?.selectedOptions.find(
+    (selected) => selected.name === option.name,
+  )?.value;
 
   return (
     <div>
       <div
         className="font-sans text-ink-soft mb-3"
         style={{
-          fontSize:
-            '0.72rem',
-          letterSpacing:
-            '0.1em',
-          textTransform:
-            'uppercase',
+          fontSize: '0.72rem',
+          letterSpacing: '0.1em',
+          textTransform: 'uppercase',
         }}
       >
         {option.name}
       </div>
 
       <div className="flex flex-wrap gap-2">
-        {option.values.map(
-          (value) => {
-            const active =
-              selectedValue ===
-              value;
+        {option.values.map((value) => {
+          const active = selectedValue === value;
 
-            const valid =
-              isOptionCombinationValid(
-                product,
-                option.name,
-                value,
-              );
+          const valid = isOptionCombinationValid(product, option.name, value);
 
-            const available =
-              isOptionCombinationAvailable(
-                product,
-                option.name,
-                value,
-              );
+          const available = isOptionCombinationAvailable(
+            product,
+            option.name,
+            value,
+          );
 
-            if (!valid) {
-              return (
-                <span
-                  key={value}
-                  className="px-4 py-2 rounded-full border border-black/5 opacity-25 cursor-not-allowed"
-                  style={{
-                    fontSize:
-                      '0.8rem',
-                  }}
-                >
-                  {value}
-                </span>
-              );
-            }
-
+          if (!valid) {
             return (
-              <Link
+              <span
                 key={value}
-                to={buildVariantUrl(
-                  location.pathname,
-                  location.search,
-                  option.name,
-                  value,
-                )}
-                preventScrollReset
-                prefetch="intent"
-                className={[
-                  'px-4 py-2 rounded-full border transition-all duration-200',
-                  active
-                    ? 'border-navy-900 bg-navy-900 text-ivory'
-                    : available
-                      ? 'border-black/20 hover:border-black/55 text-navy-900'
-                      : 'border-black/40 text-ink opacity-70',
-                ].join(
-                  ' ',
-                )}
+                className="px-4 py-2 rounded-full border border-black/5 opacity-25 cursor-not-allowed"
                 style={{
-                  fontSize:
-                    '0.8rem',
+                  fontSize: '0.8rem',
                 }}
               >
                 {value}
-              </Link>
+              </span>
             );
-          },
-        )}
+          }
+
+          return (
+            <Link
+              key={value}
+              to={buildVariantUrl(
+                location.pathname,
+                location.search,
+                option.name,
+                value,
+              )}
+              preventScrollReset
+              prefetch="intent"
+              className={[
+                'px-4 py-2 rounded-full border transition-all duration-200',
+                active
+                  ? 'border-navy-900 bg-navy-900 text-ivory'
+                  : available
+                    ? 'border-black/20 hover:border-black/55 text-navy-900'
+                    : 'border-black/40 text-ink opacity-70',
+              ].join(' ')}
+              style={{
+                fontSize: '0.8rem',
+              }}
+            >
+              {value}
+            </Link>
+          );
+        })}
       </div>
     </div>
   );
@@ -273,45 +193,21 @@ function StockStatus({
   quantity,
   available,
 }: {
-  quantity:
-  number | null;
+  quantity: number | null;
   available: boolean;
 }) {
   if (!available) {
-    return (
-      <span className="text-red-600">
-        Out of Stock
-      </span>
-    );
+    return <span className="text-red-600">Out of Stock</span>;
   }
 
-  if (
-    quantity !==
-    null &&
-    quantity <= 3
-  ) {
-    return (
-      <span className="text-gold-700">
-        Only {quantity} left
-      </span>
-    );
+  if (quantity !== null && quantity <= 3) {
+    return <span className="text-gold-700">Only {quantity} left</span>;
   }
 
-  return (
-    <span className="text-green-700">
-      In Stock
-    </span>
-  );
+  return <span className="text-green-700">In Stock</span>;
 }
 
-function DetailRow({
-  label,
-  value,
-}: {
-  label: string;
-  value:
-  string | null;
-}) {
+function DetailRow({label, value}: {label: string; value: string | null}) {
   if (!value) {
     return null;
   }
@@ -321,8 +217,7 @@ function DetailRow({
       <span
         className="font-sans text-ink-muted"
         style={{
-          fontSize:
-            '0.8rem',
+          fontSize: '0.8rem',
         }}
       >
         {label}
@@ -331,8 +226,7 @@ function DetailRow({
       <span
         className="font-sans text-navy-900 text-right"
         style={{
-          fontSize:
-            '0.8rem',
+          fontSize: '0.8rem',
         }}
       >
         {value}
@@ -341,132 +235,81 @@ function DetailRow({
   );
 }
 
-export function ProductInfo({
-  product,
-}: ProductInfoProps) {
-
+export function ProductInfo({product}: ProductInfoProps) {
   const location = useLocation();
   const navigate = useNavigate();
   const fetcher = useFetcher();
 
-  const { cart, setCart } = useCart();
-  const {
-    toggle,
-    contains,
-  } = useWishlist();
+  const {cart, setCart} = useCart();
+  const {toggle, contains} = useWishlist();
 
-  const selectedVariant =
-    product.selectedVariant;
+  const selectedVariant = product.selectedVariant;
 
-  const wishlistItem =
-    selectedVariant
-      ? {
-        type:
-          'variant' as const,
+  const wishlistItem = selectedVariant
+    ? {
+        type: 'variant' as const,
 
-        variantId:
-          selectedVariant.id,
+        variantId: selectedVariant.id,
       }
-      : null;
+    : null;
 
-  const wishlisted =
-    wishlistItem
-      ? contains(
-        wishlistItem,
-      )
-      : false;
+  const wishlisted = wishlistItem ? contains(wishlistItem) : false;
 
-  const variant =
-    product.selectedVariant;
+  const variant = product.selectedVariant;
 
   const existingLine =
     cart?.lines.nodes.find(
-      (line) =>
-        line.merchandise.id ===
-        selectedVariant?.id,
+      (line) => line.merchandise.id === selectedVariant?.id,
     ) ?? null;
 
-  const existingQty =
-    existingLine?.quantity ?? 0;
+  const existingQty = existingLine?.quantity ?? 0;
 
   useEffect(() => {
     if (!variant) {
       return;
     }
 
-    const params =
-      new URLSearchParams(
-        location.search,
-      );
+    const params = new URLSearchParams(location.search);
 
     let missing = false;
 
     for (const option of variant.selectedOptions) {
-      if (
-        !params.has(
-          option.name,
-        )
-      ) {
-        params.set(
-          option.name,
-          option.value,
-        );
+      if (!params.has(option.name)) {
+        params.set(option.name, option.value);
 
         missing = true;
       }
     }
 
     if (missing) {
-      navigate(
-        `${location.pathname}?${params.toString()}`,
-        {
-          replace: true,
-          preventScrollReset: true,
-        },
-      );
+      navigate(`${location.pathname}?${params.toString()}`, {
+        replace: true,
+        preventScrollReset: true,
+      });
     }
-  }, [
-    variant,
-    location.pathname,
-    location.search,
-    navigate,
-  ]);
+  }, [variant, location.pathname, location.search, navigate]);
 
   useEffect(() => {
     if (fetcher.data?.cart) {
       setCart(fetcher.data.cart);
       // console.log("FETCHER CART", fetcher.data);
-
     }
   }, [fetcher.data, setCart]);
 
   function handleWishlist() {
-
-    if (
-      !wishlistItem
-    ) {
+    if (!wishlistItem) {
       return;
     }
 
-    toggle(
-      wishlistItem,
-    );
+    toggle(wishlistItem);
   }
 
-  function submitCartAction(
-    action: string,
-    inputs: unknown,
-  ) {
-    const formData =
-      new FormData();
+  function submitCartAction(action: string, inputs: unknown) {
+    const formData = new FormData();
 
-    formData.append(
-      CartForm.INPUT_NAME,
-      JSON.stringify({
-        action,
-        inputs,
-      }),
-    );
+    formData.append('action', action);
+
+    formData.append('inputs', JSON.stringify(inputs));
 
     fetcher.submit(formData, {
       method: 'post',
@@ -479,18 +322,14 @@ export function ProductInfo({
       return;
     }
 
-    submitCartAction(
-      CartForm.ACTIONS.LinesAdd,
-      {
-        lines: [
-          {
-            merchandiseId:
-              selectedVariant.id,
-            quantity: 1,
-          },
-        ],
-      },
-    );
+    submitCartAction(CART_ACTIONS.ADD_LINES, {
+      lines: [
+        {
+          merchandiseId: selectedVariant.id,
+          quantity: 1,
+        },
+      ],
+    });
   }
 
   function increaseQty() {
@@ -498,18 +337,14 @@ export function ProductInfo({
       return;
     }
 
-    submitCartAction(
-      CartForm.ACTIONS.LinesUpdate,
-      {
-        lines: [
-          {
-            id: existingLine.id,
-            quantity:
-              existingQty + 1,
-          },
-        ],
-      },
-    );
+    submitCartAction(CART_ACTIONS.UPDATE_LINES, {
+      lines: [
+        {
+          id: existingLine.id,
+          quantity: existingQty + 1,
+        },
+      ],
+    });
   }
 
   function decreaseQty() {
@@ -522,18 +357,14 @@ export function ProductInfo({
       return;
     }
 
-    submitCartAction(
-      CartForm.ACTIONS.LinesUpdate,
-      {
-        lines: [
-          {
-            id: existingLine.id,
-            quantity:
-              existingQty - 1,
-          },
-        ],
-      },
-    );
+    submitCartAction(CART_ACTIONS.UPDATE_LINES, {
+      lines: [
+        {
+          id: existingLine.id,
+          quantity: existingQty - 1,
+        },
+      ],
+    });
   }
 
   function removeLine() {
@@ -541,56 +372,30 @@ export function ProductInfo({
       return;
     }
 
-    submitCartAction(
-      CartForm.ACTIONS.LinesRemove,
-      {
-        lineIds: [
-          existingLine.id,
-        ],
-      },
-    );
+    submitCartAction(CART_ACTIONS.REMOVE_LINES, {
+      lineIds: [existingLine.id],
+    });
   }
 
-  const price =
-    variant?.price ??
-    null;
+  const price = variant?.price ?? null;
 
-  const compareAt =
-    variant
-      ?.compareAtPrice ??
-    null;
+  const compareAt = variant?.compareAtPrice ?? null;
 
-  const onSale =
-    !!(
-      compareAt &&
-      Number(
-        compareAt.amount,
-      ) >
-      Number(
-        price?.amount ??
-        0,
-      )
-    );
+  const onSale = !!(
+    compareAt && Number(compareAt.amount) > Number(price?.amount ?? 0)
+  );
 
-  const hasVariants =
-    product.options.length >
-    0;
-
-
+  const hasVariants = product.options.length > 0;
 
   return (
     <div className="space-y-6">
-      {/* Category */}
       <div>
         <p
           className="font-sans text-gold-700 mb-4"
           style={{
-            fontSize:
-              '0.7rem',
-            letterSpacing:
-              '0.14em',
-            textTransform:
-              'uppercase',
+            fontSize: '0.7rem',
+            letterSpacing: '0.14em',
+            textTransform: 'uppercase',
           }}
         >
           {product.productType}
@@ -599,8 +404,7 @@ export function ProductInfo({
         <h1
           className="font-serif text-navy-900 font-light leading-tight"
           style={{
-            fontSize:
-              'clamp(2rem, 4vw, 3.5rem)',
+            fontSize: 'clamp(2rem, 4vw, 3.5rem)',
           }}
         >
           {product.title}
@@ -610,14 +414,10 @@ export function ProductInfo({
           <p
             className="mt-2 font-sans text-ink-muted"
             style={{
-              fontSize:
-                '0.82rem',
+              fontSize: '0.82rem',
             }}
           >
-            by{' '}
-            {
-              product.vendor
-            }
+            by {product.vendor}
           </p>
         ) : null}
       </div>
@@ -628,30 +428,20 @@ export function ProductInfo({
           <span
             className="font-serif text-navy-900"
             style={{
-              fontSize:
-                '2rem',
+              fontSize: '2rem',
             }}
           >
-            {price
-              ? formatPrice(
-                price.amount,
-                price.currencyCode,
-              )
-              : '—'}
+            {price ? formatPrice(price.amount, price.currencyCode) : '—'}
           </span>
 
           {onSale && (
             <span
               className="font-sans text-ink-muted line-through"
               style={{
-                fontSize:
-                  '1rem',
+                fontSize: '1rem',
               }}
             >
-              {formatPrice(
-                compareAt!.amount,
-                compareAt!.currencyCode,
-              )}
+              {formatPrice(compareAt!.amount, compareAt!.currencyCode)}
             </span>
           )}
         </div>
@@ -660,17 +450,12 @@ export function ProductInfo({
           <div
             className="mt-3 font-sans"
             style={{
-              fontSize:
-                '0.82rem',
+              fontSize: '0.82rem',
             }}
           >
             <StockStatus
-              quantity={
-                variant.quantityAvailable
-              }
-              available={
-                variant.availableForSale
-              }
+              quantity={variant.quantityAvailable}
+              available={variant.availableForSale}
             />
           </div>
         ) : null}
@@ -679,21 +464,13 @@ export function ProductInfo({
       {/* Variant selectors */}
       {hasVariants && (
         <div className="space-y-6">
-          {product.options.map(
-            (option) => (
-              <OptionSelector
-                key={
-                  option.name
-                }
-                option={
-                  option
-                }
-                product={
-                  product
-                }
-              />
-            ),
-          )}
+          {product.options.map((option) => (
+            <OptionSelector
+              key={option.name}
+              option={option}
+              product={product}
+            />
+          ))}
         </div>
       )}
 
@@ -702,10 +479,7 @@ export function ProductInfo({
           <button
             type="button"
             onClick={addToCart}
-            disabled={
-              !variant?.availableForSale ||
-              fetcher.state !== 'idle'
-            }
+            disabled={!variant?.availableForSale || fetcher.state !== 'idle'}
             className="w-full py-4 rounded-full bg-navy-900 text-ivory disabled:opacity-40 disabled:cursor-not-allowed transition-all cursor-pointer"
             style={{
               fontSize: '0.82rem',
@@ -713,18 +487,14 @@ export function ProductInfo({
               textTransform: 'uppercase',
             }}
           >
-            {fetcher.state !== 'idle'
-              ? 'Adding...'
-              : 'Add to Bag'}
+            {fetcher.state !== 'idle' ? 'Adding...' : 'Add to Bag'}
           </button>
         ) : (
           <div className="flex items-center justify-center gap-4">
             <button
               type="button"
               onClick={decreaseQty}
-              disabled={
-                fetcher.state !== 'idle'
-              }
+              disabled={fetcher.state !== 'idle'}
               className="w-12 h-12 rounded-full border border-black/10 hover:border-black/20 transition-all disabled:opacity-40"
             >
               −
@@ -742,9 +512,7 @@ export function ProductInfo({
             <button
               type="button"
               onClick={increaseQty}
-              disabled={
-                fetcher.state !== 'idle'
-              }
+              disabled={fetcher.state !== 'idle'}
               className="w-12 h-12 rounded-full border border-black/10 hover:border-black/20 transition-all disabled:opacity-40"
             >
               +
@@ -753,59 +521,36 @@ export function ProductInfo({
             <button
               type="button"
               onClick={removeLine}
-              disabled={
-                fetcher.state !== 'idle'
-              }
+              disabled={fetcher.state !== 'idle'}
               className="w-12 h-12 rounded-full border border-red-200 text-red-500 hover:bg-red-50 transition-all disabled:opacity-40"
             >
-              <Trash2
-                size={18}
-                className="mx-auto"
-              />
+              <Trash2 size={18} className="mx-auto" />
             </button>
           </div>
         )}
 
         <button
           type="button"
-          onClick={
-            handleWishlist
-          }
-          disabled={
-            !wishlistItem
-          }
+          onClick={handleWishlist}
+          disabled={!wishlistItem}
           className={[
             'w-full py-4 rounded-full border transition-all duration-300 cursor-pointer flex items-center justify-center gap-3',
 
             wishlisted
               ? 'border-gold-500 bg-gold-500/5 text-gold-700'
               : 'border-black/10 hover:border-black/20 text-navy-900',
-          ].join(
-            ' ',
-          )}
+          ].join(' ')}
           style={{
-            fontSize:
-              '0.82rem',
+            fontSize: '0.82rem',
 
-            letterSpacing:
-              '0.08em',
+            letterSpacing: '0.08em',
 
-            textTransform:
-              'uppercase',
+            textTransform: 'uppercase',
           }}
         >
-          <Heart
-            size={16}
-            fill={
-              wishlisted
-                ? 'currentColor'
-                : 'none'
-            }
-          />
+          <Heart size={16} fill={wishlisted ? 'currentColor' : 'none'} />
 
-          {wishlisted
-            ? 'Saved to Your Collection'
-            : 'Save to Your Collection'}
+          {wishlisted ? 'Saved to Your Collection' : 'Save to Your Collection'}
         </button>
       </div>
 
@@ -813,8 +558,7 @@ export function ProductInfo({
         <h3
           className="font-serif text-navy-900 mb-4"
           style={{
-            fontSize:
-              '1.2rem',
+            fontSize: '1.2rem',
           }}
         >
           Description
@@ -823,8 +567,7 @@ export function ProductInfo({
         <div
           className="prose prose-sm max-w-none text-ink-muted"
           dangerouslySetInnerHTML={{
-            __html:
-              product.descriptionHtml,
+            __html: product.descriptionHtml,
           }}
         />
       </div>
@@ -834,88 +577,61 @@ export function ProductInfo({
         <h3
           className="font-serif text-navy-900 mb-4"
           style={{
-            fontSize:
-              '1.2rem',
+            fontSize: '1.2rem',
           }}
         >
           Details
         </h3>
 
         <div>
-          <DetailRow
-            label="Materials"
-            value={
-              product
-                .metafields
-                .materials
-            }
-          />
+          <DetailRow label="Materials" value={product.metafields.materials} />
 
-          <DetailRow
-            label="Occasion"
-            value={
-              product
-                .metafields
-                .occasion
-            }
-          />
+          <DetailRow label="Occasion" value={product.metafields.occasion} />
 
-          <DetailRow
-            label="Dimensions"
-            value={
-              product
-                .metafields
-                .dimensions
-            }
-          />
+          <DetailRow label="Dimensions" value={product.metafields.dimensions} />
 
-          <DetailRow
-            label="Weight"
-            value={
-              product
-                .metafields
-                .weight
-            }
-          />
+          <DetailRow label="Weight" value={product.metafields.weight} />
 
-          <DetailRow
-            label="Care"
-            value={
-              product
-                .metafields
-                .careInstructions
-            }
-          />
+          <DetailRow label="Care" value={product.metafields.careInstructions} />
         </div>
       </div>
 
       {/* Story */}
-      {product.metafields
-        .story ? (
+      {product.metafields.story ? (
         <div>
           <h3
             className="font-serif text-navy-900 mb-4"
             style={{
-              fontSize:
-                '1.2rem',
+              fontSize: '1.2rem',
             }}
           >
             Craft Story
           </h3>
 
           <p className="text-ink-muted leading-relaxed">
-            {
-              product
-                .metafields
-                .story
-            }
+            {product.metafields.story}
           </p>
         </div>
       ) : null}
+      
+      <Analytics.ProductView
+        data={{
+          products: [
+            {
+              id: product.id,
+              title: product.title,
+              price: selectedVariant?.price.amount || '0',
+              vendor: product.vendor,
+              variantId: selectedVariant?.id || '',
+              variantTitle: selectedVariant?.title || '',
+              quantity: 1,
+            },
+          ],
+        }}
+      />
     </div>
   );
 }
-
 
 // /**
 //  * PRODUCT INFO — Bleu Amoure

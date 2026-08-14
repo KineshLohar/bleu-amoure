@@ -1,37 +1,27 @@
-import {
-  useEffect,
-  useState,
-} from 'react';
+import { useEffect, useState } from 'react';
 
-import {
-  useFetcher,
-} from 'react-router';
+import { useFetcher } from 'react-router';
 
-import {
-  CartForm,
-} from '@shopify/hydrogen';
 
-import type {
-  CuratedGiftCartItem,
-} from '~/lib/cart/cart.types';
+import type { CuratedGiftCartItem } from '~/lib/cart/cart.types';
 
-import {
-  useCart,
-} from './CartContext';
 import { getBundleMaxQuantity } from '~/lib/cart/cart.inventory';
+import { useCart } from './CartContext';
+import { CART_ACTIONS } from '~/lib/cart/cart.actions';
 
 interface Props {
   item: CuratedGiftCartItem;
 }
 
-export function CuratedGiftActions({
-  item,
-}: Props) {
+
+export function CuratedGiftActions({item}: Props) {
   const fetcher = useFetcher();
 
-  const { setCart } = useCart();
+  const {setCart} = useCart();
 
-  const [optimisticQuantity, setOptimisticQuantity] = useState<number | null>(null);
+  const [optimisticQuantity, setOptimisticQuantity] = useState<number | null>(
+    null,
+  );
 
   // useEffect(() => {
   //   setLocalQuantity(
@@ -40,116 +30,64 @@ export function CuratedGiftActions({
   // }, [item.quantity]);
 
   useEffect(() => {
-    if (
-      fetcher.data?.cart
-    ) {
-      setCart(
-        fetcher.data.cart,
-      );
-      setOptimisticQuantity(
-        null,
-      );
-
+    if (fetcher.data?.cart) {
+      setCart(fetcher.data.cart);
+      setOptimisticQuantity(null);
     }
-  }, [
-    fetcher.data,
-    setCart,
-  ]);
+  }, [fetcher.data, setCart]);
 
-  const isLoading =
-    fetcher.state !==
-    'idle';
+  const isLoading = fetcher.state !== 'idle';
 
-  const displayQuantity =
-    optimisticQuantity ??
-    item.quantity;
+  const displayQuantity = optimisticQuantity ?? item.quantity;
 
-  const maxQuantity =
-    getBundleMaxQuantity(
-      item.lines,
-    );
-  function updateBundleQuantity(
-    nextQuantity: number,
-  ) {
-    const safeQuantity =
-      Math.min(
-        nextQuantity,
-        maxQuantity,
-      );
+  const maxQuantity = getBundleMaxQuantity(item.lines);
 
-    if (
-      safeQuantity < 1
-    ) {
+  function updateBundleQuantity(nextQuantity: number) {
+    const safeQuantity = Math.min(nextQuantity, maxQuantity);
+
+    if (safeQuantity < 1) {
       removeBundle();
       return;
     }
 
-    setOptimisticQuantity(
-      safeQuantity,
-    );
+    setOptimisticQuantity(safeQuantity);
 
     const formData = new FormData();
 
+    formData.append('action', CART_ACTIONS.UPDATE_LINES);
+
     formData.append(
-      CartForm.INPUT_NAME,
+      'inputs',
       JSON.stringify({
-        action:
-          CartForm.ACTIONS
-            .LinesUpdate,
-        inputs: {
-          lines:
-            item.lines.map(
-              (
-                line,
-              ) => ({
-                id:
-                  line.id,
-                quantity:
-                  nextQuantity,
-              }),
-            ),
-        },
+        lines: item.lines.map((line) => ({
+          id: line.id,
+          quantity: safeQuantity,
+        })),
       }),
     );
 
-    fetcher.submit(
-      formData,
-      {
-        method: 'post',
-        action: '/cart',
-      },
-    );
+    fetcher.submit(formData, {
+      method: 'post',
+      action: '/cart',
+    });
   }
 
   function removeBundle() {
-    const formData =
-      new FormData();
+    const formData = new FormData();
+
+    formData.append('action', CART_ACTIONS.REMOVE_LINES);
 
     formData.append(
-      CartForm.INPUT_NAME,
+      'inputs',
       JSON.stringify({
-        action:
-          CartForm.ACTIONS
-            .LinesRemove,
-        inputs: {
-          lineIds:
-            item.lines.map(
-              (
-                line,
-              ) =>
-                line.id,
-            ),
-        },
+        lineIds: item.lines.map((line) => line.id),
       }),
     );
 
-    fetcher.submit(
-      formData,
-      {
-        method: 'post',
-        action: '/cart',
-      },
-    );
+    fetcher.submit(formData, {
+      method: 'post',
+      action: '/cart',
+    });
   }
 
   return (
@@ -157,40 +95,20 @@ export function CuratedGiftActions({
       {/* decrease */}
       <button
         type="button"
-        disabled={
-          isLoading
-        }
-        onClick={() =>
-          updateBundleQuantity(
-            displayQuantity -
-            1,
-          )
-        }
+        disabled={isLoading}
+        onClick={() => updateBundleQuantity(displayQuantity - 1)}
         className="w-9 h-9 rounded-xl border border-pearl disabled:opacity-50"
       >
         −
       </button>
 
-      <span className="min-w-[28px] text-center">
-        {
-          displayQuantity
-        }
-      </span>
+      <span className="min-w-[28px] text-center">{displayQuantity}</span>
 
       {/* increase */}
       <button
         type="button"
-        disabled={
-          isLoading ||
-          displayQuantity >=
-          maxQuantity
-        }
-        onClick={() =>
-          updateBundleQuantity(
-            displayQuantity +
-            1,
-          )
-        }
+        disabled={isLoading || displayQuantity >= maxQuantity}
+        onClick={() => updateBundleQuantity(displayQuantity + 1)}
         className="w-9 h-9 rounded-xl border border-pearl disabled:opacity-50"
       >
         +
@@ -199,23 +117,17 @@ export function CuratedGiftActions({
       {/* remove */}
       <button
         type="button"
-        disabled={
-          isLoading
-        }
-        onClick={
-          removeBundle
-        }
+        disabled={isLoading}
+        onClick={removeBundle}
         className="ml-4 text-sm text-red-400 hover:text-red-300 disabled:opacity-50"
       >
         Remove
       </button>
-      {displayQuantity >=
-        maxQuantity && (
-          <p className="text-xs text-gold-500">
-            Maximum available quantity reached.
-          </p>
-        )}
-
+      {displayQuantity >= maxQuantity && (
+        <p className="text-xs text-gold-500">
+          Maximum available quantity reached.
+        </p>
+      )}
     </div>
   );
 }

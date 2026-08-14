@@ -1,35 +1,19 @@
-import {
-  useEffect,
-  useMemo,
-} from 'react';
+import {useEffect, useMemo} from 'react';
 
-import {
-  Link,
-  useFetcher,
-} from 'react-router';
+import {Link, useFetcher} from 'react-router';
 
-import {
-  ArrowRight,
-  Loader2,
-} from 'lucide-react';
+import {ArrowRight, Loader2} from 'lucide-react';
 
-import {
-  cn,
-  formatPrice,
-} from '~/lib/utils';
+import {cn, formatPrice} from '~/lib/utils';
 
-import {
-  useGiftBuilder,
-} from './GiftBuilderContext';
+import {useGiftBuilder} from './GiftBuilderContext';
 
-import type {
-  GiftReviewResponse,
-} from '~/lib/gift-builder/review/gift-review.types';
-import { CartForm } from '@shopify/hydrogen';
-import { useCart } from '../cart/CartContext';
-import { findMatchingCustomGift } from '~/lib/cart/cart.custom-gift.matcher';
-import { classifyCartLines } from '~/lib/cart/cart.classifier';
-import { CuratedGiftActions } from '../cart/CuratedGiftActions';
+import type {GiftReviewResponse} from '~/lib/gift-builder/review/gift-review.types';
+import {useCart} from '../cart/CartContext';
+import {findMatchingCustomGift} from '~/lib/cart/cart.custom-gift.matcher';
+import {classifyCartLines} from '~/lib/cart/cart.classifier';
+import {CuratedGiftActions} from '../cart/CuratedGiftActions';
+import { CART_ACTIONS } from '~/lib/cart/cart.actions';
 
 type ReviewApiResponse = {
   success: boolean;
@@ -37,210 +21,120 @@ type ReviewApiResponse = {
   error?: string;
 };
 
+
 export function BuilderStep5Review() {
-  const { state, resetBuilder } = useGiftBuilder();
-  const { cart, setCart } = useCart();
+  const {state, resetBuilder} = useGiftBuilder();
+  const {cart, setCart} = useCart();
 
   // ── Review fetcher ─────────────────────────────────────────────────────────
 
-  const reviewFetcher =
-    useFetcher<ReviewApiResponse>();
+  const reviewFetcher = useFetcher<ReviewApiResponse>();
 
   // ── Cart fetcher ───────────────────────────────────────────────────────────
 
-  const cartFetcher =
-    useFetcher();
+  const cartFetcher = useFetcher();
 
+  const reviewPayload = useMemo(
+    () => ({
+      selectedVariantIds: state.selectedVariantIds,
 
-  const reviewPayload =
-    useMemo(
-      () => ({
-        selectedVariantIds:
-          state.selectedVariantIds,
+      packagingVariantId: state.selectedPackaging?.variant.id ?? null,
 
-        packagingVariantId:
-          state
-            .selectedPackaging
-            ?.variant.id ?? null,
+      occasionId: state.occasionId,
 
-        occasionId:
-          state.occasionId,
+      recipientName: state.recipientName,
 
-        recipientName:
-          state.recipientName,
+      senderName: state.senderName,
 
-        senderName:
-          state.senderName,
-
-        message:
-          state.message,
-      }),
-      [state],
-    );
-
+      message: state.message,
+    }),
+    [state],
+  );
 
   useEffect(() => {
-    if (
-      !state.selectedVariantIds.length ||
-      !state.selectedPackaging
-    ) {
+    if (!state.selectedVariantIds.length || !state.selectedPackaging) {
       return;
     }
 
-    reviewFetcher.submit(
-      reviewPayload,
-      {
-        method: 'post',
-        action:
-          '/api/gift-builder/review',
-        encType:
-          'application/json',
-      },
-    );
-  }, [
-    reviewPayload
-  ]);
+    reviewFetcher.submit(reviewPayload, {
+      method: 'post',
+      action: '/api/gift-builder/review',
+      encType: 'application/json',
+    });
+  }, [reviewPayload]);
 
   useEffect(() => {
-    if (
-      cartFetcher.data?.cart &&
-      !cartFetcher.data?.errors
-        ?.length
-    ) {
-      setCart(cartFetcher?.data?.cart)
+    if (cartFetcher.data?.cart && !cartFetcher.data?.errors?.length) {
+      setCart(cartFetcher?.data?.cart);
       resetBuilder();
     }
-  }, [
-    cartFetcher.data,
-    resetBuilder,
-  ]);
+  }, [cartFetcher.data, resetBuilder]);
 
-  const loading =
-    reviewFetcher.state !==
-    'idle' &&
-    !reviewFetcher.data;
+  const loading = reviewFetcher.state !== 'idle' && !reviewFetcher.data;
 
-  const isAdding =
-    cartFetcher.state !==
-    'idle';
+  const isAdding = cartFetcher.state !== 'idle';
 
-  const review =
-    reviewFetcher.data
-      ?.review;
+  const review = reviewFetcher.data?.review;
 
-  const classified =
-    classifyCartLines(
-      cart?.lines?.nodes ??
-      [],
-    );
+  const classified = classifyCartLines(cart?.lines?.nodes ?? []);
 
-  const customBundles =
-    classified.filter(
-      (
-        item,
-      ) =>
-        item.type ===
-        'custom',
-    );
+  const customBundles = classified.filter((item) => item.type === 'custom');
 
-  const existingBundle =
-    state.selectedPackaging
-      ? findMatchingCustomGift({
-        bundles:
-          customBundles,
+  const existingBundle = state.selectedPackaging
+    ? findMatchingCustomGift({
+        bundles: customBundles,
 
-        selectedVariantIds:
-          state.selectedVariantIds,
+        selectedVariantIds: state.selectedVariantIds,
 
-        packagingVariantId:
-          state
-            .selectedPackaging
-            .variant.id,
+        packagingVariantId: state.selectedPackaging.variant.id,
 
-        recipientName:
-          state.recipientName,
+        recipientName: state.recipientName,
 
-        senderName:
-          state.senderName,
+        senderName: state.senderName,
 
-        message:
-          state.message,
+        message: state.message,
       })
-      : null;
+    : null;
 
-  const error =
-    reviewFetcher.data
-      ?.error;
+  const error = reviewFetcher.data?.error;
 
   function handleAddGiftToCart() {
-    if (
-      !state.selectedPackaging
-    ) {
+    if (!state.selectedPackaging) {
       return;
     }
 
-    const formData =
-      new FormData();
+    const formData = new FormData();
+
+    formData.append('action', CART_ACTIONS.ADD_CUSTOM_GIFT);
 
     formData.append(
-      CartForm.INPUT_NAME,
+      'inputs',
       JSON.stringify({
-        action:
-          'ADD_CUSTOM_GIFT',
-
-        inputs: {
-          selectedVariantIds:
-            state.selectedVariantIds,
-
-          packagingVariantId:
-            state
-              .selectedPackaging
-              .variant.id,
-
-          recipientName:
-            state.recipientName,
-
-          senderName:
-            state.senderName,
-
-          message:
-            state.message,
-
-          occasionId:
-            state.occasionId ??
-            '',
-          editingBundleId:
-            state
-              .editingBundleId,
-        },
+        selectedVariantIds: state.selectedVariantIds,
+        packagingVariantId: state.selectedPackaging.variant.id,
+        recipientName: state.recipientName,
+        senderName: state.senderName,
+        message: state.message,
+        occasionId: state.occasionId ?? '',
+        editingBundleId: state.editingBundleId,
       }),
     );
 
-    cartFetcher.submit(
-      formData,
-      {
-        method: 'post',
-        action: '/cart',
-      },
-    );
+    cartFetcher.submit(formData, {
+      method: 'post',
+      action: '/cart',
+    });
   }
 
-  if (
-    loading &&
-    !review
-  ) {
+  if (loading && !review) {
     return (
       <div className="py-24 flex flex-col items-center justify-center">
-        <Loader2
-          className="animate-spin text-gold-600 mb-5"
-          size={30}
-        />
+        <Loader2 className="animate-spin text-gold-600 mb-5" size={30} />
 
         <p
           className="font-sans text-ink-soft"
           style={{
-            fontSize:
-              '0.9rem',
+            fontSize: '0.9rem',
           }}
         >
           Preparing your gift...
@@ -255,8 +149,7 @@ export function BuilderStep5Review() {
         <h3
           className="font-serif text-navy-900 font-light mb-4"
           style={{
-            fontSize:
-              '1.5rem',
+            fontSize: '1.5rem',
           }}
         >
           Something went wrong
@@ -265,8 +158,7 @@ export function BuilderStep5Review() {
         <p
           className="font-sans text-ink-muted"
           style={{
-            fontSize:
-              '0.9rem',
+            fontSize: '0.9rem',
           }}
         >
           {error}
@@ -286,10 +178,8 @@ export function BuilderStep5Review() {
         <h2
           className="font-serif text-navy-900 font-light tracking-tight mb-3"
           style={{
-            fontSize:
-              'clamp(1rem, 3vw, 2rem)',
-            lineHeight:
-              1.1,
+            fontSize: 'clamp(1rem, 3vw, 2rem)',
+            lineHeight: 1.1,
           }}
         >
           Review your gift.
@@ -298,10 +188,8 @@ export function BuilderStep5Review() {
         <p
           className="font-sans text-ink-soft"
           style={{
-            fontSize:
-              '0.85rem',
-            lineHeight:
-              1.7,
+            fontSize: '0.85rem',
+            lineHeight: 1.7,
           }}
         >
           A final look before adding this curated moment to cart.
@@ -316,103 +204,72 @@ export function BuilderStep5Review() {
             <p
               className="font-sans text-ink-muted mb-5"
               style={{
-                fontSize:
-                  '0.7rem',
-                letterSpacing:
-                  '0.14em',
-                textTransform:
-                  'uppercase',
+                fontSize: '0.7rem',
+                letterSpacing: '0.14em',
+                textTransform: 'uppercase',
               }}
             >
               Selected Pieces
             </p>
 
             <div className="space-y-4">
-              {review.variants.map(
-                (
-                  item,
-                ) => (
-                  <div
-                    key={
-                      item.variantId
-                    }
-                    className="flex gap-4 p-4 rounded-2xl border border-pearl bg-white"
-                  >
-                    <div className="w-24 h-28 rounded-xl overflow-hidden flex-shrink-0 bg-ivory-dark">
-                      {item.image && (
-                        <img
-                          src={
-                            item
-                              .image
-                              .url
-                          }
-                          alt={
-                            item
-                              .productTitle
-                          }
-                          className="w-full h-full object-cover"
-                        />
-                      )}
-                    </div>
+              {review.variants.map((item) => (
+                <div
+                  key={item.variantId}
+                  className="flex gap-4 p-4 rounded-2xl border border-pearl bg-white"
+                >
+                  <div className="w-24 h-28 rounded-xl overflow-hidden flex-shrink-0 bg-ivory-dark">
+                    {item.image && (
+                      <img
+                        src={item.image.url}
+                        alt={item.productTitle}
+                        className="w-full h-full object-cover"
+                      />
+                    )}
+                  </div>
 
-                    <div className="flex-1 min-w-0">
-                      <p
-                        className="font-serif text-navy-900 font-light mb-1"
+                  <div className="flex-1 min-w-0">
+                    <p
+                      className="font-serif text-navy-900 font-light mb-1"
+                      style={{
+                        fontSize: '1.1rem',
+                      }}
+                    >
+                      {item.productTitle}
+                    </p>
+
+                    <p
+                      className="font-sans text-ink-muted mb-3"
+                      style={{
+                        fontSize: '0.8rem',
+                        textTransform: 'capitalize',
+                      }}
+                    >
+                      {item.productType}
+                    </p>
+
+                    <div className="flex items-center justify-between">
+                      <span
+                        className="font-sans text-ink-soft"
                         style={{
-                          fontSize:
-                            '1.1rem',
+                          fontSize: '0.85rem',
                         }}
                       >
-                        {
-                          item.productTitle
-                        }
-                      </p>
+                        {item.variantTitle}
+                      </span>
 
-                      <p
-                        className="font-sans text-ink-muted mb-3"
+                      <span
+                        className="font-sans font-medium text-navy-900"
                         style={{
-                          fontSize:
-                            '0.8rem',
-                          textTransform:
-                            'capitalize',
+                          fontSize: '0.95rem',
                         }}
                       >
-                        {
-                          item.productType
-                        }
-                      </p>
-
-                      <div className="flex items-center justify-between">
-                        <span
-                          className="font-sans text-ink-soft"
-                          style={{
-                            fontSize:
-                              '0.85rem',
-                          }}
-                        >
-                          {
-                            item.variantTitle
-                          }
-                        </span>
-
-                        <span
-                          className="font-sans font-medium text-navy-900"
-                          style={{
-                            fontSize:
-                              '0.95rem',
-                          }}
-                        >
-                          {formatPrice(
-                            item
-                              .price
-                              .amount,
-                          )}
-                        </span>
-                      </div>
+                        {formatPrice(item.price.amount)}
+                      </span>
                     </div>
                   </div>
-                ),
-              )}
+                </div>
+              ))}
             </div>
           </section>
 
@@ -422,65 +279,41 @@ export function BuilderStep5Review() {
               <p
                 className="font-sans text-ink-muted mb-5"
                 style={{
-                  fontSize:
-                    '0.7rem',
-                  letterSpacing:
-                    '0.14em',
-                  textTransform:
-                    'uppercase',
+                  fontSize: '0.7rem',
+                  letterSpacing: '0.14em',
+                  textTransform: 'uppercase',
                 }}
               >
                 Packaging
               </p>
 
               <div className="rounded-2xl border border-pearl bg-white p-5 flex gap-5">
-                {review
-                  .packaging
-                  .image && (
-                    <div className="w-28 h-28 rounded-xl overflow-hidden flex-shrink-0">
-                      <img
-                        src={
-                          review
-                            .packaging
-                            .image
-                            .url
-                        }
-                        alt={
-                          review
-                            .packaging
-                            .title
-                        }
-                        className="w-full h-full object-cover"
-                      />
-                    </div>
-                  )}
+                {review.packaging.image && (
+                  <div className="w-28 h-28 rounded-xl overflow-hidden flex-shrink-0">
+                    <img
+                      src={review.packaging.image.url}
+                      alt={review.packaging.title}
+                      className="w-full h-full object-cover"
+                    />
+                  </div>
+                )}
 
                 <div>
                   <h3
                     className="font-serif text-navy-900 font-light mb-2"
                     style={{
-                      fontSize:
-                        '1.2rem',
+                      fontSize: '1.2rem',
                     }}
                   >
-                    {
-                      review
-                        .packaging
-                        .title
-                    }
+                    {review.packaging.title}
                   </h3>
                   <span
                     className="font-sans font-medium text-gold-700"
                     style={{
-                      fontSize:
-                        '0.9rem',
+                      fontSize: '0.9rem',
                     }}
                   >
-                    {formatPrice(
-                      review
-                        .packaging
-                        .price.amount,
-                    )}
+                    {formatPrice(review.packaging.price.amount)}
                   </span>
                 </div>
               </div>
@@ -488,80 +321,60 @@ export function BuilderStep5Review() {
           )}
 
           {/* Message */}
-          {(review.message ||
-            review.senderName ||
-            review.recipientName) && (
-              <section>
-                <p
-                  className="font-sans text-ink-muted mb-5"
-                  style={{
-                    fontSize:
-                      '0.7rem',
-                    letterSpacing:
-                      '0.14em',
-                    textTransform:
-                      'uppercase',
-                  }}
-                >
-                  Gift Note
-                </p>
+          {(review.message || review.senderName || review.recipientName) && (
+            <section>
+              <p
+                className="font-sans text-ink-muted mb-5"
+                style={{
+                  fontSize: '0.7rem',
+                  letterSpacing: '0.14em',
+                  textTransform: 'uppercase',
+                }}
+              >
+                Gift Note
+              </p>
 
-                <div className="bg-white rounded-2xl border border-pearl p-8">
-                  {review.recipientName && (
+              <div className="bg-white rounded-2xl border border-pearl p-8">
+                {review.recipientName && (
+                  <p
+                    className="font-sans text-navy-900 mb-5"
+                    style={{
+                      fontSize: '0.85rem',
+                    }}
+                  >
+                    To: <strong>{review.recipientName}</strong>
+                  </p>
+                )}
+
+                {review.message && (
+                  <p
+                    className="font-serif text-navy-900/70 italic font-light leading-relaxed"
+                    style={{
+                      fontSize: '1.05rem',
+                      lineHeight: 1.9,
+                    }}
+                  >
+                    &ldquo;
+                    {review.message}
+                    &rdquo;
+                  </p>
+                )}
+
+                {review.senderName && (
+                  <div className="mt-8 pt-5 border-t border-pearl">
                     <p
-                      className="font-sans text-navy-900 mb-5"
+                      className="font-sans text-ink-muted"
                       style={{
-                        fontSize:
-                          '0.85rem',
+                        fontSize: '0.8rem',
                       }}
                     >
-                      To:{' '}
-                      <strong>
-                        {
-                          review
-                            .recipientName
-                        }
-                      </strong>
+                      From {review.senderName}
                     </p>
-                  )}
-
-                  {review.message && (
-                    <p
-                      className="font-serif text-navy-900/70 italic font-light leading-relaxed"
-                      style={{
-                        fontSize:
-                          '1.05rem',
-                        lineHeight:
-                          1.9,
-                      }}
-                    >
-                      &ldquo;
-                      {
-                        review.message
-                      }
-                      &rdquo;
-                    </p>
-                  )}
-
-                  {review.senderName && (
-                    <div className="mt-8 pt-5 border-t border-pearl">
-                      <p
-                        className="font-sans text-ink-muted"
-                        style={{
-                          fontSize:
-                            '0.8rem',
-                        }}
-                      >
-                        From{' '}
-                        {
-                          review.senderName
-                        }
-                      </p>
-                    </div>
-                  )}
-                </div>
-              </section>
-            )}
+                  </div>
+                )}
+              </div>
+            </section>
+          )}
         </div>
 
         {/* RIGHT */}
@@ -570,8 +383,7 @@ export function BuilderStep5Review() {
             <h3
               className="font-serif font-light mb-8"
               style={{
-                fontSize:
-                  '1.75rem',
+                fontSize: '1.75rem',
               }}
             >
               Summary
@@ -579,125 +391,76 @@ export function BuilderStep5Review() {
 
             <div className="space-y-4 mb-8">
               <div className="flex justify-between">
-                <span className="text-ivory/55 font-sans">
-                  Pieces
-                </span>
+                <span className="text-ivory/55 font-sans">Pieces</span>
 
                 <span className="font-sans">
-                  {formatPrice(
-                    review
-                      .totals
-                      .productsSubtotal,
-                  )}
+                  {formatPrice(review.totals.productsSubtotal)}
                 </span>
               </div>
 
               <div className="flex justify-between">
-                <span className="text-ivory/55 font-sans">
-                  Packaging
-                </span>
+                <span className="text-ivory/55 font-sans">Packaging</span>
 
                 <span className="font-sans">
-                  {formatPrice(
-                    review
-                      .totals
-                      .packagingPrice,
-                  )}
+                  {formatPrice(review.totals.packagingPrice)}
                 </span>
               </div>
 
               <div className="pt-5 border-t border-white/10 flex justify-between">
-                <span className="font-sans font-medium">
-                  Total
-                </span>
+                <span className="font-sans font-medium">Total</span>
 
                 <span
                   className="font-serif font-light text-gold-300"
                   style={{
-                    fontSize:
-                      '1.4rem',
+                    fontSize: '1.4rem',
                   }}
                 >
-                  {formatPrice(
-                    review
-                      .totals
-                      .grandTotal,
-                  )}
+                  {formatPrice(review.totals.grandTotal)}
                 </span>
               </div>
             </div>
 
             {existingBundle ? (
-
               <CuratedGiftActions
                 item={{
-                  type:
-                    'curated',
+                  type: 'curated',
 
-                  bundleId:
-                    existingBundle
-                      .groupId,
+                  bundleId: existingBundle.groupId,
 
-                  title:
-                    'Custom Gift',
+                  title: 'Custom Gift',
 
                   image:
-                    existingBundle
-                      .productLines[0]
-                      ?.merchandise
-                      .image?.url ??
+                    existingBundle.productLines[0]?.merchandise.image?.url ??
                     null,
 
-                  note:
-                    existingBundle
-                      .message,
+                  note: existingBundle.message,
 
-                  quantity:
-                    existingBundle
-                      .productLines[0]
-                      ?.quantity ?? 1,
+                  quantity: existingBundle.productLines[0]?.quantity ?? 1,
 
                   lines: [
-                    ...existingBundle
-                      .productLines,
+                    ...existingBundle.productLines,
 
-                    ...(existingBundle
-                      .packagingLine
-                      ? [
-                        existingBundle
-                          .packagingLine,
-                      ]
+                    ...(existingBundle.packagingLine
+                      ? [existingBundle.packagingLine]
                       : []),
                   ],
                 }}
               />
-
             ) : (
-
               <button
-                onClick={
-                  handleAddGiftToCart
-                }
-                disabled={
-                  isAdding
-                }
+                onClick={handleAddGiftToCart}
+                disabled={isAdding}
                 className={cn(
                   'w-full py-4 rounded-2xl bg-gold-500 hover:bg-gold-400 text-navy-900 font-sans font-semibold transition-all duration-300 hover:-translate-y-0.5',
                 )}
                 style={{
-                  fontSize:
-                    '0.75rem',
-                  letterSpacing:
-                    '0.14em',
-                  textTransform:
-                    'uppercase',
+                  fontSize: '0.75rem',
+                  letterSpacing: '0.14em',
+                  textTransform: 'uppercase',
                 }}
               >
-                {isAdding
-                  ? 'Adding Gift...'
-                  : 'Add Gift To Cart'}
+                {isAdding ? 'Adding Gift...' : 'Add Gift To Cart'}
               </button>
-
             )}
 
             <Link
@@ -707,20 +470,15 @@ export function BuilderStep5Review() {
               <span
                 className="font-sans"
                 style={{
-                  fontSize:
-                    '0.75rem',
-                  letterSpacing:
-                    '0.1em',
-                  textTransform:
-                    'uppercase',
+                  fontSize: '0.75rem',
+                  letterSpacing: '0.1em',
+                  textTransform: 'uppercase',
                 }}
               >
                 Continue Browsing
               </span>
 
-              <ArrowRight
-                size={14}
-              />
+              <ArrowRight size={14} />
             </Link>
           </div>
         </aside>

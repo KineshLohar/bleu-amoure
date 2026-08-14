@@ -9,7 +9,6 @@ import {ProductPrice} from './ProductPrice';
 import {useAside} from './Aside';
 import type {
   CartApiQueryFragment,
-  CartLineFragment,
 } from 'storefrontapi.generated';
 
 export type CartLine = OptimisticCartLine<CartApiQueryFragment>;

@@ -1,24 +1,14 @@
 // app/components/cart/CartMainReference.tsx
 
+import {CartRenderer} from './CartRenderer';
 
+import {CartSummary} from './CartSummary';
 
-import {
-  CartRenderer,
-} from './CartRenderer';
+import {useCart} from './CartContext';
+import {CartEmpty} from './CartEmpty';
+import type {CheckoutValidationResult} from '~/lib/checkout/checkout.types';
 
-import {
-  CartSummary,
-} from './CartSummary';
-
-import { useCart } from './CartContext';
-import {
-  CartEmpty,
-} from './CartEmpty';
-import type { CheckoutValidationResult } from '~/lib/checkout/checkout.types';
-
-export type CartLayout =
-  | 'page'
-  | 'aside';
+export type CartLayout = 'page' | 'aside';
 
 interface CartMainProps {
   // cart: CartApiQueryFragment | null;
@@ -26,61 +16,35 @@ interface CartMainProps {
   validation?: CheckoutValidationResult | null;
 }
 
-export function CartMain({
-  layout,
-  validation
-}: CartMainProps) {
+export function CartMain({layout, validation}: CartMainProps) {
+  const {cart} = useCart();
 
-  const { cart } = useCart();
+  console.log('CARTTTTT', cart);
 
-  console.log("CARTTTTT", cart);
-
-
-  const hasItems =
-    (cart?.totalQuantity ??
-      0) > 0;
+  const hasItems = (cart?.totalQuantity ?? 0) > 0;
 
   if (!hasItems) {
-    return (
-      <CartEmpty
-      />
-    );
+    return <CartEmpty />;
   }
 
-  if (
-    layout === 'aside'
-  ) {
+  if (layout === 'aside') {
     return (
       <section className="space-y-8">
-        <CartRenderer
-          cart={cart}
-          layout="aside"
-        />
+        <CartRenderer cart={cart} layout="aside" />
 
-        <CartSummary
-          cart={cart}
-          layout="aside"
-          validation={validation}
-        />
+        <CartSummary cart={cart} layout="aside" validation={validation} />
       </section>
     );
   }
   return (
     <section className="grid grid-cols-1 lg:grid-cols-[1fr_420px] gap-12">
       <div>
-        <CartRenderer
-          cart={cart}
-          layout="page"
-        />
+        <CartRenderer cart={cart} layout="page" />
       </div>
 
       <div className="sticky top-8 h-fit">
-        <CartSummary
-          cart={cart}
-          layout="page"
-          validation={validation}
-        />
+        <CartSummary cart={cart} layout="page" validation={validation} />
       </div>
     </section>
-    )
+  );
 }

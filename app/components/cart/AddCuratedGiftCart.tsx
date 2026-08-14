@@ -1,32 +1,15 @@
-import {
-  useEffect,
-  useMemo,
-  useState,
-} from 'react';
+import {useEffect, useMemo, useState} from 'react';
 
-import {
-  useFetcher,
-} from 'react-router';
+import {useFetcher} from 'react-router';
 
-import {
-  CartForm,
-} from '@shopify/hydrogen';
+import {Loader2} from 'lucide-react';
 
-import {
-  Loader2,
-} from 'lucide-react';
+import type {GiftBoxModel} from '~/lib/gift/gift.types';
 
-import type {
-  GiftBoxModel,
-} from '~/lib/gift/gift.types';
+import {useCart} from './CartContext';
 
-import {
-  useCart,
-} from './CartContext';
-
-import {
-  cn,
-} from '~/lib/utils';
+import {cn} from '~/lib/utils';
+import { CART_ACTIONS } from '~/lib/cart/cart.actions';
 
 interface Props {
   gift: GiftBoxModel | null;
@@ -35,144 +18,91 @@ interface Props {
   className?: string;
 }
 
-export function AddCuratedGiftButton({
-  gift,
-  note,
-  onClose,
-  className,
-}: Props) {
-  const fetcher =
-    useFetcher();
 
-  const {setCart} =
-    useCart();
+export function AddCuratedGiftButton({gift, note, onClose, className}: Props) {
+  const fetcher = useFetcher();
 
-  const [error, setError] =
-    useState<string | null>(
-      null,
+  const {setCart} = useCart();
+
+  const [error, setError] = useState<string | null>(null);
+
+  const isLoading = fetcher.state !== 'idle';
+
+  const unavailableReason = useMemo(() => {
+    if (!gift) {
+      return 'Gift unavailable.';
+    }
+
+    if (!gift.includedVariants.length) {
+      return 'Gift configuration is invalid.';
+    }
+
+    const brokenVariant = gift.includedVariants.find(
+      (variant) =>
+        !variant.availableForSale ||
+        variant.currentlyNotInStock ||
+        variant.quantityAvailable <= 0,
     );
 
-  const isLoading =
-    fetcher.state !==
-    'idle';
+    if (brokenVariant) {
+      return `${brokenVariant.product.title} is unavailable.`;
+    }
 
-  const unavailableReason =
-    useMemo(() => {
-      if (!gift) {
-        return 'Gift unavailable.';
-      }
+    if (
+      gift.packagingVariant &&
+      (!gift.packagingVariant.availableForSale ||
+        gift.packagingVariant.currentlyNotInStock ||
+        gift.packagingVariant.quantityAvailable <= 0)
+    ) {
+      return 'Gift packaging is unavailable.';
+    }
 
-      if (
-        !gift.includedVariants
-          .length
-      ) {
-        return 'Gift configuration is invalid.';
-      }
+    if (!gift.availableForSale) {
+      return 'Gift unavailable.';
+    }
 
-      const brokenVariant =
-        gift.includedVariants.find(
-          (variant) =>
-            !variant.availableForSale ||
-            variant.currentlyNotInStock ||
-            variant.quantityAvailable <=
-              0,
-        );
+    return null;
+  }, [gift]);
 
-      if (brokenVariant) {
-        return `${brokenVariant.product.title} is unavailable.`;
-      }
-
-      if (
-        gift.packagingVariant &&
-        (
-          !gift
-            .packagingVariant
-            .availableForSale ||
-          gift
-            .packagingVariant
-            .currentlyNotInStock ||
-          gift
-            .packagingVariant
-            .quantityAvailable <=
-            0
-        )
-      ) {
-        return 'Gift packaging is unavailable.';
-      }
-
-      if (
-        !gift.availableForSale
-      ) {
-        return 'Gift unavailable.';
-      }
-
-      return null;
-    }, [gift]);
-
-  const canAdd =
-    !!gift &&
-    !isLoading &&
-    !unavailableReason;
+  const canAdd = !!gift && !isLoading && !unavailableReason;
 
   useEffect(() => {
-    if (
-      fetcher.data?.cart
-    ) {
-      setCart(
-        fetcher.data.cart,
-      );
+    if (fetcher.data?.cart) {
+      setCart(fetcher.data.cart);
       // console.log("EFFECT", fetcher.data);
       onClose?.();
-      
+
       setError(null);
     }
 
-    if (
-      fetcher.data?.error
-    ) {
-      setError(
-        fetcher.data.error,
-      );
+    if (fetcher.data?.error) {
+      setError(fetcher.data.error);
     }
-  }, [
-    fetcher.data,
-    setCart,
-  ]);
+  }, [fetcher.data, setCart]);
 
   function addGift() {
-    if (
-      !gift ||
-      !canAdd
-    ) {
+    if (!gift || !canAdd) {
       return;
     }
 
     setError(null);
 
-    const formData =
-      new FormData();
+    const formData = new FormData();
+
+    formData.append('action', CART_ACTIONS.ADD_CURATED_GIFT);
 
     formData.append(
-      CartForm.INPUT_NAME,
+      'inputs',
       JSON.stringify({
-        action:
-          'ADD_CURATED_GIFT',
-        inputs: {
-          giftMetaobjectId:
-            gift.id,
-          note:
-            note ?? '',
-        },
+        giftMetaobjectId: gift.id,
+        note: note ?? '',
       }),
     );
 
-    fetcher.submit(
-      formData,
-      {
-        method: 'post',
-        action: '/cart',
-      },
-    );
+    fetcher.submit(formData, {
+      method: 'post',
+      action: '/cart',
+    });
   }
 
   return (
@@ -202,16 +132,10 @@ export function AddCuratedGiftButton({
       </button>
 
       {unavailableReason && (
-        <p className="text-xs text-red-500">
-          {unavailableReason}
-        </p>
+        <p className="text-xs text-red-500">{unavailableReason}</p>
       )}
 
-      {error && (
-        <p className="text-xs text-red-500">
-          {error}
-        </p>
-      )}
+      {error && <p className="text-xs text-red-500">{error}</p>}
     </div>
   );
 }
