@@ -4,7 +4,7 @@ import { cn } from '@/lib/utils';
 
 import { LocalizedLink } from '@/lib/LocalizedLink';
 import type { ProductCardModel } from '../product-card.types';
-import { ProductPrice } from '@/components/ui/Price';
+import { ProductPrice } from '@/components/ui/ProductPrice';
 
 type ProductCardProps = {
   product: ProductCardModel;

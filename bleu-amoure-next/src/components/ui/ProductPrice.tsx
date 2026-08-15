@@ -11,7 +11,7 @@ type PriceProps = {
   className?: string;
 };
 
-export async function ProductPrice({
+export function ProductPrice({
   price,
   compareAtPrice = null,
   className,
