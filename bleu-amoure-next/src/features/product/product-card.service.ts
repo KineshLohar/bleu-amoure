@@ -1,11 +1,11 @@
-import "server-only";
+import 'server-only';
 
-import { storefrontQuery } from "@/lib/shopify/storefront.server";
+import {getMarket} from '@/features/markets/market-cookie.server';
+import {storefrontQuery} from '@/lib/shopify/storefront.server';
 
-import type { SupportedCountryCode } from "@/features/markets/market.types";
-import { mapProductCard } from "./product-card.mapper";
-import { ProductCardModel } from "./product-card.types";
-import { BESTSELLING_PRODUCTS_QUERY } from "./product-card.query";
+import {mapProductCard} from './product-card.mapper';
+import {BESTSELLING_PRODUCTS_QUERY} from './product-card.query';
+import type {ProductCardModel} from './product-card.types';
 
 type BestsellingProductsResponse = {
   products: {
@@ -14,15 +14,16 @@ type BestsellingProductsResponse = {
 };
 
 export async function getBestsellingProducts(
-  countryCode: SupportedCountryCode,
   first = 8,
 ): Promise<ProductCardModel[]> {
+  const market = await getMarket();
+
   const data = await storefrontQuery<BestsellingProductsResponse>(
     BESTSELLING_PRODUCTS_QUERY,
     {
       first,
-      country: countryCode,
-      language: "EN",
+      country: market.countryCode,
+      language: market.languageCode,
     },
     {
       revalidate: 300,

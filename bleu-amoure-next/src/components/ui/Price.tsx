@@ -1,31 +1,31 @@
-import type { Money } from "@/features/shared/money.types";
-import type { SupportedCountryCode } from "@/features/markets/market.types";
-import { formatMoney, hasDiscount } from "@/features/shared/money";
+import {getMarket} from '@/features/markets/market-cookie.server';
+import type {Money} from '@/features/shared/money.types';
+import {formatMoney, hasDiscount} from '@/features/shared/money';
+import {cn} from '@/lib/utils';
 
 type PriceProps = {
   price: Money;
   compareAtPrice?: Money | null;
-  countryCode: SupportedCountryCode;
   className?: string;
 };
 
-export function Price({
+export async function Price({
   price,
   compareAtPrice = null,
-  countryCode,
   className,
 }: PriceProps) {
+  const market = await getMarket();
   const discounted = hasDiscount(price, compareAtPrice);
 
   return (
-    <div className={className}>
-      <span className="font-sans text-sm text-navy-900">
-        {formatMoney(price, countryCode)}
+    <div className={cn('flex items-baseline gap-2.5', className)}>
+      <span className="font-sans text-[0.9375rem] font-medium text-navy-900">
+        {formatMoney(price, market.countryCode)}
       </span>
 
       {discounted && compareAtPrice ? (
-        <span className="ml-2 font-sans text-sm text-ink-muted line-through">
-          {formatMoney(compareAtPrice, countryCode)}
+        <span className="font-sans text-[0.8125rem] text-ink-muted line-through">
+          {formatMoney(compareAtPrice, market.countryCode)}
         </span>
       ) : null}
     </div>
