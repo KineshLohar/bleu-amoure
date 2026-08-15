@@ -1,10 +1,10 @@
 import Image from 'next/image';
 
-import { Price } from '@/components/ui/Price';
 import { cn } from '@/lib/utils';
 
 import { LocalizedLink } from '@/lib/LocalizedLink';
 import type { ProductCardModel } from '../product-card.types';
+import { ProductPrice } from '@/components/ui/Price';
 
 type ProductCardProps = {
   product: ProductCardModel;
@@ -83,7 +83,7 @@ export function ProductCard({
           </h3>
         </LocalizedLink>
 
-        <Price
+        <ProductPrice
           price={product.price}
           compareAtPrice={product.compareAtPrice}
           className="mt-2"
