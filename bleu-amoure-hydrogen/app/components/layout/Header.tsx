@@ -3,15 +3,14 @@
  * Minimal luxury · Transparent on hero · Mega menu
  */
 
-import { useState, useEffect, useRef, Suspense } from 'react';
-import { Link, useLocation, Await } from 'react-router';
-import { Search, Heart, ShoppingBag, Menu, ChevronDown, User } from 'lucide-react';
-import { useAside } from '../Aside';
-import { MOCK_HEADER, type HeaderData } from '~/data/mock-nav';
-import { cn } from '~/lib/utils';
-import type { CartApiQueryFragment } from 'storefrontapi.generated';
-import { useCart } from '../cart/CartContext';
+import { ChevronDown, Heart, Menu, Search, ShoppingBag, User } from 'lucide-react';
+import { useEffect, useRef, useState } from 'react';
+import { Link, useLocation } from 'react-router';
+import { MOCK_HEADER } from '~/data/mock-nav';
 import { getDisplayCartQuantity } from '~/lib/cart/cart.quantity';
+import { cn } from '~/lib/utils';
+import { useAside } from '../Aside';
+import { useCart } from '../cart/CartContext';
 
 interface HeaderProps {
   // cart: CartApiQueryFragment | null;

@@ -1,0 +1,518 @@
+/**
+ * BLEU AMOURE
+ * Global Tailwind CSS v4 Design System
+ *
+ * Structure:
+ * 1. Tailwind
+ * 2. Design tokens
+ * 3. Base styles
+ * 4. Utilities
+ * 5. Animations
+ * 6. Components
+ * 7. Accessibility / motion
+ * 8. Print
+ */
+
+ @import "tailwindcss";
+
+ /* ==========================================================================
+    1. ROOT / DESIGN TOKENS
+    ========================================================================== */
+ 
+ :root {
+   --background: #faf7f2;
+   --foreground: #1a1a1a;
+ }
+ 
+ /* ==========================================================================
+    2. TAILWIND THEME
+    ========================================================================== */
+ 
+ @theme {
+   /* ------------------------------------------------------------------------
+      Colors — Navy
+      ------------------------------------------------------------------------ */
+ 
+   --color-navy-950: #050a14;
+   --color-navy-900: #0a1628;
+   --color-navy-800: #0f2040;
+   --color-navy-700: #152b55;
+ 
+   /* ------------------------------------------------------------------------
+      Colors — Gold
+      ------------------------------------------------------------------------ */
+ 
+   --color-gold-800: #8b6914;
+   --color-gold-700: #a67c1a;
+   --color-gold-600: #b89429;
+   --color-gold-500: #c9a84c;
+   --color-gold-400: #d4b766;
+   --color-gold-300: #e2c97e;
+   --color-gold-200: #ecda9e;
+ 
+   /* ------------------------------------------------------------------------
+      Colors — Ivory
+      ------------------------------------------------------------------------ */
+ 
+   --color-ivory: #faf7f2;
+   --color-ivory-dark: #f5f2ed;
+ 
+   /* ------------------------------------------------------------------------
+      Colors — Neutrals
+      ------------------------------------------------------------------------ */
+ 
+   --color-ink: #1a1a1a;
+   --color-ink-soft: #4a4a4a;
+   --color-ink-muted: #8a8a8a;
+   --color-pearl: #e8e4db;
+ 
+   /* ------------------------------------------------------------------------
+      Fonts
+      ------------------------------------------------------------------------ */
+ 
+   --font-serif: "Cormorant Garamond", Georgia, serif;
+   --font-sans: "DM Sans", system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
+   --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+ 
+   /* ------------------------------------------------------------------------
+      Layout
+      ------------------------------------------------------------------------ */
+ 
+   --container-bleu: 1440px;
+ 
+   /* ------------------------------------------------------------------------
+      Shadows
+      ------------------------------------------------------------------------ */
+ 
+   --shadow-sm: 0 1px 2px 0 rgb(0 0 0 / 0.05);
+ 
+   --shadow-luxury:
+     0 4px 6px -1px rgb(10 22 40 / 0.08),
+     0 2px 4px -2px rgb(10 22 40 / 0.05),
+     0 20px 40px -8px rgb(10 22 40 / 0.1);
+ 
+   --shadow-gold-sm:
+     0 4px 20px rgb(201 168 76 / 0.2);
+ 
+   --shadow-gold:
+     0 8px 32px rgb(201 168 76 / 0.3);
+ 
+   /* ------------------------------------------------------------------------
+      Motion
+      ------------------------------------------------------------------------ */
+ 
+   --ease-luxury: cubic-bezier(0.16, 1, 0.3, 1);
+ 
+   --duration-normal: 300ms;
+   --duration-slow: 500ms;
+ }
+ 
+ /* ==========================================================================
+    3. BASE STYLES
+    ========================================================================== */
+ 
+ @layer base {
+   html {
+     scroll-behavior: smooth;
+   }
+ 
+   body {
+     background: var(--background);
+     color: var(--foreground);
+     font-family: var(--font-sans);
+     font-feature-settings:
+       "rlig" 1,
+       "calt" 1;
+     -webkit-font-smoothing: antialiased;
+     -moz-osx-font-smoothing: grayscale;
+   }
+ 
+   h1,
+   h2,
+   h3,
+   h4,
+   h5,
+   h6 {
+     font-family: var(--font-serif);
+   }
+ 
+   button {
+     cursor: pointer;
+   }
+ 
+   a {
+     text-decoration: none;
+   }
+ 
+   ::selection {
+     background: var(--color-gold-200);
+     color: var(--color-navy-900);
+   }
+ }
+ 
+ /* ==========================================================================
+    4. CUSTOM UTILITIES
+    ========================================================================== */
+ 
+ @layer utilities {
+   /* ------------------------------------------------------------------------
+      Container
+      ------------------------------------------------------------------------ */
+ 
+   .container-bleu {
+     width: 100%;
+     max-width: var(--container-bleu);
+     margin-inline: auto;
+     padding-inline: 1.5rem;
+   }
+ 
+   @media (min-width: 1024px) {
+     .container-bleu {
+       padding-inline: 3rem;
+     }
+   }
+ 
+   /* ------------------------------------------------------------------------
+      Eyebrow
+      ------------------------------------------------------------------------ */
+ 
+   .eyebrow {
+     font-family: var(--font-sans);
+     font-size: 0.625rem;
+     font-weight: 600;
+     line-height: 1;
+     letter-spacing: 0.2em;
+     text-transform: uppercase;
+   }
+ 
+   /* ------------------------------------------------------------------------
+      Gold Gradient Text
+      ------------------------------------------------------------------------ */
+ 
+   .text-gold-gradient {
+     background: linear-gradient(
+       to right,
+       var(--color-gold-500),
+       var(--color-gold-300),
+       var(--color-gold-500)
+     );
+     background-clip: text;
+     -webkit-background-clip: text;
+     color: transparent;
+   }
+ 
+   /* ------------------------------------------------------------------------
+      Scroll Snap
+      ------------------------------------------------------------------------ */
+ 
+   .snap-x {
+     scroll-snap-type: x mandatory;
+     -webkit-overflow-scrolling: touch;
+   }
+ 
+   .snap-start {
+     scroll-snap-align: start;
+   }
+ 
+   /* ------------------------------------------------------------------------
+      Hide Scrollbar
+      ------------------------------------------------------------------------ */
+ 
+   .scrollbar-hide {
+     -ms-overflow-style: none;
+     scrollbar-width: none;
+   }
+ 
+   .scrollbar-hide::-webkit-scrollbar {
+     display: none;
+   }
+ 
+   /* ------------------------------------------------------------------------
+      Navigation Underline
+      ------------------------------------------------------------------------ */
+ 
+   .nav-underline {
+     position: relative;
+   }
+ 
+   .nav-underline::after {
+     position: absolute;
+     content: "";
+     left: 50%;
+     bottom: 6px;
+     width: 0;
+     height: 1px;
+     opacity: 0.8;
+     transform: translateX(-50%);
+     background: linear-gradient(
+       to right,
+       transparent,
+       rgb(212 183 102 / 0.8),
+       transparent
+     );
+     transition:
+       width 350ms var(--ease-luxury),
+       opacity 350ms var(--ease-luxury);
+   }
+ 
+   .nav-underline:hover::after,
+   .nav-underline:focus-visible::after {
+     width: 100%;
+   }
+ 
+   /* ------------------------------------------------------------------------
+      Hero
+      ------------------------------------------------------------------------ */
+ 
+   .animate-hero-enter {
+     animation:
+       hero-enter 1s var(--ease-luxury) 150ms both;
+   }
+ 
+   .animate-scroll-cue {
+     animation: scroll-cue 2s ease-in-out infinite;
+   }
+ 
+   /* ------------------------------------------------------------------------
+      Animation Utilities
+      ------------------------------------------------------------------------ */
+ 
+   .animate-fade-in {
+     animation:
+       fade-in 600ms var(--ease-luxury) both;
+   }
+ 
+   .animate-fade-up {
+     animation:
+       fade-up 700ms var(--ease-luxury) both;
+   }
+ 
+   .animate-scale-in {
+     animation:
+       scale-in 300ms var(--ease-luxury) both;
+   }
+ 
+   .animate-slide-in-right {
+     animation:
+       slide-in-right 400ms var(--ease-luxury) both;
+   }
+ 
+   .animate-pulse-slow {
+     animation:
+       pulse-slow 3s cubic-bezier(0.4, 0, 0.6, 1) infinite;
+   }
+ }
+ 
+ /* ==========================================================================
+    5. ANIMATIONS
+    ========================================================================== */
+ 
+ /* --------------------------------------------------------------------------
+    Fade In
+    -------------------------------------------------------------------------- */
+ 
+ @keyframes fade-in {
+   from {
+     opacity: 0;
+   }
+ 
+   to {
+     opacity: 1;
+   }
+ }
+ 
+ /* --------------------------------------------------------------------------
+    Fade Up
+    -------------------------------------------------------------------------- */
+ 
+ @keyframes fade-up {
+   from {
+     opacity: 0;
+     transform: translateY(24px);
+   }
+ 
+   to {
+     opacity: 1;
+     transform: translateY(0);
+   }
+ }
+ 
+ /* --------------------------------------------------------------------------
+    Scale In
+    -------------------------------------------------------------------------- */
+ 
+ @keyframes scale-in {
+   from {
+     opacity: 0;
+     transform: scale(0.9);
+   }
+ 
+   to {
+     opacity: 1;
+     transform: scale(1);
+   }
+ }
+ 
+ /* --------------------------------------------------------------------------
+    Slide In Right
+    -------------------------------------------------------------------------- */
+ 
+ @keyframes slide-in-right {
+   from {
+     transform: translateX(100%);
+   }
+ 
+   to {
+     transform: translateX(0);
+   }
+ }
+ 
+ /* --------------------------------------------------------------------------
+    Slow Pulse
+    -------------------------------------------------------------------------- */
+ 
+ @keyframes pulse-slow {
+   0%,
+   100% {
+     opacity: 1;
+   }
+ 
+   50% {
+     opacity: 0.5;
+   }
+ }
+ 
+ /* --------------------------------------------------------------------------
+    Hero Enter
+    -------------------------------------------------------------------------- */
+ 
+ @keyframes hero-enter {
+   from {
+     opacity: 0;
+     transform: translateY(20px);
+   }
+ 
+   to {
+     opacity: 1;
+     transform: translateY(0);
+   }
+ }
+ 
+ /* --------------------------------------------------------------------------
+    Hero Scroll Cue
+    -------------------------------------------------------------------------- */
+ 
+ @keyframes scroll-cue {
+   0% {
+     opacity: 0;
+     transform: translateY(-100%);
+   }
+ 
+   30% {
+     opacity: 1;
+   }
+ 
+   70% {
+     opacity: 1;
+   }
+ 
+   100% {
+     opacity: 0;
+     transform: translateY(100%);
+   }
+ }
+ 
+ /* ==========================================================================
+    6. COMPONENT OVERRIDES
+    ========================================================================== */
+ 
+ @layer components {
+   /* ------------------------------------------------------------------------
+      Focus
+      ------------------------------------------------------------------------ */
+ 
+   *:focus-visible {
+     outline: none;
+     box-shadow:
+       0 0 0 2px var(--color-gold-500),
+       0 0 0 4px var(--color-ivory);
+   }
+ 
+   /* ------------------------------------------------------------------------
+      Luxury Button / Link Defaults
+      ------------------------------------------------------------------------ */
+ 
+   button,
+   a {
+     transition-timing-function: var(--ease-luxury);
+   }
+ }
+ 
+ /* ==========================================================================
+    7. ACCESSIBILITY / REDUCED MOTION
+    ========================================================================== */
+ 
+ @media (prefers-reduced-motion: reduce) {
+   html {
+     scroll-behavior: auto;
+   }
+ 
+   *,
+   *::before,
+   *::after {
+     animation-duration: 0.01ms !important;
+     animation-iteration-count: 1 !important;
+     transition-duration: 0.01ms !important;
+     scroll-behavior: auto !important;
+   }
+ }
+ 
+ /* ==========================================================================
+    8. PRINT
+    ========================================================================== */
+ 
+ @media print {
+   *,
+   *::before,
+   *::after {
+     background: transparent !important;
+     color: #000 !important;
+     box-shadow: none !important;
+     text-shadow: none !important;
+   }
+ 
+   a,
+   a:visited {
+     text-decoration: underline;
+   }
+ 
+   abbr[title]::after {
+     content: " (" attr(title) ")";
+   }
+ 
+   pre {
+     white-space: pre-wrap !important;
+   }
+ 
+   pre,
+   blockquote {
+     border: 1px solid #999;
+     page-break-inside: avoid;
+   }
+ 
+   img {
+     page-break-inside: avoid;
+   }
+ 
+   p,
+   h2,
+   h3 {
+     orphans: 3;
+     widows: 3;
+   }
+ 
+   h2,
+   h3 {
+     page-break-after: avoid;
+   }
+ }
