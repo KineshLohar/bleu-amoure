@@ -1,8 +1,7 @@
 "use client";
 
-import { useEffect, useState, type ReactNode } from "react";
-import Link from "next/link";
 import { ChevronDown, X } from "lucide-react";
+import { useEffect, useState, type ReactNode } from "react";
 
 import { SiteHeader } from "@/components/layout/SiteHeader";
 import {
@@ -11,6 +10,7 @@ import {
 } from "@/components/layout/navigation";
 import { cn } from "@/lib/utils";
 import { AnnouncementBar } from "./AnnouncementBar";
+import { LocalizedLink } from "@/lib/LocalizedLink";
 
 type Panel = "mobile-menu" | "search" | "cart" | null;
 
@@ -186,55 +186,55 @@ function MobileMenu({
 
         {collectionsOpen && (
           <div className="pb-3">
-            <Link
+            <LocalizedLink
               href="/collections/all"
               onClick={onNavigate}
               className="block bg-ivory-dark px-8 py-3 text-sm font-medium text-gold-700"
             >
               View all collections
-            </Link>
+            </LocalizedLink>
 
             {collectionNavigation.map((item) => (
-              <Link
+              <LocalizedLink
                 key={item.href}
                 href={item.href}
                 onClick={onNavigate}
                 className="block px-8 py-2.5 text-sm text-ink-soft transition-colors hover:bg-ivory-dark hover:text-navy-900"
               >
                 {item.label}
-              </Link>
+              </LocalizedLink>
             ))}
           </div>
         )}
       </div>
 
       {primaryNavigation.map((item) => (
-        <Link
+        <LocalizedLink
           key={item.href}
           href={item.href}
           onClick={onNavigate}
           className="block border-b border-pearl/50 px-6 py-4 text-sm font-medium uppercase tracking-wider text-navy-900"
         >
           {item.label}
-        </Link>
+        </LocalizedLink>
       ))}
 
       <div className="mt-5 border-t border-pearl/50 px-6 pt-4">
-        <Link
+        <LocalizedLink
           href={isAuthenticated ? "/account" : "/account/login"}
           onClick={onNavigate}
           className="block rounded-lg px-4 py-3 text-sm text-ink-soft hover:bg-ivory-dark hover:text-navy-900"
         >
           {isAuthenticated ? "My Account" : "Sign In"}
-        </Link>
+        </LocalizedLink>
 
-        <Link
+        <LocalizedLink
           href="/wishlist"
           onClick={onNavigate}
           className="block rounded-lg px-4 py-3 text-sm text-ink-soft hover:bg-ivory-dark hover:text-navy-900"
         >
           Wishlist
-        </Link>
+        </LocalizedLink>
       </div>
     </nav>
   );

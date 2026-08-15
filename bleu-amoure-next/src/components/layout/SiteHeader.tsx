@@ -1,8 +1,5 @@
 "use client";
 
-import Link from "next/link";
-import { useEffect, useRef, useState } from "react";
-import { usePathname } from "next/navigation";
 import {
   ChevronDown,
   Heart,
@@ -11,11 +8,14 @@ import {
   ShoppingBag,
   User,
 } from "lucide-react";
+import { usePathname } from "next/navigation";
+import { useEffect, useRef, useState } from "react";
 
 import {
   collectionNavigation,
   primaryNavigation,
 } from "@/components/layout/navigation";
+import { LocalizedLink } from "@/lib/LocalizedLink";
 import { cn } from "@/lib/utils";
 
 type SiteHeaderProps = {
@@ -92,7 +92,7 @@ export function SiteHeader({
           <Menu size={22} strokeWidth={1.5} />
         </button>
 
-        <Link
+        <LocalizedLink
           href="/"
           aria-label="Bleu Amoure home"
           className="flex shrink-0 items-baseline gap-1"
@@ -113,7 +113,7 @@ export function SiteHeader({
           >
             Amoure
           </span>
-        </Link>
+        </LocalizedLink>
 
         <nav
           aria-label="Primary navigation"
@@ -150,30 +150,30 @@ export function SiteHeader({
               <div className="absolute left-1/2 top-full mt-3 w-[480px] -translate-x-1/2 rounded-2xl border border-pearl bg-white p-6 shadow-luxury">
                 <div className="grid grid-cols-2 gap-2">
                   {collectionNavigation.map((item) => (
-                    <Link
+                    <LocalizedLink
                       key={item.href}
                       href={item.href}
                       className="rounded-lg px-4 py-3 text-sm font-medium text-ink transition-colors hover:bg-ivory-dark hover:text-gold-700"
                     >
                       {item.label}
-                    </Link>
+                    </LocalizedLink>
                   ))}
                 </div>
 
                 <div className="my-4 h-px bg-gradient-to-r from-transparent via-gold-500/30 to-transparent" />
 
-                <Link
+                <LocalizedLink
                   href="/collections/all"
                   className="text-xs font-medium uppercase tracking-wider text-gold-700 transition-colors hover:text-gold-500"
                 >
                   View all collections →
-                </Link>
+                </LocalizedLink>
               </div>
             )}
           </div>
 
           {primaryNavigation.map((item) => (
-            <Link
+            <LocalizedLink
               key={item.href}
               href={item.href}
               className={cn(
@@ -183,7 +183,7 @@ export function SiteHeader({
               )}
             >
               {item.label}
-            </Link>
+            </LocalizedLink>
           ))}
         </nav>
 
@@ -197,31 +197,31 @@ export function SiteHeader({
             <Search size={18} strokeWidth={1.6} />
           </button>
 
-          <Link
+          <LocalizedLink
             href="/wishlist"
             aria-label="Wishlist"
             className="hidden h-10 w-10 items-center justify-center rounded-lg transition-colors hover:text-gold-600 sm:flex"
           >
             <Heart size={18} strokeWidth={1.6} />
-          </Link>
+          </LocalizedLink>
 
-          <Link
+          <LocalizedLink
             href={isAuthenticated ? "/account" : "/account/login"}
             aria-label={isAuthenticated ? "My account" : "Sign in"}
             className="flex h-10 w-10 items-center justify-center rounded-lg transition-colors hover:text-gold-600"
           >
             <User size={18} strokeWidth={1.6} />
-          </Link>
+          </LocalizedLink>
 
           {isCartPage ? (
-            <Link
+            <LocalizedLink
               href="/cart"
               aria-label={`Cart with ${cartQuantity} items`}
               className="relative flex h-10 w-10 items-center justify-center rounded-lg transition-colors hover:text-gold-600"
             >
               <ShoppingBag size={19} strokeWidth={1.6} />
               <CartBadge quantity={cartQuantity} />
-            </Link>
+            </LocalizedLink>
           ) : (
             <button
               type="button"

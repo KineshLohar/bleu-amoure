@@ -1,10 +1,10 @@
 import Image from 'next/image';
-import Link from 'next/link';
 
-import {Price} from '@/components/ui/Price';
-import {cn} from '@/lib/utils';
+import { Price } from '@/components/ui/Price';
+import { cn } from '@/lib/utils';
 
-import type {ProductCardModel} from '../product-card.types';
+import { LocalizedLink } from '@/lib/LocalizedLink';
+import type { ProductCardModel } from '../product-card.types';
 
 type ProductCardProps = {
   product: ProductCardModel;
@@ -29,7 +29,7 @@ export function ProductCard({
         animation: 'cardEnter 0.7s cubic-bezier(0.16,1,0.3,1) both',
       }}
     >
-      <Link
+      <LocalizedLink
         href={`/products/${product.handle}`}
         aria-label={product.title}
         className="relative block overflow-hidden rounded-2xl bg-ivory-dark"
@@ -69,10 +69,10 @@ export function ProductCard({
             View Piece
           </span>
         </div>
-      </Link>
+      </LocalizedLink>
 
       <div className="mt-4 px-1">
-        <Link href={`/products/${product.handle}`} className="block">
+        <LocalizedLink href={`/products/${product.handle}`} className="block">
           <h3
             className={cn(
               'line-clamp-1 font-serif font-light text-navy-900 transition-colors duration-300 group-hover:text-gold-800',
@@ -81,7 +81,7 @@ export function ProductCard({
           >
             {product.title}
           </h3>
-        </Link>
+        </LocalizedLink>
 
         <Price
           price={product.price}

@@ -1,9 +1,9 @@
 "use client";
 
+import { LocalizedLink } from "@/lib/LocalizedLink";
 import { cn } from "@/lib/utils";
 import Image from "next/image";
-import Link from "next/link";
-import { useState, useEffect, useCallback, useRef } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 
 interface Slide {
   id: string;
@@ -266,7 +266,7 @@ export function HeroCarousel() {
                 isLeft ? "justify-start" : "justify-end",
               )}
             >
-              <Link
+              <LocalizedLink
                 href={slide.cta.href}
                 className="group inline-flex items-center gap-3 text-ivory font-sans transition-all duration-300"
                 style={{ fontSize: "0.75rem", letterSpacing: "0.14em" }}
@@ -290,7 +290,7 @@ export function HeroCarousel() {
                     strokeLinejoin="round"
                   />
                 </svg>
-              </Link>
+              </LocalizedLink>
             </div>
           </div>
         </div>

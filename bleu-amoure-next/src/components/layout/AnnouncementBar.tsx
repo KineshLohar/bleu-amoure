@@ -1,8 +1,8 @@
 'use client'
 
-import { useState, useEffect, useCallback } from "react";
+import { LocalizedLink } from "@/lib/LocalizedLink";
 import { ChevronRight } from "lucide-react";
-import Link from "next/link";
+import { useCallback, useEffect, useState } from "react";
 
 const MESSAGES = [
   { text: "Free shipping on orders above ₹999", href: null },
@@ -48,13 +48,13 @@ export function AnnouncementBar() {
         className="flex items-center gap-1.5 text-center"
       >
         {msg.href ? (
-          <Link
+          <LocalizedLink
             href={msg.href}
             className="text-gold-300 hover:text-gold-200 text-[10px] font-sans font-medium tracking-[0.12em] transition-colors flex items-center gap-1"
           >
             {msg.text}
             <ChevronRight size={11} />
-          </Link>
+          </LocalizedLink>
         ) : (
           <span className="text-gold-300 text-[10px] font-sans font-medium tracking-[0.12em]">
             {msg.text}

@@ -1,4 +1,4 @@
-import Link from "next/link";
+import { LocalizedLink } from "@/lib/LocalizedLink";
 import Image from "next/image";
 
 interface Category {
@@ -101,7 +101,7 @@ export function CategoryRail() {
             </h2>
           </div>
 
-          <Link
+          <LocalizedLink
             href="/collections/all"
             className="hidden md:flex items-center gap-3 group pb-1"
           >
@@ -130,7 +130,7 @@ export function CategoryRail() {
                 strokeLinejoin="round"
               />
             </svg>
-          </Link>
+          </LocalizedLink>
         </div>
       </div>
 
@@ -201,7 +201,7 @@ export function CategoryRail() {
 
         {/* Mobile view all */}
         <div className="text-center mt-8">
-          <Link
+          <LocalizedLink
             href="/collections/all"
             className="inline-flex items-center gap-3 group"
           >
@@ -215,7 +215,7 @@ export function CategoryRail() {
             >
               View All Categories
             </span>
-          </Link>
+          </LocalizedLink>
         </div>
       </div>
     </section>
@@ -234,7 +234,7 @@ function CategoryCell({
   priority?: boolean;
 }) {
   return (
-    <Link
+    <LocalizedLink
       href={category.href}
       style={style}
       className={`group relative overflow-hidden rounded-xl bg-navy-950 block ${className ?? ""}`}
@@ -311,6 +311,6 @@ function CategoryCell({
           </div>
         </div>
       </div>
-    </Link>
+    </LocalizedLink>
   );
 }

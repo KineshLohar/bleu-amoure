@@ -1,5 +1,5 @@
+import { LocalizedLink } from "@/lib/LocalizedLink";
 import { Mail } from "lucide-react";
-import Link from "next/link";
 import { NewsletterForm } from "./NewsletterForm";
 
 function PinterestIcon({ size = 16 }: { size?: number }) {
@@ -113,7 +113,7 @@ function FooterColumn({
       <ul className="space-y-2.5">
         {links.map((link) => (
           <li key={`${link.url}-${link.title}`}>
-            <Link
+            <LocalizedLink
               href={link.url}
               className="
                 block
@@ -126,7 +126,7 @@ function FooterColumn({
               "
             >
               {link.title}
-            </Link>
+            </LocalizedLink>
           </li>
         ))}
       </ul>
@@ -160,7 +160,7 @@ export function Footer() {
         >
           {/* Brand */}
           <div className="lg:col-span-2">
-            <Link
+            <LocalizedLink
               href="/"
               aria-label="Bleu Amoure — Home"
               className="group inline-block mb-4"
@@ -172,7 +172,7 @@ export function Footer() {
               <span className="ml-1 font-serif text-2xl font-light text-gold-400 transition-colors duration-300 group-hover:text-gold-300">
                 Amoure
               </span>
-            </Link>
+            </LocalizedLink>
 
             <p className="mb-6 max-w-[220px] font-sans text-sm italic leading-relaxed text-ivory/60">
               Where Every Gem Tells a Blue Love Story.
@@ -273,12 +273,12 @@ export function Footer() {
                 { title: "Refunds", url: "/policies/returns" },
               ].map((link) => (
                 <li key={link.url}>
-                  <Link
+                  <LocalizedLink
                     href={link.url}
                     className="font-sans transition-colors hover:text-ivory"
                   >
                     {link.title}
-                  </Link>
+                  </LocalizedLink>
                 </li>
               ))}
             </ul>

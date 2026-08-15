@@ -1,5 +1,5 @@
+import { LocalizedLink } from "@/lib/LocalizedLink";
 import Image from "next/image";
-import Link from "next/link";
 
 // ─────────────────────────────────────────────────────────────────────────────
 // Types
@@ -468,7 +468,7 @@ export default function AboutPage() {
           </p>
 
           <div className="flex flex-col items-center justify-center gap-6 sm:flex-row">
-            <Link
+            <LocalizedLink
               href="/collections/all"
               className="group inline-flex items-center gap-3"
             >
@@ -492,16 +492,16 @@ export default function AboutPage() {
                   strokeLinejoin="round"
                 />
               </svg>
-            </Link>
+            </LocalizedLink>
 
             <span className="hidden text-pearl sm:block">·</span>
 
-            <Link
+            <LocalizedLink
               href="/gifting"
               className="font-sans text-[0.75rem] uppercase tracking-[0.14em] text-ink-muted transition-colors hover:text-gold-700"
             >
               Gifting Guide
-            </Link>
+            </LocalizedLink>
           </div>
         </div>
       </section>

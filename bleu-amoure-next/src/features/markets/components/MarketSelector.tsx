@@ -8,6 +8,7 @@ import {
 import type {
   SupportedCountryCode,
 } from '@/features/markets/market.types';
+import { setMarket } from '../market.action';
 
 type MarketSelectorProps = {
   activeCountryCode: SupportedCountryCode;
@@ -20,23 +21,18 @@ export function MarketSelector({
   const [selectedCountry, setSelectedCountry] =
     useState<SupportedCountryCode>(activeCountryCode);
 
-  function changeMarket(countryCode: SupportedCountryCode) {
-    setSelectedCountry(countryCode);
-
-    startTransition(async () => {
-      const response = await fetch('/api/markets', {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-        },
-        body: JSON.stringify({countryCode}),
-      });
-
-      if (response.ok) {
-        window.location.reload();
-      }
-    });
-  }
+    function changeMarket(countryCode: SupportedCountryCode) { 
+      setSelectedCountry(countryCode); 
+      startTransition(async () => { 
+        try {
+          await setMarket(countryCode);
+          window.location.reload(); // Or router.refresh() from next/navigation
+        } catch (error) {
+          console.error("Failed to change market", error);
+          setSelectedCountry(activeCountryCode); // Revert on failure
+        }
+      }); 
+    } 
 
   return (
     <select
