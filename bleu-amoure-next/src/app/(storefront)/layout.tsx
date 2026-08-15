@@ -1,6 +1,7 @@
 import { type ReactNode } from "react";
 
 import { StorefrontChrome } from "@/components/layout/StorefrontChrome";
+import { Footer } from "@/components/layout/SiteFooter";
 
 export default async function StorefrontLayout({
   children,
@@ -20,6 +21,7 @@ export default async function StorefrontLayout({
       }
     >
       {children}
+      <Footer />
     </StorefrontChrome>
   );
 }
