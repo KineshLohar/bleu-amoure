@@ -1,63 +1,56 @@
 import "server-only";
 
-import { storefrontClient } from "@/lib/shopify/storefront-client.server";
+import { storefrontClient } from "./storefront-client.server";
 import { getMarket } from "@/features/markets/market-cookie.server";
 import { DEFAULT_MARKET } from "@/features/markets/supported-markets";
 
-type ShopifyGraphQLError = {
-  message: string;
-  path?: string[];
-};
+type StorefrontVariables = Record<string, unknown>;
 
-type ShopifyResponse<TData> = {
-  data?: TData;
-  errors?: ShopifyGraphQLError[];
-};
+export class StorefrontApiError extends Error {
+  constructor(
+    message: string,
+    public readonly details?: {
+      networkStatusCode?: number;
+      graphQLErrors?: unknown;
+    },
+  ) {
+    super(message);
+    this.name = "StorefrontApiError";
+  }
+}
 
 export async function storefrontQuery<TData>(
   query: string,
-  variables?: Record<string, unknown>,
-  options?: {
-    revalidate?: number;
-  },
+  variables: StorefrontVariables = {},
 ): Promise<TData> {
-  // 1. Fetch current market context implicitly from the session cookies
   const currentMarket = await getMarket();
 
-  // 2. Mix explicit localization variables into the base object
-  const localizedVariables = {
-    ...variables,
-    country: currentMarket.countryCode || DEFAULT_MARKET.countryCode, // Maps to $country in your @inContext queries
-    language: currentMarket.languageCode || DEFAULT_MARKET.languageCode, // Maps to $language in your @inContext queries
-  };
+  const country = currentMarket.countryCode ?? DEFAULT_MARKET.countryCode;
 
-  const response = await fetch(storefrontClient.getStorefrontApiUrl(), {
-    method: "POST",
-    headers: storefrontClient.getPrivateTokenHeaders(),
-    body: JSON.stringify({
-      query,
-      variables: localizedVariables,
-    }),
-    next: {
-      revalidate: options?.revalidate ?? 300,
+  const language = currentMarket.languageCode ?? DEFAULT_MARKET.languageCode;
+
+  const response = await storefrontClient.request<TData>(query, {
+    variables: {
+      ...variables,
+      country,
+      language,
     },
   });
 
-  if (!response.ok) {
-    throw new Error(
-      `Shopify Storefront API request failed: ${response.status}`,
+  if (response.errors) {
+    throw new StorefrontApiError(
+      response.errors.message ?? "Shopify Storefront API request failed.",
+      {
+        networkStatusCode: response.errors.networkStatusCode,
+
+        graphQLErrors: response.errors.graphQLErrors,
+      },
     );
   }
 
-  const result = (await response.json()) as ShopifyResponse<TData>;
-
-  if (result.errors?.length) {
-    throw new Error(result.errors.map((error) => error.message).join(", "));
+  if (!response.data) {
+    throw new StorefrontApiError("Shopify Storefront API returned no data.");
   }
 
-  if (!result.data) {
-    throw new Error("Shopify Storefront API returned no data");
-  }
-
-  return result.data;
+  return response.data;
 }

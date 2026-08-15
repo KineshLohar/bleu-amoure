@@ -1,12 +1,23 @@
-import type {ImageModel} from '@/features/shared/image.types';
-import type {Money} from '@/features/shared/money.types';
-
 export type ProductCardModel = {
   id: string;
   handle: string;
   title: string;
   availableForSale: boolean;
-  image: ImageModel | null;
-  price: Money;
-  compareAtPrice: Money | null;
+
+  image: {
+    url: string;
+    altText: string | null;
+    width: number | null;
+    height: number | null;
+  } | null;
+
+  price: {
+    amount: string;
+    currencyCode: string;
+  };
+
+  compareAtPrice: {
+    amount: string;
+    currencyCode: string;
+  } | null;
 };
