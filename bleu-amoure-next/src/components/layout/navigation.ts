@@ -4,12 +4,14 @@ export type NavigationItem = {
 };
 
 export const collectionNavigation: NavigationItem[] = [
-  { label: "Earrings", href: "/collections/earrings" },
-  { label: "Necklaces", href: "/collections/necklaces" },
-  { label: "Rings", href: "/collections/rings" },
-  { label: "Bracelets", href: "/collections/bracelets" },
-  { label: "Bridal", href: "/collections/bridal" },
-  { label: "Gift Sets", href: "/collections/gift-sets" },
+  { label: "Kundan", href: "/collections/kundan" },
+  { label: "Polki", href: "/collections/polki" },
+  { label: "Temple", href: "/collections/temple" },
+  { label: "Navratna", href: "/collections/navratne" },
+  { label: "Silver", href: "/collections/silver" },
+  { label: "Modern", href: "/collections/modern" },
+  { label: "Ethnic Bridal", href: "/collections/ethnic-bridal" },
+  { label: "Rajasthani", href: "/collections/rajasthani" },
 ];
 
 export const primaryNavigation: NavigationItem[] = [
