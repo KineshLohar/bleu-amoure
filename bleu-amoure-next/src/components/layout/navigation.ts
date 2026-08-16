@@ -13,7 +13,7 @@ export const collectionNavigation: NavigationItem[] = [
 ];
 
 export const primaryNavigation: NavigationItem[] = [
-  { label: "New Arrivals", href: "/collection/all?sort=newest" },
+  { label: "New Arrivals", href: "/collections/all?sort=newest" },
   { label: "Gifting", href: "/gifting" },
   { label: "Journal", href: "/journal" },
   { label: "About", href: "/about" },

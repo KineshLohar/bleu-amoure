@@ -2,7 +2,10 @@ import { ApiType, shopifyApiProject } from "@shopify/api-codegen-preset";
 
 export default {
   schema: "https://shopify.dev/storefront-graphql-direct-proxy",
-  documents: ["./src/**/*.{ts,tsx}", "!./node_modules/**"],
+  documents: [
+    "./src/**/*.{ts,tsx}", 
+    "!./node_modules/**"
+  ],
   projects: {
     default: shopifyApiProject({
       apiType: ApiType.Storefront,

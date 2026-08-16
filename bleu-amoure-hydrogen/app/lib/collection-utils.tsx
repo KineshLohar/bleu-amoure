@@ -1,24 +1,12 @@
-/**
- * SHARED COLLECTION UTILITIES — Bleu Amoure
- * Pagination component + URL read/write helpers
- * Used by both /collections/all and /collections/$handle
- */
 
 import {cn} from '~/lib/utils';
 import type {FilterState} from '~/data/mock-products';
 import type { CollectionListingFilters } from './product/product.types';
 import { Link } from 'react-router';
 
-// ── Constants ─────────────────────────────────────────────────────────────────
-
 export const PAGE_SIZE = 10;
 
-// ── URL helpers ───────────────────────────────────────────────────────────────
 
-/**
- * Read FilterState from URLSearchParams.
- * `lockedCollection` — when set (handle page), always forces collections: [handle]
- */
 export function readFiltersFromUrl(
   sp: URLSearchParams,
   lockedCollection?: string,
@@ -34,10 +22,6 @@ export function readFiltersFromUrl(
   };
 }
 
-/**
- * Serialise FilterState back to URLSearchParams record.
- * Omits defaults to keep URLs clean and shareable.
- */
 export function filtersToParams(
   f: FilterState,
   page: number,
@@ -51,15 +35,12 @@ export function filtersToParams(
   if (f.sort !== 'featured')   p.sort       = f.sort;
   if (page > 1)                p.page       = String(page);
 
-  // Only write collections on /all page (handle page locks it via the route itself)
   if (!lockedCollection && f.collections.length > 0) {
     p.collection = f.collections;         // array → multiple ?collection= params
   }
 
   return p;
 }
-
-// ── Pagination ────────────────────────────────────────────────────────────────
 
 interface PaginationProps {
   current: number;
