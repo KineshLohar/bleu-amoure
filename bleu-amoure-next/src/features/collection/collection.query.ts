@@ -69,6 +69,20 @@ export const COLLECTION_PRODUCTS_QUERY = `#graphql
         description
       }
 
+      philosophy: metafield(
+        namespace: "custom"
+        key: "philosophy"
+      ) {
+        value
+      }
+
+      subtitle: metafield(
+        namespace: "custom"
+        key: "subtitle"
+      ) {
+        value
+      }
+
       products(
         filters: $filters
         sortKey: $sortKey
