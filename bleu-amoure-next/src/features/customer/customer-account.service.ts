@@ -123,7 +123,7 @@ type CustomerMarketingResponse = {
 };
 
 
-function getSessionOrThrow() {
+export function getSessionOrThrow() {
   return getAuthenticatedSession().then((session) => {
     if (!session) {
       throw new Error("CUSTOMER_NOT_AUTHENTICATED");
