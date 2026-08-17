@@ -1,44 +1,24 @@
 import { NextResponse } from "next/server";
 
-import {
-  updateCustomerProfile,
-} from "@/features/customer/customer-account.service";
+import { updateCustomerProfile } from "@/features/customer/customer-account.service";
 
-export async function PUT(
-  request: Request,
-) {
+export async function PUT(request: Request) {
   try {
-    const body =
-      await request.json();
+    const body = await request.json();
 
     const firstName =
-      typeof body.firstName ===
-      "string"
-        ? body.firstName.trim()
-        : "";
+      typeof body.firstName === "string" ? body.firstName.trim() : "";
 
     const lastName =
-      typeof body.lastName ===
-      "string"
-        ? body.lastName.trim()
-        : "";
+      typeof body.lastName === "string" ? body.lastName.trim() : "";
 
-    const acceptsMarketing =
-      body.acceptsMarketing ===
-      true;
+    const acceptsMarketing = body.acceptsMarketing === true;
 
-    /* ---------------------------------------------------------------------- */
-    /* Validation                                                             */
-    /* ---------------------------------------------------------------------- */
-
-    if (
-      firstName.length < 2
-    ) {
+    if (firstName.length < 2) {
       return NextResponse.json(
         {
           success: false,
-          error:
-            "First name must be at least 2 characters.",
+          error: "First name must be at least 2 characters.",
           customer: null,
         },
         {
@@ -47,14 +27,11 @@ export async function PUT(
       );
     }
 
-    if (
-      lastName.length < 2
-    ) {
+    if (lastName.length < 2) {
       return NextResponse.json(
         {
           success: false,
-          error:
-            "Last name must be at least 2 characters.",
+          error: "Last name must be at least 2 characters.",
           customer: null,
         },
         {
@@ -67,12 +44,11 @@ export async function PUT(
     /* Update Shopify customer                                                */
     /* ---------------------------------------------------------------------- */
 
-    const customer =
-      await updateCustomerProfile({
-        firstName,
-        lastName,
-        acceptsMarketing,
-      });
+    const customer = await updateCustomerProfile({
+      firstName,
+      lastName,
+      acceptsMarketing,
+    });
 
     return NextResponse.json(
       {
@@ -83,16 +59,12 @@ export async function PUT(
       {
         status: 200,
         headers: {
-          "Cache-Control":
-            "no-store",
+          "Cache-Control": "no-store",
         },
       },
     );
   } catch (error) {
-    console.error(
-      "[PUT /api/customer/profile]",
-      error,
-    );
+    console.error("[PUT /api/customer/profile]", error);
 
     /* ---------------------------------------------------------------------- */
     /* Authentication                                                         */
@@ -100,14 +72,12 @@ export async function PUT(
 
     if (
       error instanceof Error &&
-      error.message ===
-        "CUSTOMER_NOT_AUTHENTICATED"
+      error.message === "CUSTOMER_NOT_AUTHENTICATED"
     ) {
       return NextResponse.json(
         {
           success: false,
-          error:
-            "You must be signed in to update your profile.",
+          error: "You must be signed in to update your profile.",
           customer: null,
         },
         {
@@ -124,9 +94,7 @@ export async function PUT(
       {
         success: false,
         error:
-          error instanceof Error
-            ? error.message
-            : "Profile update failed.",
+          error instanceof Error ? error.message : "Profile update failed.",
         customer: null,
       },
       {

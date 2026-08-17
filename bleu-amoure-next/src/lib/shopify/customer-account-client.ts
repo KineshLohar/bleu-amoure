@@ -302,14 +302,6 @@ export async function customerAccountQuery<T>(
           "Content-Type":
             "application/json",
 
-          /*
-           * IMPORTANT:
-           * Customer Account API expects
-           * the OAuth access token directly.
-           *
-           * Do NOT use:
-           * Authorization: Bearer ${accessToken}
-           */
           Authorization:
             accessToken,
         },

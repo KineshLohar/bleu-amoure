@@ -20,7 +20,7 @@ import {
   
     return (
       <main className="min-h-full">
-        <div className="px-6 lg:px-10 pt-8 lg:pt-10">
+        <div className="px-6 lg:px-10 pt-8 ">
           <div className="max-w-3xl">
             <p
               className="font-sans text-gold-700 uppercase"
@@ -45,7 +45,7 @@ import {
               Profile
             </h1>
   
-            <p className="mt-3 font-sans text-ink-muted">
+            <p className="font-sans text-ink-muted">
               Manage your personal
               information and
               communication preferences.

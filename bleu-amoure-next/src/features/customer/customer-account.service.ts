@@ -4,9 +4,6 @@ import { getAuthenticatedSession } from "./account-session";
 
 import type { CustomerProfile } from "./customer.types";
 
-/* -------------------------------------------------------------------------- */
-/* Queries                                                                     */
-/* -------------------------------------------------------------------------- */
 
 const CUSTOMER_PROFILE_QUERY = `
   query CustomerProfile {
@@ -48,10 +45,6 @@ const CUSTOMER_UPDATE_MUTATION = `
         emailAddress {
           emailAddress
           marketingState
-        }
-
-        phoneNumber {
-          phoneNumber
         }
       }
 
@@ -195,6 +188,26 @@ export async function getCustomerProfile(): Promise<CustomerProfile> {
   return data.customer;
 }
 
+export async function getCustomerProfileSafe(): Promise<CustomerProfile | null> {
+  try {
+    return await getCustomerProfile();
+  } catch (error) {
+    if (
+      error instanceof Error &&
+      (
+        error.message === "CUSTOMER_NOT_AUTHENTICATED" ||
+        error.message.includes("401") ||
+        error.message.includes("invalid") ||
+        error.message.includes("revoked")
+      )
+    ) {
+      return null;
+    }
+
+    throw error;
+  }
+}
+
 /* -------------------------------------------------------------------------- */
 /* Update personal information                                                 */
 /* -------------------------------------------------------------------------- */
@@ -212,8 +225,7 @@ async function updateCustomerPersonalInformation(
     {
       input: {
         firstName: input.firstName,
-
-        lastName: input.lastName,
+        lastName: input.lastName
       },
     },
   );
@@ -283,7 +295,6 @@ export async function updateCustomerProfile(input: {
 
   await updateCustomerPersonalInformation(session.accessToken, {
     firstName: input.firstName,
-
     lastName: input.lastName,
   });
 

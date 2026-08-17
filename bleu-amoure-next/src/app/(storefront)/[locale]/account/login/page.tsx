@@ -1,6 +1,20 @@
+import { getCustomerProfileSafe } from "@/features/customer/customer-account.service";
 import Link from "next/link";
+import { redirect } from "next/navigation";
 
-export default function AccountLoginPage() {
+export default async function AccountLoginPage({
+  params,
+}: {
+  params: Promise<{ locale: string }>;
+}) {
+  const { locale } = await params;
+
+const customer = await getCustomerProfileSafe();
+
+if (customer) {
+  redirect(`/${locale}/account/profile`);
+}
+
   return (
     <main className="min-h-[70vh] bg-ivory flex items-center justify-center px-6 py-20">
       <div className="w-full max-w-md text-center">
@@ -19,18 +33,15 @@ export default function AccountLoginPage() {
         <h1
           className="font-serif text-navy-900 font-light"
           style={{
-            fontSize:
-              "clamp(2rem, 5vw, 3rem)",
+            fontSize: "clamp(2rem, 5vw, 3rem)",
           }}
         >
           Welcome back
         </h1>
 
         <p className="mt-4 text-ink-soft font-sans leading-relaxed">
-          Sign in to view your orders,
-          manage your account and keep
-          your Bleu Amoure experience
-          connected.
+          Sign in to view your orders, manage your account and keep your Bleu
+          Amoure experience connected.
         </p>
 
         <a
