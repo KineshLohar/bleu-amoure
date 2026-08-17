@@ -1,21 +1,14 @@
-import Link from "next/link";
+import { LocalizedLink } from "@/lib/LocalizedLink";
 
 type EmptyStateProps = {
   clearUrl?: string;
 };
 
-export function EmptyState({
-  clearUrl = "/collections/all",
-}: EmptyStateProps) {
+export function EmptyState({ clearUrl = "/collections/all" }: EmptyStateProps) {
   return (
     <div className="flex flex-col items-center justify-center py-36 text-center">
       <div className="mb-8 opacity-10">
-        <svg
-          width="56"
-          height="56"
-          viewBox="0 0 56 56"
-          fill="none"
-        >
+        <svg width="56" height="56" viewBox="0 0 56 56" fill="none">
           <path
             d="M28 4L33 20H50L36.5 30L42 46L28 37L14 46L19.5 30L6 20H23L28 4Z"
             stroke="#0A1628"
@@ -27,19 +20,19 @@ export function EmptyState({
 
       <h3
         className="mb-3 font-serif font-light text-navy-900"
-        style={{fontSize: "1.875rem"}}
+        style={{ fontSize: "1.875rem" }}
       >
         No pieces found.
       </h3>
 
       <p
         className="mb-8 font-sans text-ink-muted"
-        style={{fontSize: "0.9rem"}}
+        style={{ fontSize: "0.9rem" }}
       >
         Try a different filter or browse the full collection.
       </p>
 
-      <Link
+      <LocalizedLink
         href={clearUrl}
         prefetch
         className="border-b border-gold-500/40 pb-px font-sans text-gold-700 transition-all hover:border-gold-500 hover:text-gold-600"
@@ -50,7 +43,7 @@ export function EmptyState({
         }}
       >
         Clear All Filters
-      </Link>
+      </LocalizedLink>
     </div>
   );
 }

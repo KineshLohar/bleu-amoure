@@ -1,7 +1,6 @@
 "use client";
 
 import { ChevronDown, SlidersHorizontal } from "lucide-react";
-import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 
 import { cn } from "@/lib/utils";
@@ -11,6 +10,7 @@ import type {
   CollectionSortOption,
 } from "../collection.types";
 import { buildCollectionUrl } from "../collection.action";
+import { LocalizedLink } from "@/lib/LocalizedLink";
 
 const SORT_OPTIONS = [
   { id: "featured", label: "Featured" },
@@ -73,7 +73,7 @@ const LABELS: Record<string, string> = {
 
 function Pill({ label, href }: { label: string; href: string }) {
   return (
-    <Link
+    <LocalizedLink
       href={href}
       prefetch
       scroll={false}
@@ -99,7 +99,7 @@ function Pill({ label, href }: { label: string; href: string }) {
           />
         </svg>
       </div>
-    </Link>
+    </LocalizedLink>
   );
 }
 
@@ -161,7 +161,7 @@ function SortDropdown({
       {open && (
         <div className="absolute right-0 top-full z-50 mt-1 w-52 overflow-hidden rounded-xl border border-pearl bg-white py-1.5 shadow-luxury">
           {SORT_OPTIONS.map((option) => (
-            <Link
+            <LocalizedLink
               key={option.id}
               href={buildCollectionUrl(pathname, filters, {
                 sort: option.id,
@@ -180,7 +180,7 @@ function SortDropdown({
               style={{ fontSize: "0.8125rem" }}
             >
               {option.label}
-            </Link>
+            </LocalizedLink>
           ))}
         </div>
       )}

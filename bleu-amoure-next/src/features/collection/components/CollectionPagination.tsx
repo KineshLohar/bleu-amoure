@@ -1,6 +1,5 @@
-import Link from "next/link";
-
-import {cn} from "@/lib/utils";
+import { LocalizedLink } from "@/lib/LocalizedLink";
+import { cn } from "@/lib/utils";
 
 type CollectionPaginationProps = {
   previousUrl: string | null;
@@ -17,7 +16,7 @@ export function CollectionPagination({
 
   return (
     <div className="mt-16 flex items-center justify-end gap-3 border-t border-pearl pt-10">
-      <Link
+      <LocalizedLink
         href={previousUrl ?? "#"}
         scroll={false}
         aria-disabled={!previousUrl}
@@ -43,11 +42,10 @@ export function CollectionPagination({
             strokeLinejoin="round"
           />
         </svg>
-
         Previous
-      </Link>
+      </LocalizedLink>
 
-      <Link
+      <LocalizedLink
         href={nextUrl ?? "#"}
         scroll={false}
         aria-disabled={!nextUrl}
@@ -65,7 +63,6 @@ export function CollectionPagination({
         }}
       >
         Next
-
         <svg width="14" height="8" viewBox="0 0 14 8" fill="none">
           <path
             d="M0 4H12M8.5 1L13 4L8.5 7"
@@ -75,7 +72,7 @@ export function CollectionPagination({
             strokeLinejoin="round"
           />
         </svg>
-      </Link>
+      </LocalizedLink>
     </div>
   );
 }

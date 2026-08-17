@@ -1,74 +1,74 @@
 "use client";
 
-import {ChevronDown, X} from "lucide-react";
-import Link from "next/link";
-import {useState} from "react";
+import { ChevronDown, X } from "lucide-react";
+import { useState } from "react";
 
-import {cn} from "@/lib/utils";
+import { cn } from "@/lib/utils";
 
-import type {CollectionListingFilters} from "../collection.types";
+import { LocalizedLink } from "@/lib/LocalizedLink";
 import { buildCollectionUrl } from "../collection.action";
+import type { CollectionListingFilters } from "../collection.types";
 
 const CATEGORIES = [
-  {id: "earrings", label: "Earrings"},
-  {id: "necklace", label: "Necklace"},
-  {id: "choker", label: "Choker"},
-  {id: "pendant", label: "Pendant"},
-  {id: "ring", label: "Ring"},
-  {id: "bracelet", label: "Bracelet"},
-  {id: "set", label: "Jewellery Set"},
-  {id: "maang-tikka", label: "Maang Tikka"},
-  {id: "matha-patti", label: "Matha Patti"},
-  {id: "nose-ring", label: "Nose Ring"},
-  {id: "anklet", label: "Anklet"},
+  { id: "earrings", label: "Earrings" },
+  { id: "necklace", label: "Necklace" },
+  { id: "choker", label: "Choker" },
+  { id: "pendant", label: "Pendant" },
+  { id: "ring", label: "Ring" },
+  { id: "bracelet", label: "Bracelet" },
+  { id: "set", label: "Jewellery Set" },
+  { id: "maang-tikka", label: "Maang Tikka" },
+  { id: "matha-patti", label: "Matha Patti" },
+  { id: "nose-ring", label: "Nose Ring" },
+  { id: "anklet", label: "Anklet" },
 ];
 
 const TYPES = [
-  {id: "kundan", label: "Kundan"},
-  {id: "polki", label: "Polki"},
-  {id: "temple", label: "Temple"},
-  {id: "navratna", label: "Navratna"},
-  {id: "silver", label: "Silver"},
-  {id: "modern", label: "Modern"},
-  {id: "meenakari", label: "Meenakari"},
-  {id: "pearl", label: "Pearl"},
+  { id: "kundan", label: "Kundan" },
+  { id: "polki", label: "Polki" },
+  { id: "temple", label: "Temple" },
+  { id: "navratna", label: "Navratna" },
+  { id: "silver", label: "Silver" },
+  { id: "modern", label: "Modern" },
+  { id: "meenakari", label: "Meenakari" },
+  { id: "pearl", label: "Pearl" },
 ];
 
 const REGIONS = [
-  {id: "rajasthani", label: "Rajasthani"},
-  {id: "jodhpuri", label: "Jodhpuri"},
-  {id: "jaipuri", label: "Jaipuri"},
-  {id: "udaipuri", label: "Udaipuri"},
-  {id: "kashmiri", label: "Kashmiri"},
-  {id: "maharashtrian", label: "Maharashtrian"},
-  {id: "mughal", label: "Mughal"},
-  {id: "south-indian", label: "South Indian"},
+  { id: "rajasthani", label: "Rajasthani" },
+  { id: "jodhpuri", label: "Jodhpuri" },
+  { id: "jaipuri", label: "Jaipuri" },
+  { id: "udaipuri", label: "Udaipuri" },
+  { id: "kashmiri", label: "Kashmiri" },
+  { id: "maharashtrian", label: "Maharashtrian" },
+  { id: "mughal", label: "Mughal" },
+  { id: "south-indian", label: "South Indian" },
 ];
 
 const THEMES = [
-  {id: "royal", label: "Royal"},
-  {id: "heritage", label: "Heritage"},
-  {id: "bridal", label: "Bridal"},
-  {id: "modern", label: "Modern"},
-  {id: "ethnic", label: "Ethnic"},
-  {id: "festive", label: "Festive"},
-  {id: "minimal", label: "Minimal"},
-  {id: "statement", label: "Statement"},
+  { id: "royal", label: "Royal" },
+  { id: "heritage", label: "Heritage" },
+  { id: "bridal", label: "Bridal" },
+  { id: "modern", label: "Modern" },
+  { id: "ethnic", label: "Ethnic" },
+  { id: "festive", label: "Festive" },
+  { id: "minimal", label: "Minimal" },
+  { id: "statement", label: "Statement" },
 ];
 
 const MATERIALS = [
-  {id: "imitation", label: "Imitation"},
-  {id: "silver", label: "Silver"},
-  {id: "gold-plated", label: "Gold Plated"},
-  {id: "oxidised", label: "Oxidised"},
-  {id: "rose-gold", label: "Rose Gold"},
-  {id: "rhodium", label: "Rhodium"},
+  { id: "imitation", label: "Imitation" },
+  { id: "silver", label: "Silver" },
+  { id: "gold-plated", label: "Gold Plated" },
+  { id: "oxidised", label: "Oxidised" },
+  { id: "rose-gold", label: "Rose Gold" },
+  { id: "rhodium", label: "Rhodium" },
 ];
 
 const SPECIALS = [
-  {id: "bestseller", label: "Best Sellers"},
-  {id: "sale", label: "On Sale"},
-  {id: "exclusive", label: "Exclusive"},
+  { id: "bestseller", label: "Best Sellers" },
+  { id: "sale", label: "On Sale" },
+  { id: "exclusive", label: "Exclusive" },
 ];
 
 type FilterKey =
@@ -154,7 +154,7 @@ function MultiSelectGroup({
   filters,
   pathname,
 }: {
-  items: {id: string; label: string}[];
+  items: { id: string; label: string }[];
   selected: string[];
   filterKey: FilterKey;
   filters: CollectionListingFilters;
@@ -172,7 +172,7 @@ function MultiSelectGroup({
         });
 
         return (
-          <Link
+          <LocalizedLink
             key={item.id}
             href={href}
             prefetch
@@ -184,17 +184,12 @@ function MultiSelectGroup({
                 : "text-ink-soft hover:bg-navy-900/4 hover:text-navy-900",
             )}
           >
-            <span
-              className="font-sans"
-              style={{fontSize: "0.8125rem"}}
-            >
+            <span className="font-sans" style={{ fontSize: "0.8125rem" }}>
               {item.label}
             </span>
 
-            {active && (
-              <div className="h-1.5 w-1.5 rounded-full bg-gold-400" />
-            )}
-          </Link>
+            {active && <div className="h-1.5 w-1.5 rounded-full bg-gold-400" />}
+          </LocalizedLink>
         );
       })}
     </div>
@@ -242,7 +237,7 @@ function SidebarBody({
         </span>
 
         <div className="flex items-center gap-3">
-          <Link
+          <LocalizedLink
             href={clearUrl}
             prefetch
             scroll={false}
@@ -254,7 +249,7 @@ function SidebarBody({
             }}
           >
             Clear all
-          </Link>
+          </LocalizedLink>
 
           {onClose && (
             <button
@@ -332,7 +327,7 @@ function SidebarBody({
         </FilterSection>
 
         <FilterSection title="Availability">
-          <Link
+          <LocalizedLink
             href={buildCollectionUrl(pathname, filters, {
               available: filters.available === true ? null : true,
               after: null,
@@ -347,17 +342,14 @@ function SidebarBody({
                 : "text-ink-soft hover:bg-navy-900/4 hover:text-navy-900",
             )}
           >
-            <span
-              className="font-sans"
-              style={{fontSize: "0.8125rem"}}
-            >
+            <span className="font-sans" style={{ fontSize: "0.8125rem" }}>
               Available Now
             </span>
 
             {filters.available === true && (
               <div className="h-1.5 w-1.5 rounded-full bg-gold-400" />
             )}
-          </Link>
+          </LocalizedLink>
         </FilterSection>
 
         <FilterSection title="Price">
@@ -389,7 +381,7 @@ function SidebarBody({
                 filters.maxPrice === range.max;
 
               return (
-                <Link
+                <LocalizedLink
                   key={range.label}
                   href={buildCollectionUrl(pathname, filters, {
                     minPrice: range.min,
@@ -406,17 +398,14 @@ function SidebarBody({
                       : "text-ink-soft hover:bg-navy-900/4 hover:text-navy-900",
                   )}
                 >
-                  <span
-                    className="font-sans"
-                    style={{fontSize: "0.8125rem"}}
-                  >
+                  <span className="font-sans" style={{ fontSize: "0.8125rem" }}>
                     {range.label}
                   </span>
 
                   {active && (
                     <div className="h-1.5 w-1.5 rounded-full bg-gold-400" />
                   )}
-                </Link>
+                </LocalizedLink>
               );
             })}
           </div>
@@ -459,8 +448,7 @@ export function FilterSidebar({
           open ? "translate-y-0" : "translate-y-full",
         )}
         style={{
-          transition:
-            "transform 400ms cubic-bezier(0.16,1,0.3,1)",
+          transition: "transform 400ms cubic-bezier(0.16,1,0.3,1)",
         }}
       >
         <div className="mx-auto mb-5 h-1 w-10 rounded-full bg-pearl" />

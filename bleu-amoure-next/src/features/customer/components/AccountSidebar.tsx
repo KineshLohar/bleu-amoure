@@ -1,7 +1,5 @@
 "use client";
 
-import Link from "next/link";
-import {usePathname} from "next/navigation";
 import {
   ChevronRight,
   Heart,
@@ -11,9 +9,10 @@ import {
   User,
   X,
 } from "lucide-react";
+import { usePathname } from "next/navigation";
 
-import {cn} from "@/lib/utils";
 import { LocalizedLink } from "@/lib/LocalizedLink";
+import { cn } from "@/lib/utils";
 
 export type SidebarCustomer = {
   firstName?: string | null;
@@ -46,40 +45,22 @@ const NAV_ITEMS = [
   },
 ] as const;
 
-function accountPath(
-  locale: string,
-  segment?: string,
-) {
-  return segment
-    ? `/${locale}/account/${segment}`
-    : `/${locale}/account`;
+function accountPath(locale: string, segment?: string) {
+  return segment ? `/${locale}/account/${segment}` : `/${locale}/account`;
 }
 
-function CustomerAvatar({
-  customer,
-}: {
-  customer: SidebarCustomer;
-}) {
+function CustomerAvatar({ customer }: { customer: SidebarCustomer }) {
   const initials =
-    [
-      customer.firstName,
-      customer.lastName,
-    ]
+    [customer.firstName, customer.lastName]
       .filter(Boolean)
-      .map((name) =>
-        name![0].toUpperCase(),
-      )
+      .map((name) => name![0].toUpperCase())
       .join("") ||
     customer.email[0]?.toUpperCase() ||
     "A";
 
   const displayName =
-    [
-      customer.firstName,
-      customer.lastName,
-    ]
-      .filter(Boolean)
-      .join(" ") || "Account";
+    [customer.firstName, customer.lastName].filter(Boolean).join(" ") ||
+    "Account";
 
   return (
     <div className="flex items-center gap-4 p-6 border-b border-white/8">
@@ -136,32 +117,23 @@ function SidebarNavLink({
 }) {
   const pathname = usePathname();
 
-  const href = accountPath(
-    locale,
-    segment,
-  );
+  const href = accountPath(locale, segment);
 
-  const isActive =
-    pathname === href ||
-    pathname.startsWith(`${href}/`);
+  const isActive = pathname === href || pathname.startsWith(`${href}/`);
 
   return (
-    <Link
+    <LocalizedLink
       href={href}
       onClick={onClose}
       className={cn(
         "group flex items-center gap-4 px-5 py-4 rounded-xl transition-all duration-200",
-        isActive
-          ? "bg-white/10 shadow-sm"
-          : "hover:bg-white/6",
+        isActive ? "bg-white/10 shadow-sm" : "hover:bg-white/6",
       )}
     >
       <div
         className={cn(
           "w-9 h-9 rounded-lg flex items-center justify-center flex-shrink-0 transition-all duration-200",
-          isActive
-            ? "bg-gold-500/20"
-            : "bg-white/6 group-hover:bg-white/10",
+          isActive ? "bg-gold-500/20" : "bg-white/6 group-hover:bg-white/10",
         )}
       >
         <Icon
@@ -169,9 +141,7 @@ function SidebarNavLink({
           strokeWidth={1.5}
           className={cn(
             "transition-colors duration-200",
-            isActive
-              ? "text-gold-400"
-              : "text-ivory/60 group-hover:text-ivory",
+            isActive ? "text-gold-400" : "text-ivory/60 group-hover:text-ivory",
           )}
         />
       </div>
@@ -201,7 +171,7 @@ function SidebarNavLink({
             : "text-ivory/20 opacity-0 group-hover:opacity-100 group-hover:translate-x-0.5",
         )}
       />
-    </Link>
+    </LocalizedLink>
   );
 }
 
@@ -239,9 +209,7 @@ function SidebarBody({
         </button>
       </div>
 
-      <CustomerAvatar
-        customer={customer}
-      />
+      <CustomerAvatar customer={customer} />
 
       <nav
         className="flex-1 px-3 py-4 space-y-1 overflow-y-auto scrollbar-hide"
@@ -341,10 +309,7 @@ export function AccountSidebar({
     <>
       {/* Desktop */}
       <aside className="hidden lg:flex flex-col w-64 xl:w-72 flex-shrink-0 sticky top-0 h-screen overflow-hidden">
-        <SidebarBody
-          customer={customer}
-          locale={locale}
-        />
+        <SidebarBody customer={customer} locale={locale} />
       </aside>
 
       {/* Mobile backdrop */}
@@ -363,20 +328,13 @@ export function AccountSidebar({
       <div
         className={cn(
           "lg:hidden fixed top-0 left-0 bottom-0 z-50 w-72 flex flex-col transition-transform duration-400",
-          open
-            ? "translate-x-0"
-            : "-translate-x-full",
+          open ? "translate-x-0" : "-translate-x-full",
         )}
         style={{
-          transitionTimingFunction:
-            "cubic-bezier(0.16,1,0.3,1)",
+          transitionTimingFunction: "cubic-bezier(0.16,1,0.3,1)",
         }}
       >
-        <SidebarBody
-          customer={customer}
-          locale={locale}
-          onClose={onClose}
-        />
+        <SidebarBody customer={customer} locale={locale} onClose={onClose} />
       </div>
     </>
   );

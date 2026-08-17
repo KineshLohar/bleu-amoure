@@ -1,5 +1,5 @@
 import { getCustomerProfileSafe } from "@/features/customer/customer-account.service";
-import Link from "next/link";
+import { LocalizedLink } from "@/lib/LocalizedLink";
 import { redirect } from "next/navigation";
 
 export default async function AccountLoginPage({
@@ -9,11 +9,11 @@ export default async function AccountLoginPage({
 }) {
   const { locale } = await params;
 
-const customer = await getCustomerProfileSafe();
+  const customer = await getCustomerProfileSafe();
 
-if (customer) {
-  redirect(`/${locale}/account/profile`);
-}
+  if (customer) {
+    redirect(`/${locale}/account/profile`);
+  }
 
   return (
     <main className="min-h-[70vh] bg-ivory flex items-center justify-center px-6 py-20">
@@ -55,7 +55,7 @@ if (customer) {
           Continue to sign in
         </a>
 
-        <Link
+        <LocalizedLink
           href="/"
           className="mt-6 inline-block font-sans text-ink-muted hover:text-navy-900 transition-colors"
           style={{
@@ -63,7 +63,7 @@ if (customer) {
           }}
         >
           Continue shopping
-        </Link>
+        </LocalizedLink>
       </div>
     </main>
   );
