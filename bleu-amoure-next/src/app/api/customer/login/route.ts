@@ -1,16 +1,13 @@
-import { randomBytes } from "node:crypto";
-import { NextResponse } from "next/server";
+import {NextResponse} from "next/server";
+import {randomBytes} from "node:crypto";
 
 import {
   discoverCustomerAccount,
 } from "@/lib/shopify/customer-account-client";
 
-import {
-  generateCodeChallenge,
-  generateCodeVerifier,
-} from "@/lib/shopify/pkce";
-
-export async function GET() {
+export async function GET(
+  request: Request,
+) {
   const config =
     await discoverCustomerAccount();
 
@@ -40,102 +37,124 @@ export async function GET() {
   const nonce =
     randomBytes(32).toString("hex");
 
+  /*
+   * IMPORTANT:
+   *
+   * Your exchangeAuthorizationCode()
+   * expects the original PKCE verifier.
+   *
+   * Generate it here and store it in the
+   * browser session cookie.
+   */
   const codeVerifier =
-    generateCodeVerifier();
+    randomBytes(32).toString("base64url");
 
+  /*
+   * You need the SHA-256 base64url encoded
+   * challenge corresponding to codeVerifier.
+   */
   const codeChallenge =
-    generateCodeChallenge(
+    await createCodeChallenge(
       codeVerifier,
     );
 
-  const url = new URL(
-    config.authorization_endpoint,
-  );
+  const authorizationUrl =
+    new URL(
+      config.authorization_endpoint,
+    );
 
-  url.searchParams.set(
+  authorizationUrl.searchParams.set(
     "scope",
     "openid email customer-account-api:full",
   );
 
-  url.searchParams.set(
+  authorizationUrl.searchParams.set(
     "client_id",
     clientId,
   );
 
-  url.searchParams.set(
+  authorizationUrl.searchParams.set(
     "response_type",
     "code",
   );
 
-  url.searchParams.set(
+  authorizationUrl.searchParams.set(
     "redirect_uri",
     redirectUri,
   );
 
-  url.searchParams.set(
+  authorizationUrl.searchParams.set(
     "state",
     state,
   );
 
-  url.searchParams.set(
+  authorizationUrl.searchParams.set(
     "nonce",
     nonce,
   );
 
-  url.searchParams.set(
+  authorizationUrl.searchParams.set(
     "code_challenge",
     codeChallenge,
   );
 
-  url.searchParams.set(
+  authorizationUrl.searchParams.set(
     "code_challenge_method",
     "S256",
   );
 
   const response =
-    NextResponse.redirect(url);
+    NextResponse.redirect(
+      authorizationUrl,
+    );
+
+  const isProduction =
+    process.env.NODE_ENV ===
+    "production";
+
+  const cookieOptions = {
+    httpOnly: true,
+    secure: isProduction,
+    sameSite: "lax" as const,
+    path: "/",
+    maxAge: 60 * 10,
+  };
 
   response.cookies.set(
     "bleu_amoure_customer_oauth_state",
     state,
-    {
-      httpOnly: true,
-      secure:
-        process.env.NODE_ENV ===
-        "production",
-      sameSite: "lax",
-      path: "/",
-      maxAge: 60 * 10,
-    },
+    cookieOptions,
   );
 
   response.cookies.set(
     "bleu_amoure_customer_oauth_nonce",
     nonce,
-    {
-      httpOnly: true,
-      secure:
-        process.env.NODE_ENV ===
-        "production",
-      sameSite: "lax",
-      path: "/",
-      maxAge: 60 * 10,
-    },
+    cookieOptions,
   );
 
   response.cookies.set(
     "bleu_amoure_customer_oauth_verifier",
     codeVerifier,
-    {
-      httpOnly: true,
-      secure:
-        process.env.NODE_ENV ===
-        "production",
-      sameSite: "lax",
-      path: "/",
-      maxAge: 60 * 10,
-    },
+    cookieOptions,
   );
 
   return response;
+}
+
+async function createCodeChallenge(
+  verifier: string,
+) {
+  const data =
+    new TextEncoder().encode(
+      verifier,
+    );
+
+  const digest =
+    await crypto.subtle.digest(
+      "SHA-256",
+      data,
+    );
+
+  return Buffer.from(digest)
+    .toString("base64url");
 }

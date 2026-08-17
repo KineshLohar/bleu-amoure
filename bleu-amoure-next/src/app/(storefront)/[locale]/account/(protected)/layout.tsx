@@ -1,24 +1,34 @@
 import { redirect } from "next/navigation";
 
-import {
-  getCurrentCustomer,
-} from "@/features/customer/customer-account.service";
+import { getCustomerProfile } from "@/features/customer/customer-account.service";
+import { AccountShell } from "@/features/customer/components/AccountShell";
 
 export default async function AccountLayout({
   children,
+  params,
 }: {
   children: React.ReactNode;
+  params: Promise<{ locale: string }>;
 }) {
-  const customer =
-    await getCurrentCustomer();
+  const [customer, { locale }] = await Promise.all([
+    getCustomerProfile(),
+    params,
+  ]);
 
   if (!customer) {
-    redirect("/account/login");
+    redirect(`/${locale}/account/login`);
   }
 
   return (
-    <div className="min-h-screen bg-ivory">
+    <AccountShell
+      customer={{
+        firstName: customer.firstName,
+        lastName: customer.lastName,
+        email: customer.emailAddress?.emailAddress ?? "",
+      }}
+      locale={locale}
+    >
       {children}
-    </div>
+    </AccountShell>
   );
 }

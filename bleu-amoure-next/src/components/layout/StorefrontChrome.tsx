@@ -11,6 +11,8 @@ import {
 import { cn } from "@/lib/utils";
 import { AnnouncementBar } from "./AnnouncementBar";
 import { LocalizedLink } from "@/lib/LocalizedLink";
+import { usePathname } from "next/navigation";
+import { Footer } from "./SiteFooter";
 
 type Panel = "mobile-menu" | "search" | "cart" | null;
 
@@ -21,12 +23,22 @@ type StorefrontChromeProps = {
   cartContent: ReactNode;
 };
 
+function isAccountRoute(pathname: string) {
+  const segments = pathname.split("/").filter(Boolean);
+
+  return segments[0] === "account" || segments[1] === "account";
+}
+
 export function StorefrontChrome({
   children,
   isAuthenticated,
   cartQuantity,
   cartContent,
 }: StorefrontChromeProps) {
+  const pathname = usePathname();
+
+  const accountRoute = isAccountRoute(pathname);
+
   const [activePanel, setActivePanel] = useState<Panel>(null);
 
   useEffect(() => {
@@ -45,6 +57,10 @@ export function StorefrontChrome({
     };
   }, [activePanel]);
 
+  if (accountRoute) {
+    return <main>{children}</main>;
+  }
+
   return (
     <>
       <AnnouncementBar />
@@ -57,6 +73,7 @@ export function StorefrontChrome({
       />
 
       <main>{children}</main>
+      <Footer />
 
       <Overlay
         open={activePanel === "mobile-menu"}

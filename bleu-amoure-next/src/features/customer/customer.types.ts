@@ -30,3 +30,30 @@ export type CustomerAccountDiscovery = {
     authenticated: boolean;
     session: CustomerSession | null;
   };
+
+  export type CustomerProfile = {
+    id: string;
+    displayName: string;
+    firstName: string | null;
+    lastName: string | null;
+    emailAddress: {
+      emailAddress: string;
+      marketingState:
+        | "INVALID"
+        | "NOT_SUBSCRIBED"
+        | "PENDING"
+        | "REDACTED"
+        | "SUBSCRIBED"
+        | "UNSUBSCRIBED";
+    } | null;
+    phoneNumber: {
+      phoneNumber: string | null;
+    } | null;
+  };
+  
+  export type UpdateCustomerProfileInput = {
+    firstName: string;
+    lastName: string;
+    phone: string;
+    acceptsMarketing: boolean;
+  };

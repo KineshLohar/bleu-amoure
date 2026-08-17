@@ -1,57 +1,49 @@
 import { NextResponse } from "next/server";
 import { cookies } from "next/headers";
 
-import {
-  exchangeAuthorizationCode,
-} from "@/lib/shopify/customer-account-client";
+import { exchangeAuthorizationCode } from "@/lib/shopify/customer-account-client";
 
-import {
-  createCustomerSession,
-} from "@/features/customer/account-session";
+import { createCustomerSession } from "@/features/customer/account-session";
 
-export async function GET(
-  request: Request,
-) {
-  const url =
-    new URL(request.url);
+export async function GET(request: Request) {
+  const url = new URL(request.url);
 
-  const code =
-    url.searchParams.get("code");
+  const code = url.searchParams.get("code");
 
-  const state =
-    url.searchParams.get("state");
+  const state = url.searchParams.get("state");
 
   if (!code || !state) {
     return NextResponse.json(
       {
-        error:
-          "Missing OAuth callback parameters",
+        error: "Missing OAuth callback parameters",
       },
       { status: 400 },
     );
   }
 
-  const cookieStore =
-    await cookies();
+  const cookieStore = await cookies();
 
-  const storedState =
-    cookieStore.get(
-      "bleu_amoure_customer_oauth_state",
-    )?.value;
+  const storedState = cookieStore.get(
+    "bleu_amoure_customer_oauth_state",
+  )?.value;
 
-  const codeVerifier =
-    cookieStore.get(
-      "bleu_amoure_customer_oauth_verifier",
-    )?.value;
+  const codeVerifier = cookieStore.get(
+    "bleu_amoure_customer_oauth_verifier",
+  )?.value;
 
-  if (
-    !storedState ||
-    state !== storedState
-  ) {
+  if (!storedState) {
     return NextResponse.json(
       {
-        error:
-          "Invalid OAuth state",
+        error: "Missing OAuth state cookie",
+      },
+      { status: 400 },
+    );
+  }
+
+  if (state !== storedState) {
+    return NextResponse.json(
+      {
+        error: "Invalid OAuth state",
       },
       { status: 400 },
     );
@@ -60,53 +52,38 @@ export async function GET(
   if (!codeVerifier) {
     return NextResponse.json(
       {
-        error:
-          "Missing OAuth code verifier",
+        error: "Missing OAuth code verifier",
       },
       { status: 400 },
     );
   }
 
-  const tokens =
-    await exchangeAuthorizationCode(
-      code,
-      codeVerifier,
-    );
+  const tokens = await exchangeAuthorizationCode(code, codeVerifier);
 
   await createCustomerSession({
-    accessToken:
-      tokens.access_token,
+    accessToken: tokens.access_token,
 
-    refreshToken:
-      tokens.refresh_token,
+    refreshToken: tokens.refresh_token,
 
-    idToken:
-      tokens.id_token,
+    idToken: tokens.id_token,
 
-    expiresAt:
-      Date.now() +
-      tokens.expires_in * 1000,
+    expiresAt: Date.now() + tokens.expires_in * 1000,
   });
 
-  const response =
-    NextResponse.redirect(
-      new URL(
-        "/account",
-        url.origin,
-      ),
-    );
+  const postLoginUrl =
+    process.env.SHOPIFY_CUSTOMER_ACCOUNT_POST_LOGIN_REDIRECT_URI;
 
-  response.cookies.delete(
-    "bleu_amoure_customer_oauth_state",
-  );
+  if (!postLoginUrl) {
+    throw new Error("Missing SHOPIFY_CUSTOMER_ACCOUNT_POST_LOGIN_REDIRECT_URI");
+  }
 
-  response.cookies.delete(
-    "bleu_amoure_customer_oauth_nonce",
-  );
+  const response = NextResponse.redirect(new URL(postLoginUrl));
 
-  response.cookies.delete(
-    "bleu_amoure_customer_oauth_verifier",
-  );
+  response.cookies.delete("bleu_amoure_customer_oauth_state");
+
+  response.cookies.delete("bleu_amoure_customer_oauth_nonce");
+
+  response.cookies.delete("bleu_amoure_customer_oauth_verifier");
 
   return response;
 }
