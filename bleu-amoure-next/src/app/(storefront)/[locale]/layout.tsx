@@ -3,6 +3,7 @@ import { type ReactNode } from "react";
 import { StorefrontChrome } from "@/components/layout/StorefrontChrome";
 import { getMarket } from "@/features/markets/market-cookie.server";
 import { MarketProvider } from "@/features/providers/MarketProvider";
+import { getCustomerSessionState } from "@/features/customer/account-session";
 
 export default async function StorefrontLayout({
   children,
@@ -11,7 +12,8 @@ export default async function StorefrontLayout({
 }) {
   const market = await getMarket();
   // Replace these in the cart/customer modules later.
-  const isAuthenticated = false;
+  const { authenticated: isAuthenticated } = await getCustomerSessionState();
+
   const cartQuantity = 0;
 
   return (

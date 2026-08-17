@@ -206,7 +206,7 @@ export function SiteHeader({
           </LocalizedLink>
 
           <LocalizedLink
-            href={isAuthenticated ? "/account" : "/account/login"}
+            href={isAuthenticated ? "/account/profile" : "/account/login"}
             aria-label={isAuthenticated ? "My account" : "Sign in"}
             className="flex h-10 w-10 items-center justify-center rounded-lg transition-colors hover:text-gold-600"
           >

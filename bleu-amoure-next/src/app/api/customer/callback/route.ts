@@ -1,7 +1,10 @@
 import { NextResponse } from "next/server";
 import { cookies } from "next/headers";
 
-import { exchangeAuthorizationCode } from "@/lib/shopify/customer-account-client";
+import {
+  exchangeAuthorizationCode,
+  getIdTokenNonce,
+} from "@/lib/shopify/customer-account-client";
 
 import { createCustomerSession } from "@/features/customer/account-session";
 
@@ -31,6 +34,9 @@ export async function GET(request: Request) {
     "bleu_amoure_customer_oauth_verifier",
   )?.value;
 
+  const locale =
+    cookieStore.get("bleu_amoure_customer_oauth_locale")?.value ?? "en-in";
+
   if (!storedState) {
     return NextResponse.json(
       {
@@ -58,8 +64,46 @@ export async function GET(request: Request) {
     );
   }
 
+  const storedNonce = cookieStore.get(
+    "bleu_amoure_customer_oauth_nonce",
+  )?.value;
+
+  if (!storedNonce) {
+    return NextResponse.json(
+      {
+        error: "Missing OAuth nonce",
+      },
+      {
+        status: 400,
+      },
+    );
+  }
+
   const tokens = await exchangeAuthorizationCode(code, codeVerifier);
 
+  if (!tokens.id_token) {
+    return NextResponse.json(
+      {
+        error: "Missing ID token from Shopify",
+      },
+      {
+        status: 400,
+      },
+    );
+  }
+
+  const idTokenNonce = getIdTokenNonce(tokens.id_token);
+
+  if (!idTokenNonce || idTokenNonce !== storedNonce) {
+    return NextResponse.json(
+      {
+        error: "Invalid OAuth nonce",
+      },
+      {
+        status: 400,
+      },
+    );
+  }
   await createCustomerSession({
     accessToken: tokens.access_token,
 
@@ -77,13 +121,13 @@ export async function GET(request: Request) {
     throw new Error("Missing SHOPIFY_CUSTOMER_ACCOUNT_POST_LOGIN_REDIRECT_URI");
   }
 
-  const response = NextResponse.redirect(new URL(postLoginUrl));
+  const response = NextResponse.redirect(new URL(`/${locale}/account/profile`,postLoginUrl));
 
   response.cookies.delete("bleu_amoure_customer_oauth_state");
 
   response.cookies.delete("bleu_amoure_customer_oauth_nonce");
 
   response.cookies.delete("bleu_amoure_customer_oauth_verifier");
-
+  response.cookies.delete("bleu_amoure_customer_oauth_locale");
   return response;
 }

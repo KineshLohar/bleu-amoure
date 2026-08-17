@@ -1,6 +1,6 @@
 import { customerAccountQuery } from "@/lib/shopify/customer-account-client";
 
-import { getAuthenticatedSession } from "./account-session";
+import { getAuthenticatedSession, withCustomerAccessToken } from "./account-session";
 
 import type { CustomerProfile } from "./customer.types";
 
@@ -9,26 +9,18 @@ const CUSTOMER_PROFILE_QUERY = `
   query CustomerProfile {
     customer {
       id
-
       firstName
-
       lastName
-
       emailAddress {
         emailAddress
         marketingState
       }
-
       phoneNumber {
         phoneNumber
       }
     }
   }
 `;
-
-/* -------------------------------------------------------------------------- */
-/* Mutations                                                                   */
-/* -------------------------------------------------------------------------- */
 
 const CUSTOMER_UPDATE_MUTATION = `
   mutation CustomerUpdate(
@@ -91,9 +83,6 @@ const CUSTOMER_MARKETING_UNSUBSCRIBE_MUTATION = `
   }
 `;
 
-/* -------------------------------------------------------------------------- */
-/* GraphQL response types                                                      */
-/* -------------------------------------------------------------------------- */
 
 type CustomerProfileResponse = {
   customer: CustomerProfile;
@@ -133,9 +122,6 @@ type CustomerMarketingResponse = {
   };
 };
 
-/* -------------------------------------------------------------------------- */
-/* Helpers                                                                     */
-/* -------------------------------------------------------------------------- */
 
 function getSessionOrThrow() {
   return getAuthenticatedSession().then((session) => {
@@ -169,17 +155,16 @@ function formatUserErrors(
     .join("\n");
 }
 
-/* -------------------------------------------------------------------------- */
-/* Get profile                                                                 */
-/* -------------------------------------------------------------------------- */
-
 export async function getCustomerProfile(): Promise<CustomerProfile> {
-  const session = await getSessionOrThrow();
 
-  const data = await customerAccountQuery<CustomerProfileResponse>(
-    session.accessToken,
-    CUSTOMER_PROFILE_QUERY,
-  );
+  const data =
+    await withCustomerAccessToken(
+      (accessToken) =>
+        customerAccountQuery<CustomerProfileResponse>(
+          accessToken,
+          CUSTOMER_PROFILE_QUERY,
+        ),
+    );
 
   if (!data.customer) {
     throw new Error("CUSTOMER_NOT_FOUND");
@@ -194,12 +179,8 @@ export async function getCustomerProfileSafe(): Promise<CustomerProfile | null> 
   } catch (error) {
     if (
       error instanceof Error &&
-      (
-        error.message === "CUSTOMER_NOT_AUTHENTICATED" ||
-        error.message.includes("401") ||
-        error.message.includes("invalid") ||
-        error.message.includes("revoked")
-      )
+      error.message ===
+        "CUSTOMER_NOT_AUTHENTICATED"
     ) {
       return null;
     }
@@ -208,67 +189,80 @@ export async function getCustomerProfileSafe(): Promise<CustomerProfile | null> 
   }
 }
 
-/* -------------------------------------------------------------------------- */
-/* Update personal information                                                 */
-/* -------------------------------------------------------------------------- */
 
 async function updateCustomerPersonalInformation(
-  accessToken: string,
   input: {
     firstName: string;
     lastName: string;
   },
 ): Promise<CustomerProfile> {
-  const data = await customerAccountQuery<CustomerUpdateResponse>(
-    accessToken,
-    CUSTOMER_UPDATE_MUTATION,
-    {
-      input: {
-        firstName: input.firstName,
-        lastName: input.lastName
-      },
-    },
-  );
+  const data =
+    await withCustomerAccessToken(
+      (accessToken) =>
+        customerAccountQuery<CustomerUpdateResponse>(
+          accessToken,
+          CUSTOMER_UPDATE_MUTATION,
+          {
+            input: {
+              firstName: input.firstName,
+              lastName: input.lastName,
+            },
+          },
+        ),
+    );
 
-  const errors = formatUserErrors(data.customerUpdate.userErrors);
+  const errors =
+    formatUserErrors(
+      data.customerUpdate.userErrors,
+    );
 
   if (errors) {
     throw new Error(errors);
   }
 
-  if (!data.customerUpdate.customer) {
-    throw new Error("Shopify did not return the updated customer.");
+  if (
+    !data.customerUpdate.customer
+  ) {
+    throw new Error(
+      "Shopify did not return the updated customer.",
+    );
   }
 
   return data.customerUpdate.customer;
 }
 
-/* -------------------------------------------------------------------------- */
-/* Update marketing preference                                                 */
-/* -------------------------------------------------------------------------- */
-
 async function updateCustomerMarketingPreference(
-  accessToken: string,
   acceptsMarketing: boolean,
 ) {
-  const mutation = acceptsMarketing
-    ? CUSTOMER_MARKETING_SUBSCRIBE_MUTATION
-    : CUSTOMER_MARKETING_UNSUBSCRIBE_MUTATION;
+  const mutation =
+    acceptsMarketing
+      ? CUSTOMER_MARKETING_SUBSCRIBE_MUTATION
+      : CUSTOMER_MARKETING_UNSUBSCRIBE_MUTATION;
 
-  const data = await customerAccountQuery<CustomerMarketingResponse>(
-    accessToken,
-    mutation,
-  );
+  const data =
+    await withCustomerAccessToken(
+      (accessToken) =>
+        customerAccountQuery<CustomerMarketingResponse>(
+          accessToken,
+          mutation,
+        ),
+    );
 
-  const result = acceptsMarketing
-    ? data.customerEmailMarketingSubscribe
-    : data.customerEmailMarketingUnsubscribe;
+  const result =
+    acceptsMarketing
+      ? data.customerEmailMarketingSubscribe
+      : data.customerEmailMarketingUnsubscribe;
 
   if (!result) {
-    throw new Error("Shopify did not return a marketing preference response.");
+    throw new Error(
+      "Shopify did not return a marketing preference response.",
+    );
   }
 
-  const errors = formatUserErrors(result.userErrors);
+  const errors =
+    formatUserErrors(
+      result.userErrors,
+    );
 
   if (errors) {
     throw new Error(errors);
@@ -277,34 +271,35 @@ async function updateCustomerMarketingPreference(
   return result.emailAddress;
 }
 
-/* -------------------------------------------------------------------------- */
-/* Update complete profile                                                     */
-/* -------------------------------------------------------------------------- */
-
 export async function updateCustomerProfile(input: {
   firstName: string;
   lastName: string;
   acceptsMarketing: boolean;
 }) {
-  const session = await getSessionOrThrow();
-
-  const currentCustomer = await getCustomerProfile();
+  const currentCustomer =
+    await getCustomerProfile();
 
   const currentlyAcceptsMarketing =
-    currentCustomer.emailAddress?.marketingState === "SUBSCRIBED";
+    currentCustomer.emailAddress
+      ?.marketingState ===
+    "SUBSCRIBED";
 
-  await updateCustomerPersonalInformation(session.accessToken, {
-    firstName: input.firstName,
-    lastName: input.lastName,
-  });
+  const updatedCustomer =
+    await updateCustomerPersonalInformation({
+      firstName: input.firstName,
+      lastName: input.lastName,
+    });
 
-  
-  if (input.acceptsMarketing !== currentlyAcceptsMarketing) {
+  if (
+    input.acceptsMarketing !==
+    currentlyAcceptsMarketing
+  ) {
     await updateCustomerMarketingPreference(
-      session.accessToken,
       input.acceptsMarketing,
     );
+
+    return getCustomerProfile();
   }
 
-  return getCustomerProfile();
+  return updatedCustomer;
 }

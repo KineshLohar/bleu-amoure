@@ -1,7 +1,7 @@
 import { redirect } from "next/navigation";
 
-import { getCustomerProfile } from "@/features/customer/customer-account.service";
 import { AccountShell } from "@/features/customer/components/AccountShell";
+import { getCustomerProfileSafe } from "@/features/customer/customer-account.service";
 
 export default async function AccountLayout({
   children,
@@ -10,10 +10,9 @@ export default async function AccountLayout({
   children: React.ReactNode;
   params: Promise<{ locale: string }>;
 }) {
-  const [customer, { locale }] = await Promise.all([
-    getCustomerProfile(),
-    params,
-  ]);
+  const { locale } = await params;
+
+  const customer = await getCustomerProfileSafe();
 
   if (!customer) {
     redirect(`/${locale}/account/login`);
