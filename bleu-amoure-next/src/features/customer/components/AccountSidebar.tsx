@@ -13,6 +13,7 @@ import {
 } from "lucide-react";
 
 import {cn} from "@/lib/utils";
+import { LocalizedLink } from "@/lib/LocalizedLink";
 
 export type SidebarCustomer = {
   firstName?: string | null;
@@ -257,8 +258,8 @@ function SidebarBody({
           />
         ))}
 
-        <Link
-          href={`/${locale}/wishlist`}
+        <LocalizedLink
+          href={`/wishlist`}
           onClick={onClose}
           className="group flex items-center gap-4 px-5 py-4 rounded-xl hover:bg-white/6 transition-all duration-200"
         >
@@ -285,7 +286,7 @@ function SidebarBody({
             size={14}
             className="text-ivory/20 opacity-0 group-hover:opacity-100 group-hover:translate-x-0.5"
           />
-        </Link>
+        </LocalizedLink>
       </nav>
 
       <div className="mx-5 h-px bg-gradient-to-r from-transparent via-gold-500/25 to-transparent" />

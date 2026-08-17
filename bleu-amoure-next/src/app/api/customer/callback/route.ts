@@ -121,7 +121,7 @@ export async function GET(request: Request) {
     throw new Error("Missing SHOPIFY_CUSTOMER_ACCOUNT_POST_LOGIN_REDIRECT_URI");
   }
 
-  const response = NextResponse.redirect(new URL(`/${locale}/account/profile`,postLoginUrl));
+  const response = NextResponse.redirect(new URL(postLoginUrl));
 
   response.cookies.delete("bleu_amoure_customer_oauth_state");
 
