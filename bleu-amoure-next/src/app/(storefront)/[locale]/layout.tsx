@@ -4,6 +4,7 @@ import { StorefrontChrome } from "@/components/layout/StorefrontChrome";
 import { getMarket } from "@/features/markets/market-cookie.server";
 import { MarketProvider } from "@/features/providers/MarketProvider";
 import { getCustomerSessionState } from "@/features/customer/account-session";
+import { WishlistProvider } from "@/features/wishlist/components/WishlistProvider";
 
 export default async function StorefrontLayout({
   children,
@@ -18,15 +19,19 @@ export default async function StorefrontLayout({
 
   return (
     <MarketProvider market={market}>
-      <StorefrontChrome
-        isAuthenticated={isAuthenticated}
-        cartQuantity={cartQuantity}
-        cartContent={
-          <div className="p-6 text-sm text-ink-muted">Your cart is empty.</div>
-        }
-      >
-        {children}
-      </StorefrontChrome>
+      <WishlistProvider isAuthenticated={isAuthenticated}>
+        <StorefrontChrome
+          isAuthenticated={isAuthenticated}
+          cartQuantity={cartQuantity}
+          cartContent={
+            <div className="p-6 text-sm text-ink-muted">
+              Your cart is empty.
+            </div>
+          }
+        >
+          {children}
+        </StorefrontChrome>
+      </WishlistProvider>
     </MarketProvider>
   );
 }
