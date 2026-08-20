@@ -1,25 +1,33 @@
 import type { WishlistItem } from "./wishlist.types";
 
-export function wishlistItemKey(item: WishlistItem) {
-  return `${item.type}:${item.variantId}`;
-}
-
 export function mergeWishlists(
-  first: WishlistItem[],
-  second: WishlistItem[],
+  ...wishlists: WishlistItem[][]
 ): WishlistItem[] {
-  const merged = new Map<string, WishlistItem>();
+  const seen = new Set<string>();
+  const merged: WishlistItem[] = [];
 
-  for (const item of [...first, ...second]) {
-    if (!item.variantId) {
-      continue;
+  for (const wishlist of wishlists) {
+    for (const item of wishlist) {
+      if (
+        !item ||
+        item.type !== "variant" ||
+        !item.variantId
+      ) {
+        continue;
+      }
+
+      if (seen.has(item.variantId)) {
+        continue;
+      }
+
+      seen.add(item.variantId);
+
+      merged.push({
+        type: "variant",
+        variantId: item.variantId,
+      });
     }
-
-    merged.set(wishlistItemKey(item), {
-      type: "variant",
-      variantId: item.variantId,
-    });
   }
 
-  return Array.from(merged.values());
+  return merged;
 }

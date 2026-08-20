@@ -1,7 +1,22 @@
 import type { WishlistItem } from "./wishlist.types";
-import { wishlistItemKey } from "./wishlist.merge";
 
 const STORAGE_KEY = "bleu-wishlist";
+
+function isWishlistItem(
+  value: unknown,
+): value is WishlistItem {
+  if (!value || typeof value !== "object") {
+    return false;
+  }
+
+  const item = value as Partial<WishlistItem>;
+
+  return (
+    item.type === "variant" &&
+    typeof item.variantId === "string" &&
+    item.variantId.length > 0
+  );
+}
 
 export function getStoredWishlist(): WishlistItem[] {
   if (typeof window === "undefined") {
@@ -9,31 +24,51 @@ export function getStoredWishlist(): WishlistItem[] {
   }
 
   try {
-    const value = window.localStorage.getItem(STORAGE_KEY);
+    const raw =
+      window.localStorage.getItem(
+        STORAGE_KEY,
+      );
 
-    if (!value) {
+    if (!raw) {
       return [];
     }
 
-    const parsed = JSON.parse(value);
+    const parsed: unknown =
+      JSON.parse(raw);
 
     if (!Array.isArray(parsed)) {
       return [];
     }
 
-    return parsed.filter(
-      (item): item is WishlistItem =>
-        item &&
-        item.type === "variant" &&
-        typeof item.variantId === "string" &&
-        item.variantId.length > 0,
-    );
+    const seen = new Set<string>();
+    const items: WishlistItem[] = [];
+
+    for (const value of parsed) {
+      if (!isWishlistItem(value)) {
+        continue;
+      }
+
+      if (seen.has(value.variantId)) {
+        continue;
+      }
+
+      seen.add(value.variantId);
+
+      items.push({
+        type: "variant",
+        variantId: value.variantId,
+      });
+    }
+
+    return items;
   } catch {
     return [];
   }
 }
 
-export function setStoredWishlist(items: WishlistItem[]) {
+export function setStoredWishlist(
+  items: WishlistItem[],
+) {
   if (typeof window === "undefined") {
     return;
   }
@@ -43,51 +78,21 @@ export function setStoredWishlist(items: WishlistItem[]) {
       STORAGE_KEY,
       JSON.stringify(items),
     );
-  } catch {}
+  } catch {
+    // Ignore localStorage failures.
+  }
 }
 
-export function isWishlistItemStored(
-  item: WishlistItem,
-) {
-  return getStoredWishlist().some(
-    (storedItem) =>
-      wishlistItemKey(storedItem) ===
-      wishlistItemKey(item),
-  );
-}
-
-export function addStoredWishlistItem(
-  item: WishlistItem,
-) {
-  const items = getStoredWishlist();
-
-  if (
-    items.some(
-      (storedItem) =>
-        wishlistItemKey(storedItem) ===
-        wishlistItemKey(item),
-    )
-  ) {
-    return items;
+export function clearStoredWishlist() {
+  if (typeof window === "undefined") {
+    return;
   }
 
-  const next = [...items, item];
-
-  setStoredWishlist(next);
-
-  return next;
-}
-
-export function removeStoredWishlistItem(
-  item: WishlistItem,
-) {
-  const next = getStoredWishlist().filter(
-    (storedItem) =>
-      wishlistItemKey(storedItem) !==
-      wishlistItemKey(item),
-  );
-
-  setStoredWishlist(next);
-
-  return next;
+  try {
+    window.localStorage.removeItem(
+      STORAGE_KEY,
+    );
+  } catch {
+    // Ignore localStorage failures.
+  }
 }

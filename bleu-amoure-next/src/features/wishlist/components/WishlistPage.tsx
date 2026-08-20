@@ -1,92 +1,63 @@
 "use client";
 
-import Link from "next/link";
-import {
-  Heart,
-  Loader2,
-  ShoppingBag,
-  X,
-} from "lucide-react";
+import { Heart, Loader2, ShoppingBag, X } from "lucide-react";
 import { useEffect, useState } from "react";
 
 import { useWishlist } from "./WishlistProvider";
 
-import type {
-  WishlistProduct,
-} from "../wishlist.types";
+import { LocalizedLink } from "@/lib/LocalizedLink";
+import type { WishlistProduct } from "../wishlist.types";
+import { ProductPrice } from "@/components/ui/ProductPrice";
 
 export function WishlistPage() {
-  const {
-    items,
-    isHydrated,
-    remove,
-  } = useWishlist();
+  const { items, isHydrated, remove } = useWishlist();
 
-  const [
-    products,
-    setProducts,
-  ] = useState<WishlistProduct[]>(
-    [],
-  );
+  const [products, setProducts] = useState<WishlistProduct[]>([]);
 
-  const [
-    isLoading,
-    setIsLoading,
-  ] = useState(false);
+  const [isLoading, setIsLoading] = useState(false);
 
   useEffect(() => {
     if (!isHydrated) {
       return;
     }
-  
+
     if (!items.length) {
       setProducts([]);
       setIsLoading(false);
       return;
     }
-  
+
     let cancelled = false;
-  
+
     async function loadProducts() {
       setIsLoading(true);
-  
+
       try {
-        const variantIds = items.map(
-          (item) => item.variantId,
-        );
-  
-        const response = await fetch(
-          "/api/wishlist/products",
-          {
-            method: "POST",
-            headers: {
-              "Content-Type": "application/json",
-            },
-            body: JSON.stringify({
-              variantIds,
-            }),
-            cache: "no-store",
+        const variantIds = items.map((item) => item.variantId);
+
+        const response = await fetch("/api/wishlist/products", {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
           },
-        );
-  
+          body: JSON.stringify({
+            variantIds,
+          }),
+          cache: "no-store",
+        });
+
         const data = await response.json();
-  
+
         if (!response.ok || !data.success) {
-          throw new Error(
-            data.error ??
-              "Failed to load wishlist.",
-          );
+          throw new Error(data.error ?? "Failed to load wishlist.");
         }
-  
+
         if (!cancelled) {
           setProducts(data.products ?? []);
         }
       } catch (error) {
-        console.error(
-          "[WishlistPage] Failed to load products:",
-          error,
-        );
-  
+        console.error("[WishlistPage] Failed to load products:", error);
+
         if (!cancelled) {
           setProducts([]);
         }
@@ -96,9 +67,9 @@ export function WishlistPage() {
         }
       }
     }
-  
+
     void loadProducts();
-  
+
     return () => {
       cancelled = true;
     };
@@ -109,29 +80,14 @@ export function WishlistPage() {
       return;
     }
 
-    const availableIds =
-      new Set(
-        products.map(
-          (product) =>
-            product.variantId,
-        ),
-      );
+    const availableIds = new Set(products.map((product) => product.variantId));
 
     for (const item of items) {
-      if (
-        !availableIds.has(
-          item.variantId,
-        )
-      ) {
+      if (!availableIds.has(item.variantId)) {
         remove(item.variantId);
       }
     }
-  }, [
-    items,
-    products,
-    isHydrated,
-    remove,
-  ]);
+  }, [items, products, isHydrated, remove]);
 
   if (!isHydrated) {
     return (
@@ -177,147 +133,100 @@ export function WishlistPage() {
 
         {isLoading && (
           <div className="mt-8 flex items-center gap-2 font-sans text-sm text-ink-muted">
-            <Loader2
-              size={16}
-              className="animate-spin"
-            />
+            <Loader2 size={16} className="animate-spin" />
             Loading your wishlist
           </div>
         )}
 
-        {!isLoading &&
-          items.length === 0 && (
-            <div className="mt-12 rounded-2xl border border-pearl bg-white px-6 py-16 text-center">
-              <Heart
-                size={32}
-                strokeWidth={1}
-                className="mx-auto text-gold-600"
-              />
+        {!isLoading && items.length === 0 && (
+          <div className="mt-12 rounded-2xl border border-pearl bg-white px-6 py-16 text-center">
+            <Heart
+              size={32}
+              strokeWidth={1}
+              className="mx-auto text-gold-600"
+            />
 
-              <h2 className="mt-5 font-serif text-2xl font-light text-navy-900">
-                Nothing saved yet
-              </h2>
+            <h2 className="mt-5 font-serif text-2xl font-light text-navy-900">
+              Nothing saved yet
+            </h2>
 
-              <p className="mx-auto mt-3 max-w-md font-sans text-sm leading-relaxed text-ink-muted">
-                Save pieces you love and
-                come back to them whenever
-                you are ready.
-              </p>
+            <p className="mx-auto mt-3 max-w-md font-sans text-sm leading-relaxed text-ink-muted">
+              Save pieces you love and come back to them whenever you are ready.
+            </p>
 
-              <Link
-                href="/"
-                className="mt-7 inline-flex items-center gap-2 rounded-xl bg-navy-900 px-6 py-3 font-sans text-xs font-semibold uppercase tracking-[0.15em] text-ivory transition-colors hover:bg-navy-800"
-              >
-                <ShoppingBag
-                  size={15}
-                />
-                Continue Shopping
-              </Link>
-            </div>
-          )}
+            <LocalizedLink
+              href="/"
+              className="mt-7 inline-flex items-center gap-2 rounded-xl bg-navy-900 px-6 py-3 font-sans text-xs font-semibold uppercase tracking-[0.15em] text-ivory transition-colors hover:bg-navy-800"
+            >
+              <ShoppingBag size={15} />
+              Continue Shopping
+            </LocalizedLink>
+          </div>
+        )}
 
-        {!isLoading &&
-          products.length > 0 && (
-            <div className="mt-10 grid grid-cols-1 gap-x-5 gap-y-10 sm:grid-cols-2 lg:grid-cols-4">
-              {products.map(
-                (product) => (
-                  <article
-                    key={
-                      product.variantId
-                    }
-                    className="group"
+        {!isLoading && products.length > 0 && (
+          <div className="mt-10 grid grid-cols-1 gap-x-5 gap-y-10 sm:grid-cols-2 lg:grid-cols-4">
+            {products.map((product) => (
+              <article key={product.variantId} className="group">
+                <div className="relative overflow-hidden rounded-2xl bg-white">
+                  <LocalizedLink
+                    href={`/products/${product.handle}`}
+                    className="block"
                   >
-                    <div className="relative overflow-hidden rounded-2xl bg-white">
-                      <Link
-                        href={`/products/${product.handle}`}
-                        className="block"
-                      >
-                        <div className="aspect-[3/4]">
-                          {product.image ? (
-                            <img
-                              src={
-                                product
-                                  .image
-                                  .url
-                              }
-                              alt={
-                                product
-                                  .image
-                                  .altText ??
-                                product.title
-                              }
-                              width={
-                                product
-                                  .image
-                                  .width
-                              }
-                              height={
-                                product
-                                  .image
-                                  .height
-                              }
-                              className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-[1.02]"
-                            />
-                          ) : (
-                            <div className="flex h-full items-center justify-center text-ink-muted">
-                              No image
-                            </div>
-                          )}
-                        </div>
-                      </Link>
-
-                      <button
-                        type="button"
-                        aria-label={`Remove ${product.title} from wishlist`}
-                        onClick={() =>
-                          remove(
-                            product.variantId,
-                          )
-                        }
-                        className="absolute right-3 top-3 rounded-full bg-white/90 p-2 text-navy-900 shadow-sm backdrop-blur transition-colors hover:bg-white"
-                      >
-                        <X
-                          size={16}
-                          strokeWidth={1.5}
+                    <div className="aspect-[3/4]">
+                      {product.image ? (
+                        <img
+                          src={product.image.url}
+                          alt={product.image.altText ?? product.title}
+                          width={product.image.width}
+                          height={product.image.height}
+                          className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-[1.02]"
                         />
-                      </button>
+                      ) : (
+                        <div className="flex h-full items-center justify-center text-ink-muted">
+                          No image
+                        </div>
+                      )}
                     </div>
+                  </LocalizedLink>
 
-                    <div className="mt-4">
-                      <Link
-                        href={`/products/${product.handle}`}
-                      >
-                        <h2 className="font-serif text-lg font-light text-navy-900">
-                          {product.title}
-                        </h2>
-                      </Link>
+                  <button
+                    type="button"
+                    aria-label={`Remove ${product.title} from wishlist`}
+                    onClick={() => remove(product.variantId)}
+                    className="absolute right-3 top-3 rounded-full bg-white/90 p-2 text-navy-900 shadow-sm backdrop-blur transition-colors hover:bg-white"
+                  >
+                    <X size={16} strokeWidth={1.5} />
+                  </button>
+                </div>
 
-                      <div className="mt-2 flex items-center justify-between gap-3">
-                        <p className="font-sans text-sm text-ink-soft">
-                          {product.price.currencyCode}{" "}
-                          {Number(
-                            product.price.amount,
-                          ).toLocaleString(
-                            undefined,
-                            {
-                              minimumFractionDigits: 2,
-                              maximumFractionDigits: 2,
-                            },
-                          )}
-                        </p>
+                <div className="mt-4">
+                  <LocalizedLink href={`/products/${product.handle}`}>
+                    <h2 className="font-serif text-lg font-light text-navy-900">
+                      {product.title}
+                    </h2>
+                  </LocalizedLink>
+                  <p className="text-sm text-ink-muted">
+                    {product.variantTitle}
+                  </p>
 
-                        {!product.availableForSale && (
-                          <span className="font-sans text-[10px] uppercase tracking-[0.14em] text-ink-muted">
-                            Sold out
-                          </span>
-                        )}
-                      </div>
-                    </div>
-                  </article>
-                ),
-              )}
-            </div>
-          )}
+                  <div className="flex items-center justify-between gap-2">
+                    <ProductPrice
+                      price={product.price}
+                      compareAtPrice={product.compareAtPrice}
+                    />
+
+                    {!product.availableForSale && (
+                      <span className="font-sans text-[10px] uppercase tracking-[0.14em] text-ink-muted">
+                        Sold out
+                      </span>
+                    )}
+                  </div>
+                </div>
+              </article>
+            ))}
+          </div>
+        )}
       </div>
     </main>
   );

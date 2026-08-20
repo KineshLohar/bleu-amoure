@@ -7,7 +7,12 @@ import type { WishlistProduct } from "./wishlist.types";
 const WISHLIST_PRODUCTS_QUERY = `#graphql
   query WishlistProducts(
     $ids: [ID!]!
-  ) {
+    $country: CountryCode
+    $language: LanguageCode
+  ) @inContext(
+    country: $country
+    language: $language
+  )  {
     nodes(ids: $ids) {
       ... on ProductVariant {
         id
