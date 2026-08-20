@@ -1,14 +1,17 @@
-'use client';
+"use client";
 
-import {useState, useTransition} from 'react';
+import { useState, useTransition } from "react";
+import { usePathname, useRouter } from "next/navigation";
 
 import {
   MARKET_OPTIONS,
-} from '@/features/markets/supported-markets';
+} from "@/features/markets/supported-markets";
+
 import type {
   SupportedCountryCode,
-} from '@/features/markets/market.types';
-import { setMarket } from '../market.action';
+} from "@/features/markets/market.types";
+
+import { setMarket } from "../market.action";
 
 type MarketSelectorProps = {
   activeCountryCode: SupportedCountryCode;
@@ -17,22 +20,72 @@ type MarketSelectorProps = {
 export function MarketSelector({
   activeCountryCode,
 }: MarketSelectorProps) {
-  const [isPending, startTransition] = useTransition();
-  const [selectedCountry, setSelectedCountry] =
-    useState<SupportedCountryCode>(activeCountryCode);
+  const router = useRouter();
+  const pathname = usePathname();
 
-    function changeMarket(countryCode: SupportedCountryCode) { 
-      setSelectedCountry(countryCode); 
-      startTransition(async () => { 
-        try {
-          await setMarket(countryCode);
-          window.location.reload(); // Or router.refresh() from next/navigation
-        } catch (error) {
-          console.error("Failed to change market", error);
-          setSelectedCountry(activeCountryCode); // Revert on failure
+  const [isPending, startTransition] =
+    useTransition();
+
+  const [selectedCountry, setSelectedCountry] =
+    useState<SupportedCountryCode>(
+      activeCountryCode,
+    );
+
+  function changeMarket(
+    countryCode: SupportedCountryCode,
+  ) {
+    if (
+      countryCode === activeCountryCode
+    ) {
+      return;
+    }
+
+    const market =
+      MARKET_OPTIONS.find(
+        (item) =>
+          item.countryCode ===
+          countryCode,
+      );
+
+    if (!market) {
+      return;
+    }
+
+    setSelectedCountry(countryCode);
+
+    startTransition(async () => {
+      try {
+        await setMarket(countryCode);
+
+        const segments =
+          pathname.split("/");
+
+        if (segments[1]) {
+          segments[1] =
+            market.locale.toLowerCase();
+        } else {
+          segments.unshift(
+            market.locale.toLowerCase(),
+          );
         }
-      }); 
-    } 
+
+        router.replace(
+          segments.join("/"),
+        );
+
+        router.refresh();
+      } catch (error) {
+        console.error(
+          "Failed to change market",
+          error,
+        );
+
+        setSelectedCountry(
+          activeCountryCode,
+        );
+      }
+    });
+  }
 
   return (
     <select
@@ -40,12 +93,18 @@ export function MarketSelector({
       disabled={isPending}
       aria-label="Select country"
       onChange={(event) =>
-        changeMarket(event.target.value as SupportedCountryCode)
+        changeMarket(
+          event.target
+            .value as SupportedCountryCode,
+        )
       }
       className="rounded-md border border-pearl bg-transparent px-2 py-1 text-xs text-ink-soft outline-none transition-colors hover:border-gold-500/50 focus:border-gold-500"
     >
       {MARKET_OPTIONS.map((market) => (
-        <option key={market.countryCode} value={market.countryCode}>
+        <option
+          key={market.countryCode}
+          value={market.countryCode}
+        >
           {market.label}
         </option>
       ))}

@@ -1,29 +1,27 @@
-import 'server-only';
+"use server";
 
-import { cookies } from 'next/headers';
+import { cookies } from "next/headers";
 
 import {
-  SUPPORTED_MARKETS
-} from './supported-markets';
+  SUPPORTED_MARKETS,
+} from "./supported-markets";
 
 import type {
-  SupportedCountryCode
-} from './market.types';
+  SupportedCountryCode,
+} from "./market.types";
 
 const MARKET_COOKIE_NAME =
-  'bleu-market';
+  "bleu-market";
 
 export async function setMarket(
   countryCode: SupportedCountryCode,
 ) {
   const market =
-    SUPPORTED_MARKETS[
-      countryCode
-    ];
+    SUPPORTED_MARKETS[countryCode];
 
   if (!market) {
     throw new Error(
-      'Unsupported market',
+      "Unsupported market",
     );
   }
 
@@ -34,11 +32,11 @@ export async function setMarket(
     name: MARKET_COOKIE_NAME,
     value: countryCode,
     httpOnly: true,
-    sameSite: 'lax',
+    sameSite: "lax",
     secure:
       process.env.NODE_ENV ===
-      'production',
-    path: '/',
+      "production",
+    path: "/",
     maxAge:
       60 * 60 * 24 * 365,
   });

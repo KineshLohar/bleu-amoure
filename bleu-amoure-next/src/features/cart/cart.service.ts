@@ -477,25 +477,26 @@ async function mergeCarts(customerCart: Cart, guestCart: Cart) {
 }
 
 export async function getInitialCart() {
-  const cookieCartId = await getCookieCartId();
+  return restoreCart()
+  // const cookieCartId = await getCookieCartId();
 
-  if (cookieCartId) {
-    const cart = await getCartById(cookieCartId);
+  // if (cookieCartId) {
+  //   const cart = await getCartById(cookieCartId);
 
-    if (cart) {
-      return cart;
-    }
-  }
+  //   if (cart) {
+  //     return cart;
+  //   }
+  // }
 
-  const customerCartId = await getCustomerCartId();
+  // const customerCartId = await getCustomerCartId();
 
-  if (!customerCartId) {
-    return null;
-  }
+  // if (!customerCartId) {
+  //   return null;
+  // }
 
-  const customerCart = await getCartById(customerCartId);
+  // const customerCart = await getCartById(customerCartId);
 
-  return customerCart;
+  // return customerCart;
 }
 
 export async function restoreCart() {
