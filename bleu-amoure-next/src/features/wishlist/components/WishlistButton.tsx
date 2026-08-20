@@ -1,8 +1,6 @@
 "use client";
 
-import {
-  Heart,
-} from "lucide-react";
+import { Heart } from "lucide-react";
 
 import { cn } from "@/lib/utils";
 
@@ -38,19 +36,17 @@ export function WishlistButton({
           : "Add to wishlist"
       }
       aria-pressed={active}
-      onClick={() =>
-        toggle(variantId)
-      }
+      onClick={() => toggle(variantId)}
       className={cn(
-        "inline-flex items-center gap-2 transition-colors",
+        "flex w-full items-center justify-center gap-3 rounded-full border py-4 transition-all duration-300",
         active
-          ? "text-navy-900"
-          : "text-ink-muted hover:text-navy-900",
+          ? "border-gold-500 bg-gold-500/5 text-gold-700"
+          : "border-black/10 text-navy-900 hover:border-black/20",
         className,
       )}
     >
       <Heart
-        size={18}
+        size={16}
         strokeWidth={1.5}
         fill={
           active
@@ -60,10 +56,10 @@ export function WishlistButton({
       />
 
       {label && (
-        <span className="font-sans text-xs uppercase tracking-[0.15em]">
+        <span className="font-sans text-[0.82rem] uppercase tracking-[0.08em]">
           {active
-            ? "Wishlisted"
-            : "Wishlist"}
+            ? "Saved to Your Collection"
+            : "Save to Your Collection"}
         </span>
       )}
     </button>

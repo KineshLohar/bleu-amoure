@@ -1,68 +1,33 @@
-import { NextResponse } from "next/server";
+import { NextRequest, NextResponse } from "next/server";
 
-import {
-  getWishlistProducts,
-} from "@/features/wishlist/wishlist-products.service";
+import { getWishlistProducts } from "@/features/wishlist/wishlist-products.service";
 
-export async function GET(
-  request: Request,
-) {
+export async function GET(request: NextRequest) {
   try {
-    const url = new URL(
-      request.url,
-    );
-
-    const ids = url.searchParams
-      .getAll("id")
-      .filter(Boolean);
+    const ids = request.nextUrl.searchParams.getAll("id");
 
     if (!ids.length) {
       return NextResponse.json({
         success: true,
-        error: null,
         products: [],
       });
     }
 
-    if (ids.length > 100) {
-      return NextResponse.json(
-        {
-          success: false,
-          error:
-            "Too many wishlist items.",
-        },
-        { status: 400 },
-      );
-    }
+    const products = await getWishlistProducts(ids);
 
-    const products =
-      await getWishlistProducts(
-        ids,
-      );
-
-    return NextResponse.json(
-      {
-        success: true,
-        error: null,
-        products,
-      },
-      {
-        status: 200,
-        headers: {
-          "Cache-Control": "no-store",
-        },
-      },
-    );
+    return NextResponse.json({
+      success: true,
+      products,
+    });
   } catch (error) {
+    console.error("[WishlistProductsAPI] Failed to load products:", error);
+
     return NextResponse.json(
       {
         success: false,
-        error:
-          error instanceof Error
-            ? error.message
-            : "Failed to load wishlist products.",
+        error: "Failed to load wishlist products.",
       },
-      { status: 400 },
+      { status: 500 },
     );
   }
 }

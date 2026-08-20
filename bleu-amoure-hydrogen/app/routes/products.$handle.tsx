@@ -1,19 +1,3 @@
-/**
- * /products/$handle — Bleu Amoure
- *
- * The product page. Purposeful layout.
- *
- * Sections:
- *   1. Breadcrumb
- *   2. Gallery (left) + Product Info (right) — sticky info panel
- *   3. Craft note — a short brand voice section mid-page
- *   4. Related products from same collection
- *
- * When connecting Shopify:
- *   Replace getProductDetail(handle) with storefront.query(PRODUCT_QUERY, {variables: {handle}})
- *   Replace ProductDetail type with Shopify generated type
- *   Replace handleAddToCart with useFetcher pointing to cart action
- */
 
 import {data, Link, useLoaderData} from 'react-router';
 import {ProductGallery} from '~/components/product/ProductGallery';
