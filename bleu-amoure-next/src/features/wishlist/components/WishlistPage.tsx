@@ -38,60 +38,55 @@ export function WishlistPage() {
     if (!isHydrated) {
       return;
     }
-
+  
     if (!items.length) {
       setProducts([]);
+      setIsLoading(false);
       return;
     }
-
+  
     let cancelled = false;
-
+  
     async function loadProducts() {
       setIsLoading(true);
-
+  
       try {
-        const params =
-          new URLSearchParams();
-
-        for (const item of items) {
-          params.append(
-            "id",
-            item.variantId,
-          );
-        }
-
-        const response =
-          await fetch(
-            `/api/wishlist/products?${params.toString()}`,
-            {
-              cache: "no-store",
+        const variantIds = items.map(
+          (item) => item.variantId,
+        );
+  
+        const response = await fetch(
+          "/api/wishlist/products",
+          {
+            method: "POST",
+            headers: {
+              "Content-Type": "application/json",
             },
-          );
-
-        const data =
-          await response.json();
-
-        if (
-          !response.ok ||
-          !data.success
-        ) {
+            body: JSON.stringify({
+              variantIds,
+            }),
+            cache: "no-store",
+          },
+        );
+  
+        const data = await response.json();
+  
+        if (!response.ok || !data.success) {
           throw new Error(
             data.error ??
               "Failed to load wishlist.",
           );
         }
-
+  
         if (!cancelled) {
-          setProducts(
-            data.products ?? [],
-          );
+          setProducts(data.products ?? []);
         }
       } catch (error) {
         console.error(
           "[WishlistPage] Failed to load products:",
           error,
         );
-
+  
         if (!cancelled) {
           setProducts([]);
         }
@@ -101,9 +96,9 @@ export function WishlistPage() {
         }
       }
     }
-
+  
     void loadProducts();
-
+  
     return () => {
       cancelled = true;
     };

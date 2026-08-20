@@ -2,9 +2,7 @@ import "server-only";
 
 import { storefrontQuery } from "@/lib/shopify/storefront.server";
 
-import type {
-  WishlistProduct,
-} from "./wishlist.types";
+import type { WishlistProduct } from "./wishlist.types";
 
 const WISHLIST_PRODUCTS_QUERY = `#graphql
   query WishlistProducts(
@@ -13,6 +11,7 @@ const WISHLIST_PRODUCTS_QUERY = `#graphql
     nodes(ids: $ids) {
       ... on ProductVariant {
         id
+        title
         availableForSale
 
         price {
@@ -52,6 +51,7 @@ const WISHLIST_PRODUCTS_QUERY = `#graphql
 type WishlistProductsResponse = {
   nodes: Array<{
     id: string;
+    title: string;
     availableForSale: boolean;
     price: {
       amount: string;
@@ -84,48 +84,33 @@ type WishlistProductsResponse = {
 export async function getWishlistProducts(
   variantIds: string[],
 ): Promise<WishlistProduct[]> {
-  const ids = Array.from(
-    new Set(
-      variantIds.filter(Boolean),
-    ),
-  );
+  const ids = Array.from(new Set(variantIds.filter(Boolean)));
 
   if (!ids.length) {
     return [];
   }
 
-  const data =
-    await storefrontQuery<WishlistProductsResponse>(
-      WISHLIST_PRODUCTS_QUERY,
-      {
-        ids,
-      },
-    );
+  const data = await storefrontQuery<WishlistProductsResponse>(
+    WISHLIST_PRODUCTS_QUERY,
+    {
+      ids,
+    },
+  );
 
   return data.nodes
     .filter(
-      (
-        node,
-      ): node is NonNullable<
-        WishlistProductsResponse["nodes"][number]
-      > => Boolean(node),
+      (node): node is NonNullable<WishlistProductsResponse["nodes"][number]> =>
+        Boolean(node),
     )
     .map((variant) => ({
       variantId: variant.id,
-      productId:
-        variant.product.id,
-      handle:
-        variant.product.handle,
-      title:
-        variant.product.title,
-      availableForSale:
-        variant.availableForSale,
-      image:
-        variant.image ??
-        variant.product
-          .featuredImage,
+      productId: variant.product.id,
+      handle: variant.product.handle,
+      title: variant.product.title,
+      variantTitle: variant.title,
+      availableForSale: variant.availableForSale,
+      image: variant.image ?? variant.product.featuredImage,
       price: variant.price,
-      compareAtPrice:
-        variant.compareAtPrice,
+      compareAtPrice: variant.compareAtPrice,
     }));
 }

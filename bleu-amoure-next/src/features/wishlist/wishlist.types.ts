@@ -8,6 +8,8 @@ export type WishlistItem = {
     productId: string;
     handle: string;
     title: string;
+    variantTitle: string;
+    
     availableForSale: boolean;
     image: {
       url: string;
