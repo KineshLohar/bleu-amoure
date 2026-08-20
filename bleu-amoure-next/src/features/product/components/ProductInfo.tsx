@@ -12,6 +12,7 @@ import type {
   ProductDetailOption,
 } from "../product-detail.types";
 import { useCart } from "@/features/cart/components/CartProvider";
+import { Minus, Plus, Trash2 } from "lucide-react";
 
 type ProductInfoProps = {
   product: ProductDetailModel;
@@ -177,8 +178,22 @@ function DetailRow({ label, value }: { label: string; value: string | null }) {
 }
 
 export function ProductInfo({ product }: ProductInfoProps) {
+  const { cart, addItem, isUpdating, updateLine, removeLine } = useCart();
+
   const selectedVariant = product.selectedVariant;
-  const { addItem, isUpdating } = useCart();
+
+  const existingLine = selectedVariant
+    ? (cart?.lines.find((line) => line.merchandise.id === selectedVariant.id) ??
+      null)
+    : null;
+
+  const existingQuantity = existingLine?.quantity ?? 0;
+
+  const canIncrease = Boolean(
+    selectedVariant?.availableForSale &&
+    (selectedVariant.quantityAvailable === null ||
+      existingQuantity < selectedVariant.quantityAvailable),
+  );
 
   useEffect(() => {
     if (!selectedVariant) {
@@ -211,6 +226,7 @@ export function ProductInfo({ product }: ProductInfoProps) {
   const onSale = Boolean(
     compareAt && Number(compareAt.amount) > Number(price?.amount ?? 0),
   );
+
   const details = [
     product.metafields.materials,
     product.metafields.occasion,
@@ -218,6 +234,60 @@ export function ProductInfo({ product }: ProductInfoProps) {
     product.metafields.weight,
     product.metafields.careInstructions,
   ];
+
+  async function handleAdd() {
+    if (!selectedVariant?.availableForSale) {
+      return;
+    }
+
+    await addItem({
+      merchandiseId: selectedVariant.id,
+      quantity: 1,
+    });
+  }
+
+  async function handleIncrease() {
+    if (!existingLine || !selectedVariant) {
+      return;
+    }
+
+    if (
+      selectedVariant.quantityAvailable !== null &&
+      existingLine.quantity >= selectedVariant.quantityAvailable
+    ) {
+      return;
+    }
+
+    await updateLine({
+      lineId: existingLine.id,
+      quantity: existingLine.quantity + 1,
+    });
+  }
+
+  async function handleDecrease() {
+    if (!existingLine) {
+      return;
+    }
+
+    if (existingLine.quantity <= 1) {
+      await removeLine(existingLine.id);
+      return;
+    }
+
+    await updateLine({
+      lineId: existingLine.id,
+      quantity: existingLine.quantity - 1,
+    });
+  }
+
+  async function handleRemove() {
+    if (!existingLine) {
+      return;
+    }
+
+    await removeLine(existingLine.id);
+  }
+
   return (
     <div className="space-y-7">
       <div>
@@ -275,19 +345,54 @@ export function ProductInfo({ product }: ProductInfoProps) {
 
       {selectedVariant ? (
         <div className="space-y-4">
-          <button
-            type="button"
-            disabled={!selectedVariant.availableForSale || isUpdating}
-            onClick={() =>
-              void addItem({
-                merchandiseId: selectedVariant.id,
-                quantity: 1,
-              })
-            }
-            className="w-full rounded-full bg-navy-900 py-4 text-[0.82rem] uppercase tracking-[0.08em] text-ivory transition-all hover:bg-navy-800 disabled:cursor-not-allowed disabled:opacity-40"
-          >
-            {isUpdating ? "Adding..." : "Add to Bag"}
-          </button>
+          {existingLine ? (
+            <div className="flex items-center justify-center gap-3">
+              <button
+                type="button"
+                disabled={isUpdating}
+                onClick={() => void handleDecrease()}
+                className="flex h-12 w-12 items-center justify-center rounded-full border border-black/10 text-navy-900 transition-colors hover:border-black/20 disabled:cursor-not-allowed disabled:opacity-40"
+                aria-label="Decrease quantity"
+              >
+                <Minus size={16} />
+              </button>
+
+              <span className="min-w-10 text-center font-sans text-base text-navy-900">
+                {existingQuantity}
+              </span>
+
+              <button
+                type="button"
+                disabled={
+                  isUpdating || !canIncrease
+                }
+                onClick={() => void handleIncrease()}
+                className="flex h-12 w-12 items-center justify-center rounded-full border border-black/10 text-navy-900 transition-colors hover:border-black/20 disabled:cursor-not-allowed disabled:opacity-40"
+                aria-label="Increase quantity"
+              >
+                <Plus size={16} />
+              </button>
+
+              <button
+                type="button"
+                disabled={isUpdating}
+                onClick={() => void handleRemove()}
+                className="flex h-12 w-12 items-center justify-center rounded-full border border-red-200 text-red-500 transition-colors hover:bg-red-50 disabled:cursor-not-allowed disabled:opacity-40"
+                aria-label="Remove from cart"
+              >
+                <Trash2 size={16} />
+              </button>
+            </div>
+          ) : (
+            <button
+              type="button"
+              disabled={!selectedVariant.availableForSale || isUpdating}
+              onClick={() => void handleAdd()}
+              className="w-full rounded-full bg-navy-900 py-4 text-[0.82rem] uppercase tracking-[0.08em] text-ivory transition-colors hover:bg-navy-800 disabled:cursor-not-allowed disabled:opacity-40"
+            >
+              {isUpdating ? "Adding..." : "Add to Bag"}
+            </button>
+          )}
 
           {selectedVariant ? (
             <WishlistButton variantId={selectedVariant.id} label />
