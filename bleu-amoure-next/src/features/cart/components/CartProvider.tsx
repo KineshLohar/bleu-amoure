@@ -1,0 +1,183 @@
+"use client";
+
+import {
+  createContext,
+  useCallback,
+  useContext,
+  useEffect,
+  useState,
+  type ReactNode,
+} from "react";
+
+import {
+  addCartItemAction,
+  removeCartLineAction,
+  restoreCartAction,
+  updateCartLineAction,
+} from "../cart.actions";
+
+import type {
+  AddCartItemInput,
+  Cart,
+  UpdateCartLineInput,
+} from "../cart.types";
+
+type CartContextValue = {
+  cart: Cart | null;
+  isLoading: boolean;
+  isUpdating: boolean;
+  addItem: (
+    input: AddCartItemInput,
+  ) => Promise<void>;
+  updateLine: (
+    input: UpdateCartLineInput,
+  ) => Promise<void>;
+  removeLine: (
+    lineId: string,
+  ) => Promise<void>;
+  refresh: () => Promise<void>;
+};
+
+const CartContext =
+  createContext<CartContextValue | null>(
+    null,
+  );
+
+type CartProviderProps = {
+  children: ReactNode;
+  initialCart: Cart | null;
+  isAuthenticated: boolean;
+};
+
+export function CartProvider({
+  children,
+  initialCart,
+  isAuthenticated,
+}: CartProviderProps) {
+  const [cart, setCart] =
+    useState<Cart | null>(
+      initialCart,
+    );
+
+  const [isLoading, setIsLoading] =
+    useState(false);
+
+  const [isUpdating, setIsUpdating] =
+    useState(false);
+
+  const refresh = useCallback(
+    async () => {
+      setIsLoading(true);
+
+      try {
+        const next =
+          await restoreCartAction();
+
+        setCart(next);
+      } finally {
+        setIsLoading(false);
+      }
+    },
+    [],
+  );
+
+  useEffect(() => {
+    if (!isAuthenticated) {
+      return;
+    }
+
+    void refresh();
+  }, [
+    isAuthenticated,
+    refresh,
+  ]);
+
+  const addItem = useCallback(
+    async (
+      input: AddCartItemInput,
+    ) => {
+      setIsUpdating(true);
+
+      try {
+        const next =
+          await addCartItemAction(
+            input,
+          );
+
+        setCart(next);
+      } finally {
+        setIsUpdating(false);
+      }
+    },
+    [],
+  );
+
+  const updateLine = useCallback(
+    async (
+      input: UpdateCartLineInput,
+    ) => {
+      setIsUpdating(true);
+
+      try {
+        const next =
+          await updateCartLineAction(
+            input,
+          );
+
+        setCart(next);
+      } finally {
+        setIsUpdating(false);
+      }
+    },
+    [],
+  );
+
+  const removeLine = useCallback(
+    async (
+      lineId: string,
+    ) => {
+      setIsUpdating(true);
+
+      try {
+        const next =
+          await removeCartLineAction(
+            lineId,
+          );
+
+        setCart(next);
+      } finally {
+        setIsUpdating(false);
+      }
+    },
+    [],
+  );
+
+  return (
+    <CartContext.Provider
+      value={{
+        cart,
+        isLoading,
+        isUpdating,
+        addItem,
+        updateLine,
+        removeLine,
+        refresh,
+      }}
+    >
+      {children}
+    </CartContext.Provider>
+  );
+}
+
+export function useCart() {
+  const context =
+    useContext(CartContext);
+
+  if (!context) {
+    throw new Error(
+      "useCart must be used inside CartProvider",
+    );
+  }
+
+  return context;
+}

@@ -7,6 +7,6 @@ import { env } from "@/lib/env";
 export const storefrontClient = createStorefrontApiClient({
   storeDomain: env.SHOPIFY_STORE_DOMAIN,
   privateAccessToken: env.SHOPIFY_PRIVATE_STOREFRONT_API_TOKEN,
-  apiVersion: '2026-04',
+  apiVersion: '2026-07',
   retries: 2
 });

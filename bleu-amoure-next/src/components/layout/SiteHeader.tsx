@@ -8,19 +8,36 @@ import {
   ShoppingBag,
   User,
 } from "lucide-react";
-import { usePathname } from "next/navigation";
-import { useEffect, useRef, useState } from "react";
+
+import {
+  usePathname,
+} from "next/navigation";
+
+import {
+  useEffect,
+  useRef,
+  useState,
+} from "react";
 
 import {
   collectionNavigation,
   primaryNavigation,
 } from "@/components/layout/navigation";
-import { LocalizedLink } from "@/lib/LocalizedLink";
-import { cn } from "@/lib/utils";
+
+import {
+  LocalizedLink,
+} from "@/lib/LocalizedLink";
+
+import {
+  cn,
+} from "@/lib/utils";
+
+import {
+  useCart,
+} from "@/features/cart/components/CartProvider";
 
 type SiteHeaderProps = {
   isAuthenticated: boolean;
-  cartQuantity: number;
   onOpenMobileMenu: () => void;
   onOpenSearch: () => void;
   onOpenCart: () => void;
@@ -28,27 +45,64 @@ type SiteHeaderProps = {
 
 export function SiteHeader({
   isAuthenticated,
-  cartQuantity,
   onOpenMobileMenu,
   onOpenSearch,
   onOpenCart,
 }: SiteHeaderProps) {
-  const pathname = usePathname();
-  const [scrolled, setScrolled] = useState(false);
-  const [collectionsOpen, setCollectionsOpen] = useState(false);
-  const closeTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const pathname =
+    usePathname();
 
-  const isHome = pathname === "/";
-  const isTransparent = isHome && !scrolled;
-  const isCartPage = pathname === "/cart";
+  const {
+    cart,
+  } = useCart();
+
+  const cartQuantity =
+    cart?.totalQuantity ?? 0;
+
+  const [scrolled, setScrolled] =
+    useState(false);
+
+  const [
+    collectionsOpen,
+    setCollectionsOpen,
+  ] = useState(false);
+
+  const closeTimer =
+    useRef<ReturnType<
+      typeof setTimeout
+    > | null>(null);
+
+  const isHome =
+    pathname === "/" ||
+    pathname.endsWith("/");
+
+  const isTransparent =
+    isHome && !scrolled;
+
+  const isCartPage =
+    pathname.endsWith("/cart");
 
   useEffect(() => {
-    const updateHeader = () => setScrolled(window.scrollY > 70);
+    const updateHeader = () =>
+      setScrolled(
+        window.scrollY > 70,
+      );
 
     updateHeader();
-    window.addEventListener("scroll", updateHeader, { passive: true });
 
-    return () => window.removeEventListener("scroll", updateHeader);
+    window.addEventListener(
+      "scroll",
+      updateHeader,
+      {
+        passive: true,
+      },
+    );
+
+    return () =>
+      window.removeEventListener(
+        "scroll",
+        updateHeader,
+      );
   }, []);
 
   useEffect(() => {
@@ -56,18 +110,31 @@ export function SiteHeader({
   }, [pathname]);
 
   function openCollections() {
-    if (closeTimer.current) clearTimeout(closeTimer.current);
+    if (closeTimer.current) {
+      clearTimeout(
+        closeTimer.current,
+      );
+    }
+
     setCollectionsOpen(true);
   }
 
   function closeCollections() {
-    closeTimer.current = setTimeout(() => {
-      setCollectionsOpen(false);
-    }, 140);
+    closeTimer.current =
+      setTimeout(() => {
+        setCollectionsOpen(false);
+      }, 140);
   }
 
-  const textClass = isTransparent ? "text-ivory/90" : "text-ink";
-  const iconClass = isTransparent ? "text-ivory/90" : "text-ink-soft";
+  const textClass =
+    isTransparent
+      ? "text-ivory/90"
+      : "text-ink";
+
+  const iconClass =
+    isTransparent
+      ? "text-ivory/90"
+      : "text-ink-soft";
 
   return (
     <header
@@ -89,7 +156,10 @@ export function SiteHeader({
             "hover:text-gold-500",
           )}
         >
-          <Menu size={22} strokeWidth={1.5} />
+          <Menu
+            size={22}
+            strokeWidth={1.5}
+          />
         </button>
 
         <LocalizedLink
@@ -100,15 +170,20 @@ export function SiteHeader({
           <span
             className={cn(
               "font-serif text-2xl font-light tracking-tight",
-              isTransparent ? "text-ivory" : "text-navy-900",
+              isTransparent
+                ? "text-ivory"
+                : "text-navy-900",
             )}
           >
             Bleu
           </span>
+
           <span
             className={cn(
               "font-serif text-2xl font-light tracking-tight",
-              isTransparent ? "text-gold-300" : "text-gold-500",
+              isTransparent
+                ? "text-gold-300"
+                : "text-gold-500",
             )}
           >
             Amoure
@@ -121,27 +196,40 @@ export function SiteHeader({
         >
           <div
             className="relative"
-            onMouseEnter={openCollections}
-            onMouseLeave={closeCollections}
+            onMouseEnter={
+              openCollections
+            }
+            onMouseLeave={
+              closeCollections
+            }
           >
             <button
               type="button"
-              aria-expanded={collectionsOpen}
-              onClick={() => setCollectionsOpen((open) => !open)}
+              aria-expanded={
+                collectionsOpen
+              }
+              onClick={() =>
+                setCollectionsOpen(
+                  (open) => !open,
+                )
+              }
               className={cn(
                 "flex items-center gap-1 rounded-lg px-3.5 py-2",
                 "text-[0.75rem] font-medium uppercase tracking-[0.08em]",
                 "transition-colors hover:text-gold-600",
                 textClass,
-                collectionsOpen && "text-gold-600",
+                collectionsOpen &&
+                  "text-gold-600",
               )}
             >
               Collections
+
               <ChevronDown
                 size={14}
                 className={cn(
                   "transition-transform",
-                  collectionsOpen && "rotate-180",
+                  collectionsOpen &&
+                    "rotate-180",
                 )}
               />
             </button>
@@ -149,15 +237,17 @@ export function SiteHeader({
             {collectionsOpen && (
               <div className="absolute left-1/2 top-full mt-3 w-[480px] -translate-x-1/2 rounded-2xl border border-pearl bg-white p-6 shadow-luxury">
                 <div className="grid grid-cols-2 gap-2">
-                  {collectionNavigation.map((item) => (
-                    <LocalizedLink
-                      key={item.href}
-                      href={item.href}
-                      className="rounded-lg px-4 py-3 text-sm font-medium text-ink transition-colors hover:bg-ivory-dark hover:text-gold-700"
-                    >
-                      {item.label}
-                    </LocalizedLink>
-                  ))}
+                  {collectionNavigation.map(
+                    (item) => (
+                      <LocalizedLink
+                        key={item.href}
+                        href={item.href}
+                        className="rounded-lg px-4 py-3 text-sm font-medium text-ink transition-colors hover:bg-ivory-dark hover:text-gold-700"
+                      >
+                        {item.label}
+                      </LocalizedLink>
+                    ),
+                  )}
                 </div>
 
                 <div className="my-4 h-px bg-gradient-to-r from-transparent via-gold-500/30 to-transparent" />
@@ -172,29 +262,39 @@ export function SiteHeader({
             )}
           </div>
 
-          {primaryNavigation.map((item) => (
-            <LocalizedLink
-              key={item.href}
-              href={item.href}
-              className={cn(
-                "rounded-lg px-3.5 py-2 text-[0.75rem] font-medium uppercase tracking-[0.08em]",
-                "transition-colors hover:text-gold-600",
-                textClass,
-              )}
-            >
-              {item.label}
-            </LocalizedLink>
-          ))}
+          {primaryNavigation.map(
+            (item) => (
+              <LocalizedLink
+                key={item.href}
+                href={item.href}
+                className={cn(
+                  "rounded-lg px-3.5 py-2 text-[0.75rem] font-medium uppercase tracking-[0.08em]",
+                  "transition-colors hover:text-gold-600",
+                  textClass,
+                )}
+              >
+                {item.label}
+              </LocalizedLink>
+            ),
+          )}
         </nav>
 
-        <div className={cn("ml-auto flex items-center gap-0.5", iconClass)}>
+        <div
+          className={cn(
+            "ml-auto flex items-center gap-0.5",
+            iconClass,
+          )}
+        >
           <button
             type="button"
             onClick={onOpenSearch}
             aria-label="Open search"
             className="flex h-10 w-10 items-center justify-center rounded-lg transition-colors hover:text-gold-600"
           >
-            <Search size={18} strokeWidth={1.6} />
+            <Search
+              size={18}
+              strokeWidth={1.6}
+            />
           </button>
 
           <LocalizedLink
@@ -202,15 +302,29 @@ export function SiteHeader({
             aria-label="Wishlist"
             className="hidden h-10 w-10 items-center justify-center rounded-lg transition-colors hover:text-gold-600 sm:flex"
           >
-            <Heart size={18} strokeWidth={1.6} />
+            <Heart
+              size={18}
+              strokeWidth={1.6}
+            />
           </LocalizedLink>
 
           <LocalizedLink
-            href={isAuthenticated ? "/account/profile" : "/account/login"}
-            aria-label={isAuthenticated ? "My account" : "Sign in"}
+            href={
+              isAuthenticated
+                ? "/account/profile"
+                : "/account/login"
+            }
+            aria-label={
+              isAuthenticated
+                ? "My account"
+                : "Sign in"
+            }
             className="flex h-10 w-10 items-center justify-center rounded-lg transition-colors hover:text-gold-600"
           >
-            <User size={18} strokeWidth={1.6} />
+            <User
+              size={18}
+              strokeWidth={1.6}
+            />
           </LocalizedLink>
 
           {isCartPage ? (
@@ -219,8 +333,16 @@ export function SiteHeader({
               aria-label={`Cart with ${cartQuantity} items`}
               className="relative flex h-10 w-10 items-center justify-center rounded-lg transition-colors hover:text-gold-600"
             >
-              <ShoppingBag size={19} strokeWidth={1.6} />
-              <CartBadge quantity={cartQuantity} />
+              <ShoppingBag
+                size={19}
+                strokeWidth={1.6}
+              />
+
+              <CartBadge
+                quantity={
+                  cartQuantity
+                }
+              />
             </LocalizedLink>
           ) : (
             <button
@@ -229,8 +351,16 @@ export function SiteHeader({
               aria-label={`Open cart with ${cartQuantity} items`}
               className="relative flex h-10 w-10 items-center justify-center rounded-lg transition-colors hover:text-gold-600"
             >
-              <ShoppingBag size={19} strokeWidth={1.6} />
-              <CartBadge quantity={cartQuantity} />
+              <ShoppingBag
+                size={19}
+                strokeWidth={1.6}
+              />
+
+              <CartBadge
+                quantity={
+                  cartQuantity
+                }
+              />
             </button>
           )}
         </div>
@@ -239,12 +369,20 @@ export function SiteHeader({
   );
 }
 
-function CartBadge({ quantity }: { quantity: number }) {
-  if (quantity <= 0) return null;
+function CartBadge({
+  quantity,
+}: {
+  quantity: number;
+}) {
+  if (quantity <= 0) {
+    return null;
+  }
 
   return (
     <span className="absolute right-0 top-0 flex h-[17px] min-w-[17px] -translate-y-0.5 translate-x-0.5 items-center justify-center rounded-full bg-gold-500 px-1 text-[0.6rem] font-bold leading-none text-navy-900">
-      {quantity > 9 ? "9+" : quantity}
+      {quantity > 9
+        ? "9+"
+        : quantity}
     </span>
   );
 }

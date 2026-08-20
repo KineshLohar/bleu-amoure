@@ -1,0 +1,59 @@
+export type CartMoney = {
+    amount: string;
+    currencyCode: string;
+  };
+  
+  export type CartImage = {
+    url: string;
+    altText: string | null;
+    width: number;
+    height: number;
+  };
+  
+  export type CartProduct = {
+    id: string;
+    title: string;
+    handle: string;
+    featuredImage: CartImage | null;
+  };
+  
+  export type CartMerchandise = {
+    id: string;
+    title: string;
+    product: CartProduct;
+  };
+  
+  export type CartLine = {
+    id: string;
+    quantity: number;
+    merchandise: CartMerchandise;
+    cost: {
+      amountPerQuantity: CartMoney;
+      subtotalAmount: CartMoney;
+      totalAmount: CartMoney;
+    };
+  };
+  
+  export type Cart = {
+    id: string;
+    checkoutUrl: string;
+    totalQuantity: number;
+    buyerIdentity: {
+      countryCode: string | null;
+    };
+    cost: {
+      subtotalAmount: CartMoney;
+      totalAmount: CartMoney;
+    };
+    lines: CartLine[];
+  };
+  
+  export type AddCartItemInput = {
+    merchandiseId: string;
+    quantity?: number;
+  };
+  
+  export type UpdateCartLineInput = {
+    lineId: string;
+    quantity: number;
+  };

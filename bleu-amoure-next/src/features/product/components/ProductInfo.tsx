@@ -11,6 +11,7 @@ import type {
   ProductDetailModel,
   ProductDetailOption,
 } from "../product-detail.types";
+import { useCart } from "@/features/cart/components/CartProvider";
 
 type ProductInfoProps = {
   product: ProductDetailModel;
@@ -177,6 +178,7 @@ function DetailRow({ label, value }: { label: string; value: string | null }) {
 
 export function ProductInfo({ product }: ProductInfoProps) {
   const selectedVariant = product.selectedVariant;
+  const { addItem, isUpdating } = useCart();
 
   useEffect(() => {
     if (!selectedVariant) {
@@ -272,7 +274,25 @@ export function ProductInfo({ product }: ProductInfoProps) {
       ) : null}
 
       {selectedVariant ? (
-        <WishlistButton variantId={selectedVariant.id} label />
+        <div className="space-y-4">
+          <button
+            type="button"
+            disabled={!selectedVariant.availableForSale || isUpdating}
+            onClick={() =>
+              void addItem({
+                merchandiseId: selectedVariant.id,
+                quantity: 1,
+              })
+            }
+            className="w-full rounded-full bg-navy-900 py-4 text-[0.82rem] uppercase tracking-[0.08em] text-ivory transition-all hover:bg-navy-800 disabled:cursor-not-allowed disabled:opacity-40"
+          >
+            {isUpdating ? "Adding..." : "Add to Bag"}
+          </button>
+
+          {selectedVariant ? (
+            <WishlistButton variantId={selectedVariant.id} label />
+          ) : null}
+        </div>
       ) : null}
 
       {product.descriptionHtml && (
