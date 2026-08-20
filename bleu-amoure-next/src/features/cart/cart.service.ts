@@ -1,21 +1,15 @@
 import { cookies } from "next/headers";
 
-import {
-  getAuthenticatedSession,
-} from "@/features/customer/account-session";
+import { getAuthenticatedSession } from "@/features/customer/account-session";
 
-import {
-  getMarket,
-} from "@/features/markets/market-cookie.server";
+import { getMarket } from "@/features/markets/market-cookie.server";
 
 import {
   storefrontMutation,
   storefrontQuery,
 } from "@/lib/shopify/storefront.server";
 
-import {
-  customerAccountQuery,
-} from "@/lib/shopify/customer-account-client";
+import { customerAccountQuery } from "@/lib/shopify/customer-account-client";
 
 import {
   CART_BUYER_IDENTITY_UPDATE_MUTATION,
@@ -26,11 +20,7 @@ import {
   CART_QUERY,
 } from "./cart.queries";
 
-import type {
-  AddCartItemInput,
-  Cart,
-  UpdateCartLineInput,
-} from "./cart.types";
+import type { AddCartItemInput, Cart, UpdateCartLineInput } from "./cart.types";
 
 const CART_COOKIE = "bleu-amoure-cart-id";
 
@@ -128,9 +118,7 @@ type CustomerCartSaveResponse = {
   };
 };
 
-function normalizeCart(
-  cart: ShopifyCartResponse["cart"],
-): Cart | null {
+function normalizeCart(cart: ShopifyCartResponse["cart"]): Cart | null {
   if (!cart) {
     return null;
   }
@@ -201,10 +189,9 @@ async function getCustomerCartId() {
     return null;
   }
 
-  const data =
-    await customerAccountQuery<CustomerCartResponse>(
-      session.accessToken,
-      `
+  const data = await customerAccountQuery<CustomerCartResponse>(
+    session.accessToken,
+    `
         query CustomerCartReference {
           customer {
             id
@@ -217,40 +204,36 @@ async function getCustomerCartId() {
           }
         }
       `,
-    );
+  );
 
   return data.customer?.metafield?.value ?? null;
 }
 
-async function saveCustomerCartId(
-  cartId: string,
-) {
+async function saveCustomerCartId(cartId: string) {
   const session = await getAuthenticatedSession();
 
   if (!session) {
     return;
   }
 
-  const customerData =
-    await customerAccountQuery<CustomerCartResponse>(
-      session.accessToken,
-      `
+  const customerData = await customerAccountQuery<CustomerCartResponse>(
+    session.accessToken,
+    `
         query CustomerCartCustomer {
           customer {
             id
           }
         }
       `,
-    );
+  );
 
   if (!customerData.customer) {
     throw new Error("CUSTOMER_NOT_FOUND");
   }
 
-  const data =
-    await customerAccountQuery<CustomerCartSaveResponse>(
-      session.accessToken,
-      `
+  const data = await customerAccountQuery<CustomerCartSaveResponse>(
+    session.accessToken,
+    `
         mutation SaveCustomerCart(
           $metafields: [MetafieldsSetInput!]!
         ) {
@@ -271,24 +254,20 @@ async function saveCustomerCartId(
           }
         }
       `,
-      {
-        metafields: [
-          {
-            ownerId:
-              customerData.customer.id,
-            namespace:
-              CUSTOMER_CART_NAMESPACE,
-            key:
-              CUSTOMER_CART_KEY,
-            type: "single_line_text_field",
-            value: cartId,
-          },
-        ],
-      },
-    );
+    {
+      metafields: [
+        {
+          ownerId: customerData.customer.id,
+          namespace: CUSTOMER_CART_NAMESPACE,
+          key: CUSTOMER_CART_KEY,
+          type: "single_line_text_field",
+          value: cartId,
+        },
+      ],
+    },
+  );
 
-  const errors =
-    data.metafieldsSet.userErrors;
+  const errors = data.metafieldsSet.userErrors;
 
   if (errors.length) {
     throw new Error(
@@ -305,16 +284,10 @@ async function saveCustomerCartId(
   }
 }
 
-async function getCartById(
-  cartId: string,
-) {
-  const data =
-    await storefrontQuery<ShopifyCartResponse>(
-      CART_QUERY,
-      {
-        cartId,
-      },
-    );
+async function getCartById(cartId: string) {
+  const data = await storefrontQuery<ShopifyCartResponse>(CART_QUERY, {
+    cartId,
+  });
 
   return normalizeCart(data.cart);
 }
@@ -325,9 +298,7 @@ async function getCustomerAccessToken() {
   return session?.accessToken ?? null;
 }
 
-async function attachCustomerToCart(
-  cartId: string,
-) {
+async function syncCartBuyerIdentity(cartId: string) {
   const session = await getAuthenticatedSession();
 
   if (!session) {
@@ -336,27 +307,21 @@ async function attachCustomerToCart(
 
   const market = await getMarket();
 
-  const data =
-    await storefrontMutation<CartMutationResponse>(
-      CART_BUYER_IDENTITY_UPDATE_MUTATION,
-      {
-        cartId,
-        buyerIdentity: {
-          countryCode:
-            market.countryCode,
-          customerAccessToken:
-            session.accessToken,
-        },
+  const data = await storefrontMutation<CartMutationResponse>(
+    CART_BUYER_IDENTITY_UPDATE_MUTATION,
+    {
+      cartId,
+      buyerIdentity: {
+        countryCode: market.countryCode,
+        customerAccessToken: session.accessToken,
       },
-    );
+    },
+  );
 
-  const result =
-    data.cartBuyerIdentityUpdate;
+  const result = data.cartBuyerIdentityUpdate;
 
   if (!result) {
-    throw new Error(
-      "Failed to update cart buyer identity.",
-    );
+    throw new Error("Failed to update cart buyer identity.");
   }
 
   throwUserErrors(result.userErrors);
@@ -364,62 +329,48 @@ async function attachCustomerToCart(
   return normalizeCart(result.cart);
 }
 
-async function createCart(
-  input: AddCartItemInput,
-) {
+async function createCart(input: AddCartItemInput) {
   const market = await getMarket();
-  const customerAccessToken =
-    await getCustomerAccessToken();
+  const customerAccessToken = await getCustomerAccessToken();
 
   const buyerIdentity: {
     countryCode: string;
     customerAccessToken?: string;
   } = {
-    countryCode:
-      market.countryCode,
+    countryCode: market.countryCode,
   };
 
   if (customerAccessToken) {
-    buyerIdentity.customerAccessToken =
-      customerAccessToken;
+    buyerIdentity.customerAccessToken = customerAccessToken;
   }
 
-  const data =
-    await storefrontMutation<CartMutationResponse>(
-      CART_CREATE_MUTATION,
-      {
-        input: {
-          lines: [
-            {
-              merchandiseId:
-                input.merchandiseId,
-              quantity:
-                input.quantity ?? 1,
-            },
-          ],
-          buyerIdentity,
-        },
+  const data = await storefrontMutation<CartMutationResponse>(
+    CART_CREATE_MUTATION,
+    {
+      input: {
+        lines: [
+          {
+            merchandiseId: input.merchandiseId,
+            quantity: input.quantity ?? 1,
+          },
+        ],
+        buyerIdentity,
       },
-    );
+    },
+  );
 
-  const result =
-    data.cartCreate;
+  const result = data.cartCreate;
 
   if (!result) {
-    throw new Error(
-      "Failed to create cart.",
-    );
+    throw new Error("Failed to create cart.");
   }
 
   throwUserErrors(result.userErrors);
 
-  const cart =
-    normalizeCart(result.cart);
+  const cart = normalizeCart(result.cart);
 
   if (!cart) {
-    throw new Error(
-      "Shopify did not return the created cart.",
-    );
+    throw new Error("Shopify did not return the created cart.");
   }
 
   await setCartCookie(cart.id);
@@ -431,17 +382,10 @@ async function createCart(
   return cart;
 }
 
-async function mergeCarts(
-  customerCart: Cart,
-  guestCart: Cart,
-) {
-  const customerLinesByVariant =
-    new Map(
-      customerCart.lines.map((line) => [
-        line.merchandise.id,
-        line,
-      ]),
-    );
+async function mergeCarts(customerCart: Cart, guestCart: Cart) {
+  const customerLinesByVariant = new Map(
+    customerCart.lines.map((line) => [line.merchandise.id, line]),
+  );
 
   const additions: Array<{
     merchandiseId: string;
@@ -454,57 +398,43 @@ async function mergeCarts(
   }> = [];
 
   for (const guestLine of guestCart.lines) {
-    const existing =
-      customerLinesByVariant.get(
-        guestLine.merchandise.id,
-      );
+    const existing = customerLinesByVariant.get(guestLine.merchandise.id);
 
     if (existing) {
       updates.push({
         id: existing.id,
-        quantity:
-          existing.quantity +
-          guestLine.quantity,
+        quantity: existing.quantity + guestLine.quantity,
       });
 
       continue;
     }
 
     additions.push({
-      merchandiseId:
-        guestLine.merchandise.id,
-      quantity:
-        guestLine.quantity,
+      merchandiseId: guestLine.merchandise.id,
+      quantity: guestLine.quantity,
     });
   }
 
-  let merged =
-    customerCart;
+  let merged = customerCart;
 
   if (additions.length) {
-    const data =
-      await storefrontMutation<CartMutationResponse>(
-        CART_LINES_ADD_MUTATION,
-        {
-          cartId:
-            customerCart.id,
-          lines: additions,
-        },
-      );
+    const data = await storefrontMutation<CartMutationResponse>(
+      CART_LINES_ADD_MUTATION,
+      {
+        cartId: customerCart.id,
+        lines: additions,
+      },
+    );
 
-    const result =
-      data.cartLinesAdd;
+    const result = data.cartLinesAdd;
 
     if (!result) {
-      throw new Error(
-        "Failed to merge cart items.",
-      );
+      throw new Error("Failed to merge cart items.");
     }
 
     throwUserErrors(result.userErrors);
 
-    const next =
-      normalizeCart(result.cart);
+    const next = normalizeCart(result.cart);
 
     if (next) {
       merged = next;
@@ -512,394 +442,303 @@ async function mergeCarts(
   }
 
   if (updates.length) {
-    const data =
-      await storefrontMutation<CartMutationResponse>(
-        CART_LINES_UPDATE_MUTATION,
-        {
-          cartId:
-            customerCart.id,
-          lines: updates,
-        },
-      );
+    const data = await storefrontMutation<CartMutationResponse>(
+      CART_LINES_UPDATE_MUTATION,
+      {
+        cartId: customerCart.id,
+        lines: updates,
+      },
+    );
 
-    const result =
-      data.cartLinesUpdate;
+    const result = data.cartLinesUpdate;
 
     if (!result) {
-      throw new Error(
-        "Failed to merge cart quantities.",
-      );
+      throw new Error("Failed to merge cart quantities.");
     }
 
     throwUserErrors(result.userErrors);
 
-    const next =
-      normalizeCart(result.cart);
+    const next = normalizeCart(result.cart);
 
     if (next) {
       merged = next;
     }
   }
 
-  await setCartCookie(
-    merged.id,
-  );
+  const synced = await syncCartBuyerIdentity(merged.id);
 
-  await saveCustomerCartId(
-    merged.id,
-  );
+  const resultSync = synced ?? merged;
 
-  return merged;
+  await setCartCookie(resultSync.id);
+
+  await saveCustomerCartId(resultSync.id);
+
+  return resultSync;
 }
 
 export async function getInitialCart() {
-  const cookieCartId =
-    await getCookieCartId();
+  const cookieCartId = await getCookieCartId();
 
   if (cookieCartId) {
-    const cart =
-      await getCartById(
-        cookieCartId,
-      );
+    const cart = await getCartById(cookieCartId);
 
     if (cart) {
       return cart;
     }
   }
 
-  const customerCartId =
-    await getCustomerCartId();
+  const customerCartId = await getCustomerCartId();
 
   if (!customerCartId) {
     return null;
   }
 
-  const customerCart =
-    await getCartById(
-      customerCartId,
-    );
+  const customerCart = await getCartById(customerCartId);
 
   return customerCart;
 }
 
 export async function restoreCart() {
-  const session =
-    await getAuthenticatedSession();
+  const session = await getAuthenticatedSession();
 
-  if (!session) {
-    const cartId =
-      await getCookieCartId();
+  const guestCartId = await getCookieCartId();
 
-    return cartId
-      ? getCartById(cartId)
-      : null;
-  }
+  const customerCartId = session ? await getCustomerCartId() : null;
 
-  const guestCartId =
-    await getCookieCartId();
+  const guestCart = guestCartId ? await getCartById(guestCartId) : null;
 
-  const customerCartId =
-    await getCustomerCartId();
-
-  const guestCart =
-    guestCartId
-      ? await getCartById(
-          guestCartId,
-        )
-      : null;
-
-  const customerCart =
-    customerCartId
-      ? await getCartById(
-          customerCartId,
-        )
-      : null;
+  const customerCart = customerCartId
+    ? await getCartById(customerCartId)
+    : null;
 
   if (!guestCart && !customerCart) {
     return null;
   }
 
-  if (!guestCart && customerCart) {
-    const attached =
-      await attachCustomerToCart(
-        customerCart.id,
-      );
-
-    if (attached) {
-      await setCartCookie(
-        attached.id,
-      );
-
-      await saveCustomerCartId(
-        attached.id,
-      );
-
-      return attached;
+  if (!session) {
+    if (!guestCart) {
+      return null;
     }
 
-    return customerCart;
-  }
+    const synced = await syncCartBuyerIdentity(guestCart.id);
 
-  if (guestCart && !customerCart) {
-    const attached =
-      await attachCustomerToCart(
-        guestCart.id,
-      );
-
-    if (!attached) {
+    if (!synced) {
       return guestCart;
     }
 
-    await setCartCookie(
-      attached.id,
-    );
+    await setCartCookie(synced.id);
 
-    await saveCustomerCartId(
-      attached.id,
-    );
-
-    return attached;
+    return synced;
   }
 
-  if (
-    guestCart &&
-    customerCart &&
-    guestCart.id === customerCart.id
-  ) {
-    const attached =
-      await attachCustomerToCart(
-        customerCart.id,
-      );
+  if (!guestCart && customerCart) {
+    const synced = await syncCartBuyerIdentity(customerCart.id);
 
-    if (attached) {
-      await setCartCookie(
-        attached.id,
-      );
-
-      await saveCustomerCartId(
-        attached.id,
-      );
-
-      return attached;
+    if (!synced) {
+      return customerCart;
     }
 
-    return customerCart;
+    await setCartCookie(synced.id);
+
+    await saveCustomerCartId(synced.id);
+
+    return synced;
   }
 
-  return mergeCarts(
-    customerCart!,
-    guestCart!,
-  );
+  if (guestCart && !customerCart) {
+    const synced = await syncCartBuyerIdentity(guestCart.id);
+
+    if (!synced) {
+      return guestCart;
+    }
+
+    await setCartCookie(synced.id);
+
+    await saveCustomerCartId(synced.id);
+
+    return synced;
+  }
+
+  if (guestCart && customerCart && guestCart.id === customerCart.id) {
+    const synced = await syncCartBuyerIdentity(customerCart.id);
+
+    if (!synced) {
+      return customerCart;
+    }
+
+    await setCartCookie(synced.id);
+
+    await saveCustomerCartId(synced.id);
+
+    return synced;
+  }
+
+  const merged = await mergeCarts(customerCart!, guestCart!);
+
+  const synced = await syncCartBuyerIdentity(merged.id);
+
+  if (!synced) {
+    return merged;
+  }
+
+  await setCartCookie(synced.id);
+
+  await saveCustomerCartId(synced.id);
+
+  return synced;
 }
 
-export async function addCartItem(
-  input: AddCartItemInput,
-) {
+export async function addCartItem(input: AddCartItemInput) {
   if (
     !input.merchandiseId ||
-    input.quantity !== undefined &&
-    input.quantity < 1
+    (input.quantity !== undefined && input.quantity < 1)
   ) {
-    throw new Error(
-      "Invalid cart item.",
-    );
+    throw new Error("Invalid cart item.");
   }
 
-  const cart =
-    await restoreCart();
+  const cart = await restoreCart();
 
   if (!cart) {
     return createCart(input);
   }
 
-  const existing =
-    cart.lines.find(
-      (line) =>
-        line.merchandise.id ===
-        input.merchandiseId,
-    );
+  const existing = cart.lines.find(
+    (line) => line.merchandise.id === input.merchandiseId,
+  );
 
   if (existing) {
     return updateCartLine({
       lineId: existing.id,
-      quantity:
-        existing.quantity +
-        (input.quantity ?? 1),
+      quantity: existing.quantity + (input.quantity ?? 1),
     });
   }
 
-  const data =
-    await storefrontMutation<CartMutationResponse>(
-      CART_LINES_ADD_MUTATION,
-      {
-        cartId: cart.id,
-        lines: [
-          {
-            merchandiseId:
-              input.merchandiseId,
-            quantity:
-              input.quantity ?? 1,
-          },
-        ],
-      },
-    );
+  const data = await storefrontMutation<CartMutationResponse>(
+    CART_LINES_ADD_MUTATION,
+    {
+      cartId: cart.id,
+      lines: [
+        {
+          merchandiseId: input.merchandiseId,
+          quantity: input.quantity ?? 1,
+        },
+      ],
+    },
+  );
 
-  const result =
-    data.cartLinesAdd;
+  const result = data.cartLinesAdd;
 
   if (!result) {
-    throw new Error(
-      "Failed to add item to cart.",
-    );
+    throw new Error("Failed to add item to cart.");
   }
 
   throwUserErrors(result.userErrors);
 
-  const next =
-    normalizeCart(result.cart);
+  const next = normalizeCart(result.cart);
 
   if (!next) {
-    throw new Error(
-      "Shopify did not return the updated cart.",
-    );
+    throw new Error("Shopify did not return the updated cart.");
   }
 
   await setCartCookie(next.id);
 
-  const session =
-    await getAuthenticatedSession();
+  const session = await getAuthenticatedSession();
 
   if (session) {
-    await saveCustomerCartId(
-      next.id,
-    );
+    await saveCustomerCartId(next.id);
   }
 
   return next;
 }
 
-export async function updateCartLine(
-  input: UpdateCartLineInput,
-) {
-  if (
-    !input.lineId ||
-    input.quantity < 0
-  ) {
-    throw new Error(
-      "Invalid cart quantity.",
-    );
+export async function updateCartLine(input: UpdateCartLineInput) {
+  if (!input.lineId || input.quantity < 0) {
+    throw new Error("Invalid cart quantity.");
   }
 
-  const cart =
-    await restoreCart();
+  const cart = await restoreCart();
 
   if (!cart) {
     return null;
   }
 
   if (input.quantity === 0) {
-    return removeCartLine(
-      input.lineId,
-    );
+    return removeCartLine(input.lineId);
   }
 
-  const data =
-    await storefrontMutation<CartMutationResponse>(
-      CART_LINES_UPDATE_MUTATION,
-      {
-        cartId: cart.id,
-        lines: [
-          {
-            id: input.lineId,
-            quantity:
-              input.quantity,
-          },
-        ],
-      },
-    );
+  const data = await storefrontMutation<CartMutationResponse>(
+    CART_LINES_UPDATE_MUTATION,
+    {
+      cartId: cart.id,
+      lines: [
+        {
+          id: input.lineId,
+          quantity: input.quantity,
+        },
+      ],
+    },
+  );
 
-  const result =
-    data.cartLinesUpdate;
+  const result = data.cartLinesUpdate;
 
   if (!result) {
-    throw new Error(
-      "Failed to update cart.",
-    );
+    throw new Error("Failed to update cart.");
   }
 
   throwUserErrors(result.userErrors);
 
-  const next =
-    normalizeCart(result.cart);
+  const next = normalizeCart(result.cart);
 
   if (!next) {
-    throw new Error(
-      "Shopify did not return the updated cart.",
-    );
+    throw new Error("Shopify did not return the updated cart.");
   }
 
   await setCartCookie(next.id);
 
-  const session =
-    await getAuthenticatedSession();
+  const session = await getAuthenticatedSession();
 
   if (session) {
-    await saveCustomerCartId(
-      next.id,
-    );
+    await saveCustomerCartId(next.id);
   }
 
   return next;
 }
 
-export async function removeCartLine(
-  lineId: string,
-) {
-  const cart =
-    await restoreCart();
+export async function removeCartLine(lineId: string) {
+  const cart = await restoreCart();
 
   if (!cart) {
     return null;
   }
 
-  const data =
-    await storefrontMutation<CartMutationResponse>(
-      CART_LINES_REMOVE_MUTATION,
-      {
-        cartId: cart.id,
-        lineIds: [lineId],
-      },
-    );
+  const data = await storefrontMutation<CartMutationResponse>(
+    CART_LINES_REMOVE_MUTATION,
+    {
+      cartId: cart.id,
+      lineIds: [lineId],
+    },
+  );
 
-  const result =
-    data.cartLinesRemove;
+  const result = data.cartLinesRemove;
 
   if (!result) {
-    throw new Error(
-      "Failed to remove cart item.",
-    );
+    throw new Error("Failed to remove cart item.");
   }
 
   throwUserErrors(result.userErrors);
 
-  const next =
-    normalizeCart(result.cart);
+  const next = normalizeCart(result.cart);
 
   if (!next) {
-    throw new Error(
-      "Shopify did not return the updated cart.",
-    );
+    throw new Error("Shopify did not return the updated cart.");
   }
 
   await setCartCookie(next.id);
 
-  const session =
-    await getAuthenticatedSession();
+  const session = await getAuthenticatedSession();
 
   if (session) {
-    await saveCustomerCartId(
-      next.id,
-    );
+    await saveCustomerCartId(next.id);
   }
 
   return next;

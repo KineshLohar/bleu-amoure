@@ -22,6 +22,8 @@ import type {
   UpdateCartLineInput,
 } from "../cart.types";
 
+import { useMarket } from "@/features/providers/MarketProvider";
+
 type CartContextValue = {
   cart: Cart | null;
   isLoading: boolean;
@@ -65,6 +67,8 @@ export function CartProvider({
   const [isUpdating, setIsUpdating] =
     useState(false);
 
+  const { market } = useMarket();
+
   const refresh = useCallback(
     async () => {
       setIsLoading(true);
@@ -82,12 +86,9 @@ export function CartProvider({
   );
 
   useEffect(() => {
-    if (!isAuthenticated) {
-      return;
-    }
-
     void refresh();
   }, [
+    market.countryCode,
     isAuthenticated,
     refresh,
   ]);

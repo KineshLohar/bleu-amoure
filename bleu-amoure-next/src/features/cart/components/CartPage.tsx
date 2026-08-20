@@ -78,8 +78,6 @@ export function CartPage() {
       </main>
     );
   }
-
-  console.log("CART", cart);
   
   return (
     <main className="min-h-[70vh] bg-ivory">
