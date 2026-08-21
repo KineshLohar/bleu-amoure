@@ -1,16 +1,25 @@
 "use client";
 
 import {
-  ArrowLeft,
-  ArrowRight,
   Loader2,
   Search,
+  X,
 } from "lucide-react";
 
-import { useMemo, useState } from "react";
+import {
+  useMemo,
+  useState,
+} from "react";
 
-import { useGiftBuilder } from "./GiftBuilderProvider";
-import { GiftProductCard } from "./GiftProductCard";
+import {
+  useGiftBuilder,
+} from "./GiftBuilderProvider";
+
+import {
+  GiftProductCard,
+} from "./GiftProductCard";
+
+import { ProductPrice } from "@/components/ui/ProductPrice";
 
 export function GiftBuilderStep2() {
   const {
@@ -22,30 +31,22 @@ export function GiftBuilderStep2() {
     setProductSearch,
     toggleVariant,
     isVariantSelected,
-    nextStep,
-    previousStep,
   } = useGiftBuilder();
 
-  const [
-    activeCategory,
-    setActiveCategory,
-  ] = useState("all");
+  const [activeCategory, setActiveCategory] =
+    useState("all");
 
-  const categories =
-    useMemo(() => {
-      const values =
-        products
-          .map(
-            (product) =>
-              product.productType
-                ?.trim(),
-          )
-          .filter(Boolean) as string[];
+  const categories = useMemo(() => {
+    const values = products
+      .map((product) =>
+        product.productType?.trim(),
+      )
+      .filter(Boolean) as string[];
 
-      return Array.from(
-        new Set(values),
-      );
-    }, [products]);
+    return Array.from(
+      new Set(values),
+    );
+  }, [products]);
 
   const filteredProducts =
     activeCategory === "all"
@@ -56,38 +57,57 @@ export function GiftBuilderStep2() {
             activeCategory,
         );
 
-  const selectedCount =
-    state.selectedVariantIds.length;
+  const selectedVariants =
+    useMemo(() => {
+      return products.flatMap(
+        (product) =>
+          product.variants
+            .filter((variant) =>
+              state.selectedVariantIds.includes(
+                variant.id,
+              ),
+            )
+            .map((variant) => ({
+              product,
+              variant,
+            })),
+      );
+    }, [
+      products,
+      state.selectedVariantIds,
+    ]);
+
+  const subtotal =
+    selectedVariants.reduce(
+      (sum, item) =>
+        sum +
+        Number(item.variant.price.amount),
+      0,
+    );
 
   return (
     <section>
-      <div className="mb-8 flex flex-col gap-5 lg:flex-row lg:items-end lg:justify-between">
+      <div className="mb-5 flex flex-wrap items-end justify-between gap-4">
         <div>
-          <p className="mb-3 font-sans text-[.62rem] uppercase tracking-[.3em] text-gold-600">
-            Step Two
-          </p>
-
-          <h1 className="font-serif text-[clamp(2rem,5vw,3.25rem)] font-light leading-[1.08] text-navy-900">
-            Choose the pieces
+          <h1 className="mb-1 font-serif text-[clamp(1.75rem,4vw,2.5rem)] font-light leading-[1.08] text-navy-900">
+            Choose your pieces.
           </h1>
 
-          <p className="mt-4 max-w-xl font-sans text-[.88rem] leading-[1.8] text-ink-muted">
-            Select the jewelry you want
-            to place inside the box.
+          <p className="font-sans text-[.84rem] font-light text-ink-soft">
+            Select any pieces you'd like
+            included in this gift.
           </p>
         </div>
 
-        <div className="font-sans text-[.7rem] uppercase tracking-[.18em] text-ink-muted">
-          {selectedCount}{" "}
-          {selectedCount === 1
-            ? "piece"
-            : "pieces"}{" "}
-          selected
+        <div className="rounded-full border border-pearl px-4 py-2.5 font-sans text-[.68rem] text-ink-muted">
+          {selectedVariants.length === 0
+            ? "No pieces selected"
+            : `${selectedVariants.length} selected`}
         </div>
       </div>
 
-      <div className="mb-7 flex flex-col gap-4 lg:flex-row">
-        <div className="relative flex-1">
+      <div className="mb-3">
+        <div className="relative">
           <Search
             size={15}
             className="absolute left-4 top-1/2 -translate-y-1/2 text-ink-muted"
@@ -102,157 +122,181 @@ export function GiftBuilderStep2() {
               )
             }
             placeholder="Search jewelry..."
-            className="h-12 w-full border border-pearl bg-white pl-11 pr-4 font-sans text-[.82rem] text-navy-900 outline-none transition-colors placeholder:text-ink-muted focus:border-gold-500"
+            className="h-11 w-full rounded-md border border-pearl bg-white pl-11 pr-4 font-sans text-[.82rem] text-navy-900 outline-none transition-colors placeholder:text-ink-muted/60 focus:border-gold-500"
           />
         </div>
       </div>
 
-      <div className="mb-8 flex gap-2 overflow-x-auto scrollbar-hide">
-        <button
-          type="button"
-          onClick={() =>
-            setActiveCategory("all")
-          }
-          className={[
-            "shrink-0 rounded-full px-5 py-2.5 font-sans text-[.68rem] uppercase tracking-[.12em] transition-all",
-            activeCategory ===
-            "all"
-              ? "bg-navy-900 text-white"
-              : "bg-white text-ink-muted hover:text-navy-900",
-          ].join(" ")}
-        >
-          All
-        </button>
+      <div className="mb-5 flex gap-2 overflow-x-auto pb-1 scrollbar-hide">
+        {[
+          "all",
+          ...categories,
+        ].map((category) => {
+          const active =
+            activeCategory === category;
 
-        {categories.map(
-          (category) => (
+          return (
             <button
               key={category}
               type="button"
               onClick={() =>
-                setActiveCategory(
-                  category,
-                )
+                setActiveCategory(category)
               }
               className={[
-                "shrink-0 rounded-full px-5 py-2.5 font-sans text-[.68rem] uppercase tracking-[.12em] transition-all",
-                activeCategory ===
-                category
-                  ? "bg-navy-900 text-white"
-                  : "bg-white text-ink-muted hover:text-navy-900",
+                "shrink-0 rounded-full px-4 py-2 font-sans text-[.68rem] uppercase tracking-[.08em] transition-all",
+                active
+                  ? "bg-navy-900 text-ivory"
+                  : "border border-pearl text-ink-soft hover:border-navy-900/30 hover:text-navy-900",
               ].join(" ")}
             >
-              {category}
+              {category === "all"
+                ? "All"
+                : category}
             </button>
-          ),
-        )}
+          );
+        })}
       </div>
 
       {productLoading ? (
-        <div className="flex min-h-[360px] items-center justify-center">
-          <div className="flex flex-col items-center gap-4">
-            <Loader2
-              size={25}
-              className="animate-spin text-gold-600"
-            />
+        <div className="flex min-h-[320px] flex-col items-center justify-center">
+          <Loader2
+            size={26}
+            className="mb-4 animate-spin text-gold-600"
+          />
 
-            <p className="font-sans text-[.8rem] text-ink-muted">
-              Finding beautiful pieces...
-            </p>
-          </div>
+          <p className="font-sans text-[.85rem] text-ink-muted">
+            Finding beautiful pieces...
+          </p>
         </div>
       ) : productError ? (
-        <div className="border border-pearl bg-white p-8 text-center">
+        <div className="rounded-2xl border border-pearl bg-white p-10 text-center">
           <p className="font-sans text-[.85rem] text-ink-muted">
             {productError}
           </p>
-
-          <button
-            type="button"
-            onClick={() =>
-              setProductSearch(
-                productSearch,
-              )
-            }
-            className="mt-5 font-sans text-[.65rem] uppercase tracking-[.18em] text-gold-600"
-          >
-            Try again
-          </button>
-        </div>
-      ) : filteredProducts.length ===
-        0 ? (
-        <div className="border border-pearl bg-white p-12 text-center">
-          <p className="font-serif text-[1.4rem] font-light text-navy-900">
-            No pieces found
-          </p>
-
-          <p className="mt-2 font-sans text-[.8rem] text-ink-muted">
-            Try a different search.
-          </p>
         </div>
       ) : (
-        <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
-          {filteredProducts.map(
-            (product) => {
-              const variants =
-                product.variants.filter(
-                  (variant) =>
-                    variant.availableForSale ||
-                    isVariantSelected(
-                      variant.id,
-                    ),
-                );
-
-              return variants.map(
-                (variant) => (
-                  <GiftProductCard
-                    key={variant.id}
-                    product={product}
-                    variant={variant}
-                    selected={isVariantSelected(
-                      variant.id,
-                    )}
-                    onToggle={() =>
-                      toggleVariant(
+        <>
+          <div className="grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5">
+            {filteredProducts.flatMap(
+              (product) =>
+                product.variants
+                  .filter(
+                    (variant) =>
+                      variant.availableForSale ||
+                      isVariantSelected(
                         variant.id,
-                      )
-                    }
-                  />
-                ),
-              );
-            },
+                      ),
+                  )
+                  .map((variant) => (
+                    <GiftProductCard
+                      key={variant.id}
+                      product={product}
+                      variant={variant}
+                      selected={isVariantSelected(
+                        variant.id,
+                      )}
+                      onToggle={() =>
+                        toggleVariant(
+                          variant.id,
+                        )
+                      }
+                    />
+                  )),
+            )}
+          </div>
+
+          {filteredProducts.length ===
+            0 && (
+            <div className="py-20 text-center">
+              <p className="font-serif text-[1.4rem] font-light text-navy-900">
+                No pieces found
+              </p>
+
+              <p className="mt-2 font-sans text-[.8rem] text-ink-muted">
+                Try a different search.
+              </p>
+            </div>
           )}
-        </div>
+        </>
       )}
 
-      <div className="mt-10 flex items-center justify-between border-t border-pearl pt-7">
-        <button
-          type="button"
-          onClick={previousStep}
-          className="flex items-center gap-3 font-sans text-[.68rem] uppercase tracking-[.18em] text-ink-muted transition-colors hover:text-navy-900"
-        >
-          <ArrowLeft size={14} />
-          Back
-        </button>
+      {selectedVariants.length > 0 && (
+        <div className="mt-8 border-t border-pearl pt-6">
+          <p className="mb-4 font-sans text-[.68rem] font-medium uppercase tracking-[.16em] text-navy-900">
+            Your Selection
+          </p>
 
-        <button
-          type="button"
-          disabled={
-            !state.selectedVariantIds
-              .length
-          }
-          onClick={nextStep}
-          className="group flex items-center gap-4 disabled:cursor-not-allowed disabled:opacity-35"
-        >
-          <span className="font-sans text-[.68rem] uppercase tracking-[.18em] text-navy-900">
-            Choose packaging
-          </span>
+          <div className="mb-5 space-y-2.5">
+            {selectedVariants.map(
+              ({ product, variant }) => (
+                <div
+                  key={variant.id}
+                  className="flex items-center justify-between gap-4 rounded-xl bg-ivory-dark px-4 py-2.5"
+                >
+                  <div className="flex min-w-0 items-center gap-3">
+                    {(
+                      variant.image?.url ??
+                      product.featuredImage?.url
+                    ) && (
+                      <img
+                        src={
+                          variant.image?.url ??
+                          product.featuredImage?.url
+                        }
+                        alt={product.title}
+                        className="h-12 w-10 shrink-0 rounded-lg object-cover"
+                      />
+                    )}
 
-          <span className="flex h-11 w-11 items-center justify-center rounded-full bg-navy-900 text-gold-300 transition-transform group-hover:translate-x-1">
-            <ArrowRight size={15} />
-          </span>
-        </button>
-      </div>
+                    <div className="min-w-0">
+                      <p className="truncate font-sans text-[.8rem] font-medium text-navy-900">
+                        {product.title}
+                      </p>
+
+                      {variant.title !==
+                        "Default Title" && (
+                        <p className="font-sans text-[.7rem] text-ink-muted">
+                          {variant.title}
+                        </p>
+                      )}
+                    </div>
+                  </div>
+
+                  <div className="flex shrink-0 items-center gap-3">
+                    <ProductPrice
+                      price={variant.price}
+                    />
+
+                    <button
+                      type="button"
+                      onClick={() =>
+                        toggleVariant(
+                          variant.id,
+                        )
+                      }
+                      className="flex h-7 w-7 items-center justify-center rounded-lg text-ink-muted transition-colors hover:bg-navy-900/5 hover:text-navy-900"
+                    >
+                      <X size={14} />
+                    </button>
+                  </div>
+                </div>
+              ),
+            )}
+          </div>
+
+          <div className="flex items-center justify-between px-1">
+            <span className="font-sans text-[.85rem] text-ink-soft">
+              Pieces subtotal
+            </span>
+
+            <span className="font-serif text-[1.25rem] font-light text-navy-900">
+              {selectedVariants[0]
+                ? `${selectedVariants[0].variant.price.currencyCode} ${subtotal.toFixed(2)}`
+                : ""}
+            </span>
+          </div>
+        </div>
+      )}
     </section>
   );
 }

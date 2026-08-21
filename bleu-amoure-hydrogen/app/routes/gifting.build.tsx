@@ -1,8 +1,3 @@
-/**
- * /gifting/build — Bleu Amoure
- *
- * Production custom gift builder route.
- */
 
 import {Link} from 'react-router';
 import {ArrowLeft, ArrowRight} from 'lucide-react';
