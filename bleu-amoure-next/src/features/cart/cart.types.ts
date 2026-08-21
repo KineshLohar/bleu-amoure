@@ -44,6 +44,8 @@ export type CartMoney = {
     cost: {
       subtotalAmount: CartMoney;
       totalAmount: CartMoney;
+      totalDutyAmount: CartMoney;
+      totalTaxAmount: CartMoney;
     };
     lines: CartLine[];
   };

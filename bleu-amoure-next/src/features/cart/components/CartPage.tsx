@@ -1,38 +1,19 @@
 "use client";
 
-import {
-  Minus,
-  Plus,
-  ShoppingBag,
-  Trash2,
-} from "lucide-react";
+import { Minus, Plus, ShoppingBag, Trash2 } from "lucide-react";
 
-import {
-  useCart,
-} from "./CartProvider";
+import { useCart } from "./CartProvider";
 import { LocalizedLink } from "@/lib/LocalizedLink";
 
-function formatMoney(
-  amount: string,
-  currencyCode: string,
-) {
-  return new Intl.NumberFormat(
-    undefined,
-    {
-      style: "currency",
-      currency: currencyCode,
-    },
-  ).format(Number(amount));
+function formatMoney(amount: string, currencyCode: string) {
+  return new Intl.NumberFormat(undefined, {
+    style: "currency",
+    currency: currencyCode,
+  }).format(Number(amount));
 }
 
 export function CartPage() {
-  const {
-    cart,
-    isLoading,
-    isUpdating,
-    updateLine,
-    removeLine,
-  } = useCart();
+  const { cart, isLoading, isUpdating, updateLine, removeLine } = useCart();
 
   if (isLoading) {
     return (
@@ -62,8 +43,7 @@ export function CartPage() {
             </h1>
 
             <p className="mx-auto mt-3 max-w-md text-sm leading-relaxed text-ink-muted">
-              There is nothing in your cart yet.
-              Explore the collection and find
+              There is nothing in your cart yet. Explore the collection and find
               something you love.
             </p>
 
@@ -78,7 +58,7 @@ export function CartPage() {
       </main>
     );
   }
-  
+
   return (
     <main className="min-h-[70vh] bg-ivory">
       <div className="mx-auto max-w-6xl px-6 py-12 lg:px-10 lg:py-16">
@@ -92,10 +72,7 @@ export function CartPage() {
           </h1>
 
           <p className="mt-3 text-sm text-ink-muted">
-            {cart.totalQuantity}{" "}
-            {cart.totalQuantity === 1
-              ? "item"
-              : "items"}
+            {cart.totalQuantity} {cart.totalQuantity === 1 ? "item" : "items"}
           </p>
         </div>
 
@@ -112,9 +89,7 @@ export function CartPage() {
                 >
                   {line.merchandise.product.featuredImage ? (
                     <img
-                      src={
-                        line.merchandise.product.featuredImage.url
-                      }
+                      src={line.merchandise.product.featuredImage.url}
                       alt={
                         line.merchandise.product.featuredImage.altText ??
                         line.merchandise.product.title
@@ -151,8 +126,7 @@ export function CartPage() {
                       onClick={() =>
                         void updateLine({
                           lineId: line.id,
-                          quantity:
-                            line.quantity - 1,
+                          quantity: line.quantity - 1,
                         })
                       }
                       className="flex h-9 w-9 items-center justify-center rounded-full border border-black/10 disabled:opacity-40"
@@ -170,8 +144,7 @@ export function CartPage() {
                       onClick={() =>
                         void updateLine({
                           lineId: line.id,
-                          quantity:
-                            line.quantity + 1,
+                          quantity: line.quantity + 1,
                         })
                       }
                       className="flex h-9 w-9 items-center justify-center rounded-full border border-black/10 disabled:opacity-40"
@@ -182,11 +155,7 @@ export function CartPage() {
                     <button
                       type="button"
                       disabled={isUpdating}
-                      onClick={() =>
-                        void removeLine(
-                          line.id,
-                        )
-                      }
+                      onClick={() => void removeLine(line.id)}
                       className="ml-4 flex h-9 w-9 items-center justify-center rounded-full border border-red-200 text-red-500 disabled:opacity-40"
                     >
                       <Trash2 size={15} />
@@ -213,9 +182,7 @@ export function CartPage() {
 
             <div className="mt-6 space-y-3">
               <div className="flex justify-between gap-6 text-sm">
-                <span className="text-ink-muted">
-                  Subtotal
-                </span>
+                <span className="text-ink-muted">Subtotal</span>
 
                 <span className="text-navy-900">
                   {formatMoney(
@@ -224,11 +191,33 @@ export function CartPage() {
                   )}
                 </span>
               </div>
+              {cart?.cost?.totalTaxAmount && (
+                <div className="flex justify-between gap-6 text-sm">
+                  <span className="text-ink-muted">Total tax Amount</span>
+
+                  <span className="text-navy-900">
+                    {formatMoney(
+                      cart.cost?.totalTaxAmount?.amount,
+                      cart.cost?.totalTaxAmount?.currencyCode,
+                    )}
+                  </span>
+                </div>
+              )}
+              {cart?.cost?.totalDutyAmount && (
+                <div className="flex justify-between gap-6 text-sm">
+                  <span className="text-ink-muted">Total Duty Amount</span>
+
+                  <span className="text-navy-900">
+                    {formatMoney(
+                      cart.cost.totalDutyAmount?.amount,
+                      cart.cost.totalDutyAmount?.currencyCode,
+                    )}
+                  </span>
+                </div>
+              )}
 
               <div className="flex justify-between gap-6 border-t border-pearl pt-4">
-                <span className="text-sm text-ink-muted">
-                  Total
-                </span>
+                <span className="text-sm text-ink-muted">Total</span>
 
                 <span className="font-serif text-xl text-navy-900">
                   {formatMoney(

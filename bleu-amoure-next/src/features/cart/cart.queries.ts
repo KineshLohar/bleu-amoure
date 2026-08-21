@@ -18,6 +18,16 @@ export const CART_FRAGMENT = `
         amount
         currencyCode
       }
+
+      totalDutyAmount {
+        amount
+        currencyCode
+      }
+
+      totalTaxAmount {
+        amount
+        currencyCode
+      }
     }
 
     lines(first: 100) {
