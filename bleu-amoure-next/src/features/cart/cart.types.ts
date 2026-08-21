@@ -27,6 +27,10 @@ export type CartMoney = {
     id: string;
     quantity: number;
     merchandise: CartMerchandise;
+    attributes: Array<{
+      key: string;
+      value: string;
+    }>;
     cost: {
       amountPerQuantity: CartMoney;
       subtotalAmount: CartMoney;
@@ -58,4 +62,15 @@ export type CartMoney = {
   export type UpdateCartLineInput = {
     lineId: string;
     quantity: number;
+  };
+
+  export type CartLineAttribute = {
+    key: string;
+    value: string;
+  };
+  
+  export type AddCartLinesInput = {
+    merchandiseId: string;
+    quantity?: number;
+    attributes?: CartLineAttribute[];
   };

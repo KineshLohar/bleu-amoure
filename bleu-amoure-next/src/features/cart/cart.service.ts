@@ -22,7 +22,12 @@ import {
   CART_QUERY,
 } from "./cart.queries";
 
-import type { AddCartItemInput, Cart, UpdateCartLineInput } from "./cart.types";
+import type {
+  AddCartItemInput,
+  AddCartLinesInput,
+  Cart,
+  UpdateCartLineInput,
+} from "./cart.types";
 
 const CART_COOKIE = "bleu-amoure-cart-id";
 
@@ -43,6 +48,14 @@ type ShopifyCartResponse = {
         currencyCode: string;
       };
       totalAmount: {
+        amount: string;
+        currencyCode: string;
+      };
+      totalDutyAmount: {
+        amount: string;
+        currencyCode: string;
+      };
+      totalTaxAmount: {
         amount: string;
         currencyCode: string;
       };
@@ -588,6 +601,95 @@ export async function restoreCart() {
   await saveCustomerCartId(synced.id);
 
   return synced;
+}
+
+export async function addCartLines(lines: AddCartLinesInput[]) {
+  if (!lines.length) {
+    throw new Error("Cart lines are required.");
+  }
+
+  const cart = await restoreCart();
+
+  if (!cart) {
+    const market = await getMarket();
+
+    const customerAccessToken = await getCustomerAccessToken();
+
+    const buyerIdentity: {
+      countryCode: string;
+      customerAccessToken?: string;
+    } = {
+      countryCode: market.countryCode,
+    };
+
+    if (customerAccessToken) {
+      buyerIdentity.customerAccessToken = customerAccessToken;
+    }
+
+    const data = await storefrontMutation<CartMutationResponse>(
+      CART_CREATE_MUTATION,
+      {
+        input: {
+          lines,
+          buyerIdentity,
+        },
+      },
+    );
+
+    const result = data.cartCreate;
+
+    if (!result) {
+      throw new Error("Failed to create cart.");
+    }
+
+    throwUserErrors(result.userErrors);
+
+    const created = normalizeCart(result.cart);
+
+    if (!created) {
+      throw new Error("Shopify did not return the created cart.");
+    }
+
+    await setCartCookie(created.id);
+
+    if (customerAccessToken) {
+      await saveCustomerCartId(created.id);
+    }
+
+    return created;
+  }
+
+  const data = await storefrontMutation<CartMutationResponse>(
+    CART_LINES_ADD_MUTATION,
+    {
+      cartId: cart.id,
+      lines,
+    },
+  );
+
+  const result = data.cartLinesAdd;
+
+  if (!result) {
+    throw new Error("Failed to add cart lines.");
+  }
+
+  throwUserErrors(result.userErrors);
+
+  const next = normalizeCart(result.cart);
+
+  if (!next) {
+    throw new Error("Shopify did not return the updated cart.");
+  }
+
+  await setCartCookie(next.id);
+
+  const session = await getAuthenticatedSession();
+
+  if (session) {
+    await saveCustomerCartId(next.id);
+  }
+
+  return next;
 }
 
 export async function addCartItem(input: AddCartItemInput) {

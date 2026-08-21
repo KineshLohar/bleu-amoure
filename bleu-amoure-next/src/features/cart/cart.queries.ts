@@ -35,6 +35,11 @@ export const CART_FRAGMENT = `
         id
         quantity
 
+        attributes {
+          key
+          value
+        }
+
         merchandise {
           ... on ProductVariant {
             id
