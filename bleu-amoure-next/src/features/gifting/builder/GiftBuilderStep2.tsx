@@ -19,7 +19,7 @@ import {
   GiftProductCard,
 } from "./GiftProductCard";
 
-import { ProductPrice } from "@/components/ui/ProductPrice";
+import {ProductPrice} from "@/components/ui/ProductPrice";
 
 export function GiftBuilderStep2() {
   const {
@@ -33,8 +33,10 @@ export function GiftBuilderStep2() {
     isVariantSelected,
   } = useGiftBuilder();
 
-  const [activeCategory, setActiveCategory] =
-    useState("all");
+  const [
+    activeCategory,
+    setActiveCategory,
+  ] = useState("all");
 
   const categories = useMemo(() => {
     const values = products
@@ -81,9 +83,15 @@ export function GiftBuilderStep2() {
     selectedVariants.reduce(
       (sum, item) =>
         sum +
-        Number(item.variant.price.amount),
+        Number(
+          item.variant.price.amount,
+        ),
       0,
     );
+
+  const currencyCode =
+    selectedVariants[0]?.variant.price
+      .currencyCode ?? "";
 
   return (
     <section>
@@ -100,7 +108,8 @@ export function GiftBuilderStep2() {
         </div>
 
         <div className="rounded-full border border-pearl px-4 py-2.5 font-sans text-[.68rem] text-ink-muted">
-          {selectedVariants.length === 0
+          {selectedVariants.length ===
+          0
             ? "No pieces selected"
             : `${selectedVariants.length} selected`}
         </div>
@@ -133,14 +142,17 @@ export function GiftBuilderStep2() {
           ...categories,
         ].map((category) => {
           const active =
-            activeCategory === category;
+            activeCategory ===
+            category;
 
           return (
             <button
               key={category}
               type="button"
               onClick={() =>
-                setActiveCategory(category)
+                setActiveCategory(
+                  category,
+                )
               }
               className={[
                 "shrink-0 rounded-full px-4 py-2 font-sans text-[.68rem] uppercase tracking-[.08em] transition-all",
@@ -174,53 +186,38 @@ export function GiftBuilderStep2() {
             {productError}
           </p>
         </div>
+      ) : filteredProducts.length ===
+        0 ? (
+        <div className="py-20 text-center">
+          <p className="font-serif text-[1.4rem] font-light text-navy-900">
+            No pieces found
+          </p>
+
+          <p className="mt-2 font-sans text-[.8rem] text-ink-muted">
+            Try a different search.
+          </p>
+        </div>
       ) : (
-        <>
-          <div className="grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5">
-            {filteredProducts.flatMap(
-              (product) =>
-                product.variants
-                  .filter(
-                    (variant) =>
-                      variant.availableForSale ||
-                      isVariantSelected(
-                        variant.id,
-                      ),
-                  )
-                  .map((variant) => (
-                    <GiftProductCard
-                      key={variant.id}
-                      product={product}
-                      variant={variant}
-                      selected={isVariantSelected(
-                        variant.id,
-                      )}
-                      onToggle={() =>
-                        toggleVariant(
-                          variant.id,
-                        )
-                      }
-                    />
-                  )),
-            )}
-          </div>
-
-          {filteredProducts.length ===
-            0 && (
-            <div className="py-20 text-center">
-              <p className="font-serif text-[1.4rem] font-light text-navy-900">
-                No pieces found
-              </p>
-
-              <p className="mt-2 font-sans text-[.8rem] text-ink-muted">
-                Try a different search.
-              </p>
-            </div>
+        <div className="grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5">
+          {filteredProducts.map(
+            (product) => (
+              <GiftProductCard
+                key={product.id}
+                product={product}
+                selectedVariantIds={
+                  state.selectedVariantIds
+                }
+                onToggleVariant={
+                  toggleVariant
+                }
+              />
+            ),
           )}
-        </>
+        </div>
       )}
 
-      {selectedVariants.length > 0 && (
+      {selectedVariants.length >
+        0 && (
         <div className="mt-8 border-t border-pearl pt-6">
           <p className="mb-4 font-sans text-[.68rem] font-medium uppercase tracking-[.16em] text-navy-900">
             Your Selection
@@ -228,22 +225,33 @@ export function GiftBuilderStep2() {
 
           <div className="mb-5 space-y-2.5">
             {selectedVariants.map(
-              ({ product, variant }) => (
+              ({
+                product,
+                variant,
+              }) => (
                 <div
                   key={variant.id}
                   className="flex items-center justify-between gap-4 rounded-xl bg-ivory-dark px-4 py-2.5"
                 >
                   <div className="flex min-w-0 items-center gap-3">
-                    {(
-                      variant.image?.url ??
-                      product.featuredImage?.url
-                    ) && (
+                    {(variant.image
+                      ?.url ??
+                      product
+                        .featuredImage
+                        ?.url) && (
                       <img
                         src={
-                          variant.image?.url ??
-                          product.featuredImage?.url
+                          variant.image
+                            ?.url ??
+                          product
+                            .featuredImage
+                            ?.url
                         }
-                        alt={product.title}
+                        alt={
+                          variant.image
+                            ?.altText ??
+                          product.title
+                        }
                         className="h-12 w-10 shrink-0 rounded-lg object-cover"
                       />
                     )}
@@ -264,7 +272,9 @@ export function GiftBuilderStep2() {
 
                   <div className="flex shrink-0 items-center gap-3">
                     <ProductPrice
-                      price={variant.price}
+                      price={
+                        variant.price
+                      }
                     />
 
                     <button
@@ -274,6 +284,7 @@ export function GiftBuilderStep2() {
                           variant.id,
                         )
                       }
+                      aria-label={`Remove ${product.title}`}
                       className="flex h-7 w-7 items-center justify-center rounded-lg text-ink-muted transition-colors hover:bg-navy-900/5 hover:text-navy-900"
                     >
                       <X size={14} />
@@ -290,9 +301,8 @@ export function GiftBuilderStep2() {
             </span>
 
             <span className="font-serif text-[1.25rem] font-light text-navy-900">
-              {selectedVariants[0]
-                ? `${selectedVariants[0].variant.price.currencyCode} ${subtotal.toFixed(2)}`
-                : ""}
+              {currencyCode}{" "}
+              {subtotal.toFixed(2)}
             </span>
           </div>
         </div>

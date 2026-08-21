@@ -200,10 +200,15 @@ export async function getGiftBuilderPackaging(): Promise<
       GIFT_BUILDER_PACKAGING_QUERY,
     );
 
+  console.log(
+    "RESULT PACKAGING",
+    JSON.stringify(result),
+  );
+
   return result.metaobjects.nodes
     .map((node) => {
       const title =
-        getField(node.fields, "title")
+        getField(node.fields, "name")
           ?.value ??
         node.handle;
 
@@ -224,11 +229,7 @@ export async function getGiftBuilderPackaging(): Promise<
       const variantField =
         getField(
           node.fields,
-          "variant",
-        ) ??
-        getField(
-          node.fields,
-          "product_variant",
+          "packaging_variant",
         );
 
       const imageField =
