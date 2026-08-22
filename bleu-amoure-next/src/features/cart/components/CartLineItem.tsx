@@ -73,24 +73,40 @@ function getBundleSubtotal(bundle: GiftBundle) {
   );
 }
 
-function BundleControls({ lines }: { lines: CartLine[] }) {
-  const { isUpdating, updateLine, removeLine } = useCart();
+function BundleControls({
+  lines,
+  onViewCart,
+}: {
+  lines: CartLine[];
+  onViewCart?: () => void;
+}) {
+  const {
+    isUpdating,
+    updateLines,
+    removeLine,
+  } = useCart();
 
-  const quantity = Math.min(...lines.map((line) => line.quantity));
+  const quantity = Math.min(
+    ...lines.map(
+      (line) => line.quantity,
+    ),
+  );
 
-  async function updateBundleQuantity(nextQuantity: number) {
+  async function updateBundleQuantity(
+    nextQuantity: number,
+  ) {
     if (nextQuantity < 1) {
-      await removeLine(lines.map((line) => line.id));
+      await removeLine(
+        lines.map((line) => line.id),
+      );
       return;
     }
 
-    await Promise.all(
-      lines.map((line) =>
-        updateLine({
-          lineId: line.id,
-          quantity: nextQuantity,
-        }),
-      ),
+    await updateLines(
+      lines.map((line) => ({
+        lineId: line.id,
+        quantity: nextQuantity,
+      })),
     );
   }
 
@@ -98,8 +114,15 @@ function BundleControls({ lines }: { lines: CartLine[] }) {
     <div className="mt-4 flex items-center gap-2">
       <button
         type="button"
-        disabled={isUpdating || quantity <= 1}
-        onClick={() => void updateBundleQuantity(quantity - 1)}
+        disabled={
+          isUpdating ||
+          quantity <= 1
+        }
+        onClick={() =>
+          void updateBundleQuantity(
+            quantity - 1,
+          )
+        }
         className="flex h-8 w-8 items-center justify-center rounded-full border border-black/10 text-navy-900 disabled:opacity-40"
       >
         <Minus size={13} />
@@ -112,7 +135,11 @@ function BundleControls({ lines }: { lines: CartLine[] }) {
       <button
         type="button"
         disabled={isUpdating}
-        onClick={() => void updateBundleQuantity(quantity + 1)}
+        onClick={() =>
+          void updateBundleQuantity(
+            quantity + 1,
+          )
+        }
         className="flex h-8 w-8 items-center justify-center rounded-full border border-black/10 text-navy-900 disabled:opacity-40"
       >
         <Plus size={13} />
@@ -121,7 +148,11 @@ function BundleControls({ lines }: { lines: CartLine[] }) {
       <button
         type="button"
         disabled={isUpdating}
-        onClick={() => void removeLine(lines.map((line) => line.id))}
+        onClick={() =>
+          void removeLine(
+            lines.map((line) => line.id),
+          )
+        }
         className="ml-3 flex h-8 w-8 items-center justify-center rounded-full border border-red-200 text-red-500 disabled:opacity-40"
         aria-label="Remove gift"
       >

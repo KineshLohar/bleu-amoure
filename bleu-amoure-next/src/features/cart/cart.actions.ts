@@ -6,11 +6,13 @@ import {
   removeCartLines,
   restoreCart,
   updateCartLine,
+  updateCartLines,
 } from "./cart.service";
 
 import type {
   AddCartItemInput,
   UpdateCartLineInput,
+  UpdateCartLinesInput,
 } from "./cart.types";
 
 export async function restoreCartAction() {
@@ -27,6 +29,12 @@ export async function updateCartLineAction(
   input: UpdateCartLineInput,
 ) {
   return updateCartLine(input);
+}
+
+export async function updateCartLinesAction(
+  inputs: UpdateCartLinesInput[],
+) {
+  return updateCartLines(inputs);
 }
 
 export async function removeCartLineAction(

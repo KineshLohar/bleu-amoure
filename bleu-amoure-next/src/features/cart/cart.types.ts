@@ -66,6 +66,11 @@ export type UpdateCartLineInput = {
   quantity: number;
 };
 
+export type UpdateCartLinesInput = {
+  lineId: string;
+  quantity: number;
+};
+
 export type AddCartLinesInput = {
   merchandiseId: string;
   quantity?: number;

@@ -14,12 +14,14 @@ import {
   removeCartLineAction,
   restoreCartAction,
   updateCartLineAction,
+  updateCartLinesAction,
 } from "../cart.actions";
 
 import type {
   AddCartItemInput,
   Cart,
   UpdateCartLineInput,
+  UpdateCartLinesInput,
 } from "../cart.types";
 
 import { useMarket } from "@/features/providers/MarketProvider";
@@ -33,6 +35,9 @@ type CartContextValue = {
   ) => Promise<void>;
   updateLine: (
     input: UpdateCartLineInput,
+  ) => Promise<void>;
+  updateLines: (
+    inputs: UpdateCartLinesInput[],
   ) => Promise<void>;
   removeLine: (
     lineIds: string | string[],
@@ -133,6 +138,30 @@ export function CartProvider({
     [],
   );
 
+  const updateLines = useCallback(
+    async (
+      inputs: UpdateCartLinesInput[],
+    ) => {
+      if (!inputs.length) {
+        return;
+      }
+
+      setIsUpdating(true);
+
+      try {
+        const next =
+          await updateCartLinesAction(
+            inputs,
+          );
+
+        setCart(next);
+      } finally {
+        setIsUpdating(false);
+      }
+    },
+    [],
+  );
+
   const removeLine = useCallback(
     async (
       lineIds: string | string[],
@@ -161,6 +190,7 @@ export function CartProvider({
         isUpdating,
         addItem,
         updateLine,
+        updateLines,
         removeLine,
         refresh,
       }}

@@ -27,6 +27,7 @@ import type {
   Cart,
   CartLine,
   UpdateCartLineInput,
+  UpdateCartLinesInput,
 } from "./cart.types";
 
 import {
@@ -816,6 +817,61 @@ export async function updateCartLine(input: UpdateCartLineInput) {
   await setCartCookie(next.id);
 
   const session = await getAuthenticatedSession();
+
+  if (session) {
+    await saveCustomerCartId(next.id);
+  }
+
+  return next;
+}
+
+export async function updateCartLines(
+  inputs: UpdateCartLinesInput[],
+) {
+  if (!inputs.length) {
+    throw new Error("Cart lines are required.");
+  }
+
+  const cart = await restoreCart();
+
+  if (!cart) {
+    throw new Error("Cart not found.");
+  }
+
+  const data =
+    await storefrontMutation<CartMutationResponse>(
+      CART_LINES_UPDATE_MUTATION,
+      {
+        cartId: cart.id,
+        lines: inputs.map((input) => ({
+          id: input.lineId,
+          quantity: input.quantity,
+        })),
+      },
+    );
+
+  const result = data.cartLinesUpdate;
+
+  if (!result) {
+    throw new Error(
+      "Failed to update cart lines.",
+    );
+  }
+
+  throwUserErrors(result.userErrors);
+
+  const next = normalizeCart(result.cart);
+
+  if (!next) {
+    throw new Error(
+      "Shopify did not return the updated cart.",
+    );
+  }
+
+  await setCartCookie(next.id);
+
+  const session =
+    await getAuthenticatedSession();
 
   if (session) {
     await saveCustomerCartId(next.id);
