@@ -3,7 +3,7 @@
 import {
   addCartItem,
   clearCartCookie,
-  removeCartLine,
+  removeCartLines,
   restoreCart,
   updateCartLine,
 } from "./cart.service";
@@ -30,9 +30,13 @@ export async function updateCartLineAction(
 }
 
 export async function removeCartLineAction(
-  lineId: string,
+  lineIds: string | string[],
 ) {
-  return removeCartLine(lineId);
+  return removeCartLines(
+    Array.isArray(lineIds)
+      ? lineIds
+      : [lineIds],
+  );
 }
 
 export async function clearCartAction() {

@@ -808,42 +808,64 @@ export async function updateCartLine(input: UpdateCartLineInput) {
   return next;
 }
 
-export async function removeCartLine(lineId: string) {
+export async function removeCartLines(
+  lineIds: string[],
+) {
+  if (!lineIds.length) {
+    throw new Error("Cart line ids are required.");
+  }
+
   const cart = await restoreCart();
 
   if (!cart) {
     return null;
   }
 
-  const data = await storefrontMutation<CartMutationResponse>(
-    CART_LINES_REMOVE_MUTATION,
-    {
-      cartId: cart.id,
-      lineIds: [lineId],
-    },
-  );
+  const data =
+    await storefrontMutation<CartMutationResponse>(
+      CART_LINES_REMOVE_MUTATION,
+      {
+        cartId: cart.id,
+        lineIds,
+      },
+    );
 
-  const result = data.cartLinesRemove;
+  const result =
+    data.cartLinesRemove;
 
   if (!result) {
-    throw new Error("Failed to remove cart item.");
+    throw new Error(
+      "Failed to remove cart lines.",
+    );
   }
 
-  throwUserErrors(result.userErrors);
+  throwUserErrors(
+    result.userErrors,
+  );
 
-  const next = normalizeCart(result.cart);
+  const next =
+    normalizeCart(result.cart);
 
   if (!next) {
-    throw new Error("Shopify did not return the updated cart.");
+    throw new Error(
+      "Shopify did not return the updated cart.",
+    );
   }
 
   await setCartCookie(next.id);
 
-  const session = await getAuthenticatedSession();
+  const customerAccessToken =
+    await getCustomerAccessToken();
 
-  if (session) {
+  if (customerAccessToken) {
     await saveCustomerCartId(next.id);
   }
 
   return next;
+}
+
+export async function removeCartLine(
+  lineId: string,
+) {
+  return removeCartLines([lineId]);
 }
