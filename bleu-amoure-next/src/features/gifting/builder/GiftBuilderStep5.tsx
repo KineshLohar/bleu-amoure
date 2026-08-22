@@ -1,6 +1,6 @@
 "use client";
 
-import { ArrowLeft, Check, Loader2, Package, Plus } from "lucide-react";
+import { ArrowLeft, Loader2 } from "lucide-react";
 
 import { useEffect, useState, useTransition } from "react";
 
@@ -8,18 +8,18 @@ import { getGiftReviewAction } from "./builder.actions";
 
 import { useGiftBuilder } from "./GiftBuilderProvider";
 
+import { useCart } from "@/features/cart/components/CartProvider";
+import Image from "next/image";
 import type { GiftReview } from "./builder.types";
 import { addCustomGiftAction } from "./custom-gift.actions";
-import Image from "next/image";
 
 function money(amount: string, currencyCode: string) {
   return `${currencyCode} ${Number(amount).toFixed(2)}`;
 }
 
 export function GiftBuilderStep5() {
-  const { state, products, packaging, previousStep, resetBuilder } =
-    useGiftBuilder();
-
+  const { state, previousStep, resetBuilder } = useGiftBuilder();
+  const { refresh } = useCart();
   const [review, setReview] = useState<GiftReview | null>(null);
 
   const [loading, setLoading] = useState(true);
@@ -88,7 +88,7 @@ export function GiftBuilderStep5() {
           message: state.message,
           review,
         });
-
+        await refresh();
         resetBuilder();
       } catch (error) {
         setError(

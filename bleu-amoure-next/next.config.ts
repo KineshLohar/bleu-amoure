@@ -10,6 +10,10 @@ const nextConfig: NextConfig = {
       },
       {
         protocol: "https",
+        hostname: "**.shopify.com",
+      },
+      {
+        protocol: "https",
         hostname: "cdn.shopify.com",
         pathname: "/s/files/**",
       },

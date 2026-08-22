@@ -8,6 +8,7 @@ import type { GiftBox } from "../gift.types";
 
 import { addCuratedGiftAction } from "../gift.actions";
 import Image from "next/image";
+import { useCart } from "@/features/cart/components/CartProvider";
 
 type CuratedGiftDrawerProps = {
   gift: GiftBox | null;
@@ -27,12 +28,11 @@ export function CuratedGiftDrawer({
   onClose,
   onAdded,
 }: CuratedGiftDrawerProps) {
+  const { refresh } = useCart();
+
   const [imageIndex, setImageIndex] = useState(0);
-
   const [note, setNote] = useState("");
-
   const [isAdding, setIsAdding] = useState(false);
-
   const [error, setError] = useState<string | null>(null);
 
   const isOpen = Boolean(gift);
@@ -87,7 +87,7 @@ export function CuratedGiftDrawer({
 
     try {
       await addCuratedGiftAction(gift.id, note);
-
+      await refresh();
       onAdded();
       onClose();
     } catch (error) {
