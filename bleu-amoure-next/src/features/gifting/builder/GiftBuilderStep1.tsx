@@ -99,6 +99,7 @@ export function GiftBuilderStep1() {
               <Image
                 src={occasion.image}
                 alt={occasion.label}
+                fill
                 className={[
                   "absolute inset-0 h-full w-full object-cover transition-transform duration-700",
                   !selected &&

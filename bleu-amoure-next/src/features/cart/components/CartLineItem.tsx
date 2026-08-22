@@ -7,15 +7,15 @@ import type { CartLine } from "../cart.types";
 import { useCart } from "./CartProvider";
 import { LocalizedLink } from "@/lib/LocalizedLink";
 
-type CartLineItemProps = {
-  line: CartLine;
-  onViewCart?: () => void;
-};
-
-type GiftBundle = {
+export type GiftBundle = {
   type: "custom_gift" | "curated_gift";
   id: string;
   lines: CartLine[];
+};
+
+type CartLineItemProps = {
+  line: CartLine;
+  onViewCart?: () => void;
 };
 
 function formatMoney(amount: string, currencyCode: string) {
@@ -51,21 +51,19 @@ function isPackagingLine(line: CartLine) {
 }
 
 function getBundleTitle(bundle: GiftBundle) {
-  if (bundle.type === "curated_gift") {
-    return (
-      getAttribute(bundle.lines[0], "_bundle_title") ||
-      "Curated Gift Box"
-    );
-  }
-
-  return "Custom Gift Box";
+  return (
+    getAttribute(bundle.lines[0], "_bundle_title") ||
+    (bundle.type === "curated_gift"
+      ? "Curated Gift Box"
+      : "Custom Gift Box")
+  );
 }
 
 function getBundleImage(bundle: GiftBundle) {
-  const bundleImage = getAttribute(bundle.lines[0], "_bundle_image");
+  const image = getAttribute(bundle.lines[0], "_bundle_image");
 
-  if (bundleImage) {
-    return bundleImage;
+  if (image) {
+    return image;
   }
 
   return (
@@ -92,17 +90,16 @@ function getBundleSender(bundle: GiftBundle) {
 
 function getBundleSubtotal(bundle: GiftBundle) {
   return bundle.lines.reduce(
-    (total, line) => total + Number(line.cost.totalAmount.amount),
+    (total, line) =>
+      total + Number(line.cost.totalAmount.amount),
     0,
   );
 }
 
 function BundleControls({
   lines,
-  onViewCart,
 }: {
   lines: CartLine[];
-  onViewCart?: () => void;
 }) {
   const { isUpdating, updateLine, removeLine } = useCart();
 
@@ -131,7 +128,9 @@ function BundleControls({
       <button
         type="button"
         disabled={isUpdating || quantity <= 1}
-        onClick={() => void updateBundleQuantity(quantity - 1)}
+        onClick={() =>
+          void updateBundleQuantity(quantity - 1)
+        }
         className="flex h-8 w-8 items-center justify-center rounded-full border border-black/10 text-navy-900 disabled:opacity-40"
       >
         <Minus size={13} />
@@ -144,7 +143,9 @@ function BundleControls({
       <button
         type="button"
         disabled={isUpdating}
-        onClick={() => void updateBundleQuantity(quantity + 1)}
+        onClick={() =>
+          void updateBundleQuantity(quantity + 1)
+        }
         className="flex h-8 w-8 items-center justify-center rounded-full border border-black/10 text-navy-900 disabled:opacity-40"
       >
         <Plus size={13} />
@@ -153,7 +154,9 @@ function BundleControls({
       <button
         type="button"
         disabled={isUpdating}
-        onClick={() => void removeLine(lines.map((line) => line.id))}
+        onClick={() =>
+          void removeLine(lines.map((line) => line.id))
+        }
         className="ml-3 flex h-8 w-8 items-center justify-center rounded-full border border-red-200 text-red-500 disabled:opacity-40"
         aria-label="Remove gift"
       >
@@ -169,164 +172,132 @@ export function CartLineItem({
 }: CartLineItemProps) {
   const { isUpdating, updateLine, removeLine } = useCart();
 
-  const bundle = getBundle(line);
-
-  if (bundle) {
-    return (
-      <IndividualCartLine
-        line={line}
-        onViewCart={onViewCart}
-        grouped={false}
-      />
-    );
-  }
+  const image =
+    line.merchandise.product.featuredImage;
 
   return (
-    <IndividualCartLine
-      line={line}
-      onViewCart={onViewCart}
-      grouped={false}
-    />
-  );
-
-  function IndividualCartLine({
-    line: currentLine,
-    onViewCart: viewCart,
-    grouped,
-  }: {
-    line: CartLine;
-    onViewCart?: () => void;
-    grouped: boolean;
-  }) {
-    const image =
-      currentLine.merchandise.product.featuredImage;
-
-    return (
-      <article
-        className={
-          grouped
-            ? "flex gap-4"
-            : "flex gap-4 border-b border-pearl pb-5"
-        }
+    <article className="flex gap-4 border-b border-pearl pb-5">
+      <LocalizedLink
+        href={`/products/${line.merchandise.product.handle}`}
+        onClick={onViewCart}
+        className="relative h-24 w-20 shrink-0 overflow-hidden rounded-xl bg-white"
       >
+        {image ? (
+          <Image
+            src={image.url}
+            alt={
+              image.altText ??
+              line.merchandise.product.title
+            }
+            width={image.width}
+            height={image.height}
+            className="h-full w-full object-cover"
+            unoptimized
+          />
+        ) : null}
+      </LocalizedLink>
+
+      <div className="min-w-0 flex-1">
         <LocalizedLink
-          href={`/products/${currentLine.merchandise.product.handle}`}
-          onClick={viewCart}
-          className="relative h-24 w-20 shrink-0 overflow-hidden rounded-xl bg-white"
+          href={`/products/${line.merchandise.product.handle}`}
+          onClick={onViewCart}
         >
-          {image ? (
-            <Image
-              src={image.url}
-              alt={
-                image.altText ??
-                currentLine.merchandise.product.title
-              }
-              width={image.width}
-              height={image.height}
-              className="h-full w-full object-cover"
-              unoptimized
-            />
-          ) : null}
+          <h3 className="font-serif text-base font-light text-navy-900">
+            {line.merchandise.product.title}
+          </h3>
         </LocalizedLink>
 
-        <div className="min-w-0 flex-1">
-          <LocalizedLink
-            href={`/products/${currentLine.merchandise.product.handle}`}
-            onClick={viewCart}
-          >
-            <h3 className="font-serif text-base font-light text-navy-900">
-              {currentLine.merchandise.product.title}
-            </h3>
-          </LocalizedLink>
-
-          {currentLine.merchandise.title ? (
-            <p className="mt-1 text-xs text-ink-muted">
-              {currentLine.merchandise.title}
-            </p>
-          ) : null}
-
-          <p className="mt-2 text-sm text-ink-soft">
-            {formatMoney(
-              currentLine.cost.totalAmount.amount,
-              currentLine.cost.totalAmount.currencyCode,
-            )}
+        {line.merchandise.title &&
+        line.merchandise.title !== "Default Title" ? (
+          <p className="mt-1 text-xs text-ink-muted">
+            {line.merchandise.title}
           </p>
+        ) : null}
 
-          <div className="mt-3 flex items-center gap-2">
-            <button
-              type="button"
-              disabled={
-                isUpdating ||
-                currentLine.quantity <= 1
-              }
-              onClick={() =>
-                void updateLine({
-                  lineId: currentLine.id,
-                  quantity: currentLine.quantity - 1,
-                })
-              }
-              className="flex h-7 w-7 items-center justify-center rounded-full border border-black/10 disabled:opacity-40"
-            >
-              <Minus size={12} />
-            </button>
+        <p className="mt-2 text-sm text-ink-soft">
+          {formatMoney(
+            line.cost.totalAmount.amount,
+            line.cost.totalAmount.currencyCode,
+          )}
+        </p>
 
-            <span className="min-w-6 text-center text-xs text-navy-900">
-              {currentLine.quantity}
-            </span>
+        <div className="mt-3 flex items-center gap-2">
+          <button
+            type="button"
+            disabled={
+              isUpdating ||
+              line.quantity <= 1
+            }
+            onClick={() =>
+              void updateLine({
+                lineId: line.id,
+                quantity: line.quantity - 1,
+              })
+            }
+            className="flex h-7 w-7 items-center justify-center rounded-full border border-black/10 disabled:opacity-40"
+          >
+            <Minus size={12} />
+          </button>
 
-            <button
-              type="button"
-              disabled={isUpdating}
-              onClick={() =>
-                void updateLine({
-                  lineId: currentLine.id,
-                  quantity: currentLine.quantity + 1,
-                })
-              }
-              className="flex h-7 w-7 items-center justify-center rounded-full border border-black/10 disabled:opacity-40"
-            >
-              <Plus size={12} />
-            </button>
+          <span className="min-w-6 text-center text-xs text-navy-900">
+            {line.quantity}
+          </span>
 
-            <button
-              type="button"
-              disabled={isUpdating}
-              onClick={() =>
-                void removeLine(currentLine.id)
-              }
-              className="ml-3 flex h-7 w-7 items-center justify-center rounded-full border border-red-200 text-red-500 disabled:opacity-40"
-              aria-label={`Remove ${currentLine.merchandise.product.title}`}
-            >
-              <Trash2 size={13} />
-            </button>
-          </div>
+          <button
+            type="button"
+            disabled={isUpdating}
+            onClick={() =>
+              void updateLine({
+                lineId: line.id,
+                quantity: line.quantity + 1,
+              })
+            }
+            className="flex h-7 w-7 items-center justify-center rounded-full border border-black/10 disabled:opacity-40"
+          >
+            <Plus size={12} />
+          </button>
+
+          <button
+            type="button"
+            disabled={isUpdating}
+            onClick={() =>
+              void removeLine(line.id)
+            }
+            className="ml-3 flex h-7 w-7 items-center justify-center rounded-full border border-red-200 text-red-500 disabled:opacity-40"
+            aria-label={`Remove ${line.merchandise.product.title}`}
+          >
+            <Trash2 size={13} />
+          </button>
         </div>
-      </article>
-    );
-  }
+      </div>
+    </article>
+  );
 }
 
 export function CartGiftBundle({
   bundle,
-  onViewCart,
 }: {
   bundle: GiftBundle;
-  onViewCart?: () => void;
 }) {
   const image = getBundleImage(bundle);
   const title = getBundleTitle(bundle);
   const note = getBundleNote(bundle);
   const recipient = getBundleRecipient(bundle);
   const sender = getBundleSender(bundle);
+
   const subtotal = getBundleSubtotal(bundle);
+
   const currencyCode =
-    bundle.lines[0]?.cost.totalAmount.currencyCode ?? "INR";
+    bundle.lines[0]?.cost.totalAmount.currencyCode ??
+    "INR";
 
   const items = bundle.lines.filter(
     (line) => !isPackagingLine(line),
   );
 
-  const packaging = bundle.lines.find(isPackagingLine);
+  const packaging = bundle.lines.find(
+    isPackagingLine,
+  );
 
   return (
     <article className="overflow-hidden rounded-2xl border border-gold-500/20 bg-white">
@@ -367,7 +338,6 @@ export function CartGiftBundle({
 
           <BundleControls
             lines={bundle.lines}
-            onViewCart={onViewCart}
           />
         </div>
 

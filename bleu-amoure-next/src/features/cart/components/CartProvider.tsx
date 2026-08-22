@@ -35,7 +35,7 @@ type CartContextValue = {
     input: UpdateCartLineInput,
   ) => Promise<void>;
   removeLine: (
-    lineId: string,
+    lineIds: string | string[],
   ) => Promise<void>;
   refresh: () => Promise<void>;
 };
@@ -135,14 +135,14 @@ export function CartProvider({
 
   const removeLine = useCallback(
     async (
-      lineId: string,
+      lineIds: string | string[],
     ) => {
       setIsUpdating(true);
 
       try {
         const next =
           await removeCartLineAction(
-            lineId,
+            lineIds,
           );
 
         setCart(next);

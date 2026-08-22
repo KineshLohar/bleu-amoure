@@ -79,7 +79,6 @@ export function CartDrawer({
           <CartGiftBundle
             key={bundle.id}
             bundle={bundle}
-            onViewCart={onViewCart}
           />
         ))}
 
