@@ -10,20 +10,11 @@ import {
 } from "./CartLineItem";
 import {getStorefrontCartItemCount} from "../cart.utils";
 import {LocalizedLink} from "@/lib/LocalizedLink";
+import { ProductPrice } from "@/components/ui/ProductPrice";
 
 type CartDrawerProps = {
   onViewCart: () => void;
 };
-
-function formatMoney(
-  amount: string,
-  currencyCode: string,
-) {
-  return new Intl.NumberFormat(undefined, {
-    style: "currency",
-    currency: currencyCode,
-  }).format(Number(amount));
-}
 
 export function CartDrawer({
   onViewCart,
@@ -125,14 +116,8 @@ export function CartDrawer({
           </span>
 
           <span className="font-serif text-xl text-navy-900">
-            {formatMoney(
-              cart.cost
-                .subtotalAmount
-                .amount,
-              cart.cost
-                .subtotalAmount
-                .currencyCode,
-            )}
+            
+            <ProductPrice price={cart.cost.subtotalAmount} />
           </span>
         </div>
 

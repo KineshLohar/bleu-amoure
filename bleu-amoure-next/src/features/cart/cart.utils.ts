@@ -1,4 +1,4 @@
-import type {Cart, CartLine} from "./cart.types";
+import type { Cart, CartLine } from "./cart.types";
 
 export function getCartLineAttribute(
   line: CartLine,
