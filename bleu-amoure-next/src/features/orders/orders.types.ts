@@ -16,10 +16,7 @@ export type CustomerOrder = {
   financialStatus: string | null;
   cancelledAt: string | null;
   cancelReason: string | null;
-  totalPrice: {
-    amount: string;
-    currencyCode: string;
-  };
+  totalPrice: Money;
   lineItems: {
     nodes: Array<{
       quantity: number;
@@ -43,8 +40,6 @@ export type CustomerOrderDetails = {
   name: string;
   confirmationNumber: string | null;
   createdAt: string;
-  processedAt: string | null;
-  updatedAt: string;
   currencyCode: string;
   financialStatus: string | null;
   fulfillmentStatus:
@@ -59,10 +54,6 @@ export type CustomerOrderDetails = {
     | "UNFULFILLED";
   cancelledAt: string | null;
   cancelReason: string | null;
-  customerLocale: string | null;
-  email: string | null;
-  phone: string | null;
-  statusPageUrl: string | null;
 
   subtotal: Money;
   totalShipping: Money;
@@ -91,16 +82,6 @@ export type Money = {
 };
 
 export type CustomerOrderAddress = {
-  firstName: string | null;
-  lastName: string | null;
-  company: string | null;
-  address1: string | null;
-  address2: string | null;
-  city: string | null;
-  zoneCode: string | null;
-  territoryCode: string | null;
-  zip: string | null;
-  phoneNumber: string | null;
   formatted: string[];
 };
 
@@ -111,7 +92,6 @@ export type CustomerOrderLineItem = {
   presentmentTitle: string | null;
   variantTitle: string | null;
   quantity: number;
-  sku: string | null;
 
   image: {
     url: string;
@@ -119,15 +99,17 @@ export type CustomerOrderLineItem = {
   } | null;
 
   price: Money;
-  totalPrice: Money;
   currentTotalPrice: Money;
   totalDiscount: Money;
-  refundableQuantity: number;
+
+  customAttributes: Array<{
+    key: string;
+    value: string | null;
+  }>;
 };
 
 export type CustomerOrderFulfillment = {
   id: string;
-  createdAt: string;
   estimatedDeliveryAt: string | null;
   status: string | null;
   latestShipmentStatus: string | null;

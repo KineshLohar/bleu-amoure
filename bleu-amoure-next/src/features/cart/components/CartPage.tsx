@@ -68,7 +68,7 @@ export function CartPage() {
 
   return (
     <main className="min-h-[70vh] bg-ivory">
-      <div className="mx-auto max-w-6xl px-6 py-12 lg:px-10 lg:py-16">
+      <div className="mx-auto max-w-6xl px-6 py-8 lg:px-10">
         <div>
           <p className="font-sans text-[10px] uppercase tracking-[0.22em] text-gold-600">
             Your selection
@@ -84,7 +84,7 @@ export function CartPage() {
           </p>
         </div>
 
-        <div className="mt-10 grid gap-10 lg:grid-cols-[1fr_360px]">
+        <div className="mt-6 grid gap-10 lg:grid-cols-[1fr_360px]">
           <div className="space-y-6">
             {bundles.map((bundle) => (
               <CartGiftBundle

@@ -1,6 +1,10 @@
-import { customerAccountQuery } from "@/lib/shopify/customer-account-client";
-import { CustomerOrder, CustomerOrderDetails, CustomerOrdersPage } from "./orders.types";
 import { getSessionOrThrow } from "../customer/customer-account.service";
+import { customerAccountQuery } from "@/lib/shopify/customer-account-client";
+import type {
+  CustomerOrder,
+  CustomerOrderDetails,
+  CustomerOrdersPage,
+} from "./orders.types";
 
 const CUSTOMER_ORDERS_QUERY = `
   query CustomerOrders(
@@ -66,17 +70,11 @@ const CUSTOMER_ORDER_QUERY = `
       name
       confirmationNumber
       createdAt
-      processedAt
-      updatedAt
       currencyCode
       financialStatus
       fulfillmentStatus
       cancelledAt
       cancelReason
-      customerLocale
-      email
-      phone
-      statusPageUrl
 
       subtotal {
         amount
@@ -109,30 +107,10 @@ const CUSTOMER_ORDER_QUERY = `
       }
 
       shippingAddress {
-        firstName
-        lastName
-        company
-        address1
-        address2
-        city
-        zoneCode
-        territoryCode
-        zip
-        phoneNumber
         formatted
       }
 
       billingAddress {
-        firstName
-        lastName
-        company
-        address1
-        address2
-        city
-        zoneCode
-        territoryCode
-        zip
-        phoneNumber
         formatted
       }
 
@@ -144,7 +122,6 @@ const CUSTOMER_ORDER_QUERY = `
           presentmentTitle
           variantTitle
           quantity
-          sku
 
           image {
             url
@@ -152,11 +129,6 @@ const CUSTOMER_ORDER_QUERY = `
           }
 
           price {
-            amount
-            currencyCode
-          }
-
-          totalPrice {
             amount
             currencyCode
           }
@@ -171,14 +143,16 @@ const CUSTOMER_ORDER_QUERY = `
             currencyCode
           }
 
-          refundableQuantity
+          customAttributes {
+            key
+            value
+          }
         }
       }
 
       fulfillments(first: 10) {
         nodes {
           id
-          createdAt
           estimatedDeliveryAt
           status
           latestShipmentStatus
@@ -224,43 +198,43 @@ type CustomerOrderResponse = {
 };
 
 export async function getCustomerOrders({
-    after,
-    before,
-  }: {
-    after?: string | null;
-    before?: string | null;
-  } = {}): Promise<CustomerOrdersPage> {
-    const session = await getSessionOrThrow();
-  
-    const data = await customerAccountQuery<CustomerOrdersResponse>(
-      session.accessToken,
-      CUSTOMER_ORDERS_QUERY,
-      {
-        first: before ? null : 10,
-        after: before ? null : after || null,
-        last: before ? 10 : null,
-        before: before || null,
-      },
-    );
-  
-    return {
-      orders: data.customer.orders.nodes,
-      pageInfo: data.customer.orders.pageInfo,
-    };
-  }
+  after,
+  before,
+}: {
+  after?: string | null;
+  before?: string | null;
+} = {}): Promise<CustomerOrdersPage> {
+  const session = await getSessionOrThrow();
 
-  export async function getCustomerOrder(
-    orderId: string,
-  ): Promise<CustomerOrderDetails | null> {
-    const session = await getSessionOrThrow();
-  
-    const data = await customerAccountQuery<CustomerOrderResponse>(
-      session.accessToken,
-      CUSTOMER_ORDER_QUERY,
-      {
-        id: orderId,
-      },
-    );
-  
-    return data.order;
-  }
+  const data = await customerAccountQuery<CustomerOrdersResponse>(
+    session.accessToken,
+    CUSTOMER_ORDERS_QUERY,
+    {
+      first: before ? null : 10,
+      after: before ? null : after || null,
+      last: before ? 10 : null,
+      before: before || null,
+    },
+  );
+
+  return {
+    orders: data.customer.orders.nodes,
+    pageInfo: data.customer.orders.pageInfo,
+  };
+}
+
+export async function getCustomerOrder(
+  orderId: string,
+): Promise<CustomerOrderDetails | null> {
+  const session = await getSessionOrThrow();
+
+  const data = await customerAccountQuery<CustomerOrderResponse>(
+    session.accessToken,
+    CUSTOMER_ORDER_QUERY,
+    {
+      id: orderId,
+    },
+  );
+
+  return data.order;
+}
