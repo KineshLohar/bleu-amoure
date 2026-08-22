@@ -108,6 +108,7 @@ export const CART_CREATE_MUTATION = `
       warnings {
         code
         message
+        target
       }
     }
   }
@@ -136,6 +137,7 @@ export const CART_LINES_ADD_MUTATION = `
       warnings {
         code
         message
+        target
       }
     }
   }
@@ -164,6 +166,7 @@ export const CART_LINES_UPDATE_MUTATION = `
       warnings {
         code
         message
+        target
       }
     }
   }
@@ -192,6 +195,7 @@ export const CART_LINES_REMOVE_MUTATION = `
       warnings {
         code
         message
+        target
       }
     }
   }
@@ -220,6 +224,7 @@ export const CART_BUYER_IDENTITY_UPDATE_MUTATION = `
       warnings {
         code
         message
+        target
       }
     }
   }

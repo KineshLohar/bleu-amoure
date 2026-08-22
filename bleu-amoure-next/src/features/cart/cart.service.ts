@@ -81,48 +81,6 @@ type CustomerCartResponse = {
   } | null;
 };
 
-type CartMutationResponse = {
-  cartCreate?: {
-    cart: ShopifyCartResponse["cart"];
-    userErrors: Array<{
-      field: string[] | null;
-      message: string;
-    }>;
-  };
-
-  cartLinesAdd?: {
-    cart: ShopifyCartResponse["cart"];
-    userErrors: Array<{
-      field: string[] | null;
-      message: string;
-    }>;
-  };
-
-  cartLinesUpdate?: {
-    cart: ShopifyCartResponse["cart"];
-    userErrors: Array<{
-      field: string[] | null;
-      message: string;
-    }>;
-  };
-
-  cartLinesRemove?: {
-    cart: ShopifyCartResponse["cart"];
-    userErrors: Array<{
-      field: string[] | null;
-      message: string;
-    }>;
-  };
-
-  cartBuyerIdentityUpdate?: {
-    cart: ShopifyCartResponse["cart"];
-    userErrors: Array<{
-      field: string[] | null;
-      message: string;
-    }>;
-  };
-};
-
 type CustomerCartSaveResponse = {
   metafieldsSet: {
     metafields: Array<{
@@ -136,6 +94,59 @@ type CustomerCartSaveResponse = {
       message: string;
       code: string | null;
     }>;
+  };
+};
+
+type CartMutationWarning = {
+  code: string;
+  message: string;
+  target: string | null;
+};
+
+type CartMutationResponse = {
+  cartCreate?: {
+    cart: ShopifyCartResponse["cart"];
+    userErrors: Array<{
+      field: string[] | null;
+      message: string;
+    }>;
+    warnings: CartMutationWarning[];
+  };
+
+  cartLinesAdd?: {
+    cart: ShopifyCartResponse["cart"];
+    userErrors: Array<{
+      field: string[] | null;
+      message: string;
+    }>;
+    warnings: CartMutationWarning[];
+  };
+
+  cartLinesUpdate?: {
+    cart: ShopifyCartResponse["cart"];
+    userErrors: Array<{
+      field: string[] | null;
+      message: string;
+    }>;
+    warnings: CartMutationWarning[];
+  };
+
+  cartLinesRemove?: {
+    cart: ShopifyCartResponse["cart"];
+    userErrors: Array<{
+      field: string[] | null;
+      message: string;
+    }>;
+    warnings: CartMutationWarning[];
+  };
+
+  cartBuyerIdentityUpdate?: {
+    cart: ShopifyCartResponse["cart"];
+    userErrors: Array<{
+      field: string[] | null;
+      message: string;
+    }>;
+    warnings: CartMutationWarning[];
   };
 };
 
@@ -926,4 +937,80 @@ export async function removeCartLines(lineIds: string[]) {
 
 export async function removeCartLine(lineId: string) {
   return removeCartLines([lineId]);
+}
+
+export async function prepareCheckout() {
+  const cart = await restoreCart();
+
+  if (!cart || !cart.lines.length) {
+    return {
+      ok: false as const,
+      cart: null,
+      checkoutUrl: null,
+      message: "Your cart is empty.",
+    };
+  }
+
+  const data = await storefrontMutation<CartMutationResponse>(
+    CART_LINES_UPDATE_MUTATION,
+    {
+      cartId: cart.id,
+      lines: cart.lines.map((line) => ({
+        id: line.id,
+        quantity: line.quantity,
+      })),
+    },
+  );
+
+  const result = data.cartLinesUpdate;
+
+  if (!result) {
+    return {
+      ok: false as const,
+      cart,
+      checkoutUrl: null,
+      message: "We could not validate your cart.",
+    };
+  }
+
+  if (result.userErrors.length) {
+    throwUserErrors(result.userErrors);
+  }
+
+  const next = normalizeCart(result.cart);
+
+  if (!next) {
+    return {
+      ok: false as const,
+      cart,
+      checkoutUrl: null,
+      message: "We could not validate your cart.",
+    };
+  }
+
+  await setCartCookie(next.id);
+
+  const session = await getAuthenticatedSession();
+
+  if (session) {
+    await saveCustomerCartId(next.id);
+  }
+
+  if (result.warnings.length) {
+    return {
+      ok: false as const,
+      cart: next,
+      checkoutUrl: null,
+      message: result.warnings
+        .map((warning) => warning.message)
+        .join(" "),
+    };
+  }
+
+  return {
+    ok: true as const,
+    cart: next,
+    checkoutUrl: next.checkoutUrl,
+    message: null,
+  };
 }

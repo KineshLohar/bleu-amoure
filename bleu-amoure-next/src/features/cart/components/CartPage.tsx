@@ -1,25 +1,72 @@
 "use client";
 
 import { ShoppingBag } from "lucide-react";
-import Image from "next/image";
+
+import { useState } from "react";
 
 import { useCart } from "./CartProvider";
+
 import {
   CartGiftBundle,
   CartLineItem,
   groupCartLines,
 } from "./CartLineItem";
+
 import { LocalizedLink } from "@/lib/LocalizedLink";
 
-function formatMoney(amount: string, currencyCode: string) {
-  return new Intl.NumberFormat(undefined, {
-    style: "currency",
-    currency: currencyCode,
-  }).format(Number(amount));
+function formatMoney(
+  amount: string,
+  currencyCode: string,
+) {
+  return new Intl.NumberFormat(
+    undefined,
+    {
+      style: "currency",
+      currency: currencyCode,
+    },
+  ).format(Number(amount));
 }
 
 export function CartPage() {
-  const { cart, isLoading } = useCart();
+  const {
+    cart,
+    isLoading,
+    isUpdating,
+    prepareCheckout,
+  } = useCart();
+
+  const [
+    checkoutError,
+    setCheckoutError,
+  ] = useState<string | null>(null);
+
+  async function handleCheckout() {
+    setCheckoutError(null);
+
+    const result =
+      await prepareCheckout();
+
+    if (!result.ok) {
+      setCheckoutError(
+        result.message ??
+          "Some items in your cart are no longer available.",
+      );
+
+      return;
+    }
+
+    if (!result.checkoutUrl) {
+      setCheckoutError(
+        "Checkout is currently unavailable.",
+      );
+
+      return;
+    }
+
+    window.location.assign(
+      result.checkoutUrl,
+    );
+  }
 
   if (isLoading) {
     return (
@@ -64,7 +111,12 @@ export function CartPage() {
     );
   }
 
-  const { bundles, individual } = groupCartLines(cart.lines);
+  const {
+    bundles,
+    individual,
+  } = groupCartLines(
+    cart.lines,
+  );
 
   return (
     <main className="min-h-[70vh] bg-ivory">
@@ -80,18 +132,22 @@ export function CartPage() {
 
           <p className="mt-3 text-sm text-ink-muted">
             {cart.totalQuantity}{" "}
-            {cart.totalQuantity === 1 ? "item" : "items"}
+            {cart.totalQuantity === 1
+              ? "item"
+              : "items"}
           </p>
         </div>
 
         <div className="mt-6 grid gap-10 lg:grid-cols-[1fr_360px]">
           <div className="space-y-6">
-            {bundles.map((bundle) => (
-              <CartGiftBundle
-                key={bundle.id}
-                bundle={bundle}
-              />
-            ))}
+            {bundles.map(
+              (bundle) => (
+                <CartGiftBundle
+                  key={bundle.id}
+                  bundle={bundle}
+                />
+              ),
+            )}
 
             {individual.length > 0 ? (
               <section className="space-y-5">
@@ -103,12 +159,14 @@ export function CartPage() {
                   </div>
                 ) : null}
 
-                {individual.map((line) => (
-                  <CartLineItem
-                    key={line.id}
-                    line={line}
-                  />
-                ))}
+                {individual.map(
+                  (line) => (
+                    <CartLineItem
+                      key={line.id}
+                      line={line}
+                    />
+                  ),
+                )}
               </section>
             ) : null}
           </div>
@@ -176,12 +234,22 @@ export function CartPage() {
               </div>
             </div>
 
-            <a
-              href={cart.checkoutUrl}
-              className="mt-7 flex w-full items-center justify-center rounded-full bg-navy-900 py-4 text-[0.75rem] font-semibold uppercase tracking-[0.1em] text-ivory transition-colors hover:bg-navy-800"
+            {checkoutError ? (
+              <div className="mt-5 rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm leading-5 text-red-700">
+                {checkoutError}
+              </div>
+            ) : null}
+
+            <button
+              type="button"
+              disabled={isUpdating}
+              onClick={() => void handleCheckout()}
+              className="mt-7 flex w-full items-center justify-center rounded-full bg-navy-900 py-4 text-[0.75rem] font-semibold uppercase tracking-[0.1em] text-ivory transition-colors hover:bg-navy-800 disabled:cursor-not-allowed disabled:opacity-50"
             >
-              Checkout
-            </a>
+              {isUpdating
+                ? "Checking cart..."
+                : "Checkout"}
+            </button>
 
             <p className="mt-4 text-center text-xs leading-relaxed text-ink-muted">
               Shipping and taxes are calculated at checkout.
