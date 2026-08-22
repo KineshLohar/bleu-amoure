@@ -1,11 +1,15 @@
 "use client";
 
 import Image from "next/image";
-import { Minus, Plus, Trash2 } from "lucide-react";
+import {Minus, Plus, Trash2} from "lucide-react";
 
-import type { CartLine } from "../cart.types";
-import { useCart } from "./CartProvider";
-import { LocalizedLink } from "@/lib/LocalizedLink";
+import type {CartLine} from "../cart.types";
+import {
+  getCartLineAttribute,
+  isGiftBundleLine,
+} from "../cart.utils";
+import {useCart} from "./CartProvider";
+import {LocalizedLink} from "@/lib/LocalizedLink";
 
 export type GiftBundle = {
   type: "custom_gift" | "curated_gift";
@@ -18,49 +22,44 @@ type CartLineItemProps = {
   onViewCart?: () => void;
 };
 
-function formatMoney(amount: string, currencyCode: string) {
+function formatMoney(
+  amount: string,
+  currencyCode: string,
+) {
   return new Intl.NumberFormat(undefined, {
     style: "currency",
     currency: currencyCode,
   }).format(Number(amount));
 }
 
-function getAttribute(line: CartLine, key: string) {
-  return line.attributes.find((attribute) => attribute.key === key)?.value ?? "";
-}
-
-function getBundle(line: CartLine) {
-  const type = getAttribute(line, "_bundle_type");
-  const id = getAttribute(line, "_bundle_id");
-
-  if (
-    (type !== "custom_gift" && type !== "curated_gift") ||
-    !id
-  ) {
-    return null;
-  }
-
-  return {
-    type,
-    id,
-  } as const;
-}
-
 function isPackagingLine(line: CartLine) {
-  return line.merchandise.product.handle === "bleu-amoure-packaging";
+  return (
+    line.merchandise.product.handle ===
+    "bleu-amoure-packaging"
+  );
 }
 
-function getBundleTitle(bundle: GiftBundle) {
+function getBundleTitle(
+  bundle: GiftBundle,
+) {
   return (
-    getAttribute(bundle.lines[0], "_bundle_title") ||
+    getCartLineAttribute(
+      bundle.lines[0],
+      "_bundle_title",
+    ) ||
     (bundle.type === "curated_gift"
       ? "Curated Gift Box"
       : "Custom Gift Box")
   );
 }
 
-function getBundleImage(bundle: GiftBundle) {
-  const image = getAttribute(bundle.lines[0], "_bundle_image");
+function getBundleImage(
+  bundle: GiftBundle,
+) {
+  const image = getCartLineAttribute(
+    bundle.lines[0],
+    "_bundle_image",
+  );
 
   if (image) {
     return image;
@@ -68,30 +67,53 @@ function getBundleImage(bundle: GiftBundle) {
 
   return (
     bundle.lines.find(
-      (line) => line.merchandise.product.featuredImage,
-    )?.merchandise.product.featuredImage?.url ?? null
+      (line) =>
+        line.merchandise.product.featuredImage,
+    )?.merchandise.product.featuredImage
+      ?.url ?? null
   );
 }
 
-function getBundleNote(bundle: GiftBundle) {
+function getBundleNote(
+  bundle: GiftBundle,
+) {
   return (
-    getAttribute(bundle.lines[0], "_bundle_note") ||
-    getAttribute(bundle.lines[0], "_bundle_message")
+    getCartLineAttribute(
+      bundle.lines[0],
+      "_bundle_note",
+    ) ||
+    getCartLineAttribute(
+      bundle.lines[0],
+      "_bundle_message",
+    )
   );
 }
 
-function getBundleRecipient(bundle: GiftBundle) {
-  return getAttribute(bundle.lines[0], "_bundle_recipient");
+function getBundleRecipient(
+  bundle: GiftBundle,
+) {
+  return getCartLineAttribute(
+    bundle.lines[0],
+    "_bundle_recipient",
+  );
 }
 
-function getBundleSender(bundle: GiftBundle) {
-  return getAttribute(bundle.lines[0], "_bundle_sender");
+function getBundleSender(
+  bundle: GiftBundle,
+) {
+  return getCartLineAttribute(
+    bundle.lines[0],
+    "_bundle_sender",
+  );
 }
 
-function getBundleSubtotal(bundle: GiftBundle) {
+function getBundleSubtotal(
+  bundle: GiftBundle,
+) {
   return bundle.lines.reduce(
     (total, line) =>
-      total + Number(line.cost.totalAmount.amount),
+      total +
+      Number(line.cost.totalAmount.amount),
     0,
   );
 }
@@ -101,15 +123,25 @@ function BundleControls({
 }: {
   lines: CartLine[];
 }) {
-  const { isUpdating, updateLine, removeLine } = useCart();
+  const {
+    isUpdating,
+    updateLine,
+    removeLine,
+  } = useCart();
 
   const quantity = Math.min(
-    ...lines.map((line) => line.quantity),
+    ...lines.map(
+      (line) => line.quantity,
+    ),
   );
 
-  async function updateBundleQuantity(nextQuantity: number) {
+  async function updateBundleQuantity(
+    nextQuantity: number,
+  ) {
     if (nextQuantity < 1) {
-      await removeLine(lines.map((line) => line.id));
+      await removeLine(
+        lines.map((line) => line.id),
+      );
       return;
     }
 
@@ -127,9 +159,14 @@ function BundleControls({
     <div className="mt-4 flex items-center gap-2">
       <button
         type="button"
-        disabled={isUpdating || quantity <= 1}
+        disabled={
+          isUpdating ||
+          quantity <= 1
+        }
         onClick={() =>
-          void updateBundleQuantity(quantity - 1)
+          void updateBundleQuantity(
+            quantity - 1,
+          )
         }
         className="flex h-8 w-8 items-center justify-center rounded-full border border-black/10 text-navy-900 disabled:opacity-40"
       >
@@ -144,7 +181,9 @@ function BundleControls({
         type="button"
         disabled={isUpdating}
         onClick={() =>
-          void updateBundleQuantity(quantity + 1)
+          void updateBundleQuantity(
+            quantity + 1,
+          )
         }
         className="flex h-8 w-8 items-center justify-center rounded-full border border-black/10 text-navy-900 disabled:opacity-40"
       >
@@ -155,7 +194,9 @@ function BundleControls({
         type="button"
         disabled={isUpdating}
         onClick={() =>
-          void removeLine(lines.map((line) => line.id))
+          void removeLine(
+            lines.map((line) => line.id),
+          )
         }
         className="ml-3 flex h-8 w-8 items-center justify-center rounded-full border border-red-200 text-red-500 disabled:opacity-40"
         aria-label="Remove gift"
@@ -170,7 +211,11 @@ export function CartLineItem({
   line,
   onViewCart,
 }: CartLineItemProps) {
-  const { isUpdating, updateLine, removeLine } = useCart();
+  const {
+    isUpdating,
+    updateLine,
+    removeLine,
+  } = useCart();
 
   const image =
     line.merchandise.product.featuredImage;
@@ -208,7 +253,8 @@ export function CartLineItem({
         </LocalizedLink>
 
         {line.merchandise.title &&
-        line.merchandise.title !== "Default Title" ? (
+        line.merchandise.title !==
+          "Default Title" ? (
           <p className="mt-1 text-xs text-ink-muted">
             {line.merchandise.title}
           </p>
@@ -231,7 +277,8 @@ export function CartLineItem({
             onClick={() =>
               void updateLine({
                 lineId: line.id,
-                quantity: line.quantity - 1,
+                quantity:
+                  line.quantity - 1,
               })
             }
             className="flex h-7 w-7 items-center justify-center rounded-full border border-black/10 disabled:opacity-40"
@@ -249,7 +296,8 @@ export function CartLineItem({
             onClick={() =>
               void updateLine({
                 lineId: line.id,
-                quantity: line.quantity + 1,
+                quantity:
+                  line.quantity + 1,
               })
             }
             className="flex h-7 w-7 items-center justify-center rounded-full border border-black/10 disabled:opacity-40"
@@ -282,22 +330,27 @@ export function CartGiftBundle({
   const image = getBundleImage(bundle);
   const title = getBundleTitle(bundle);
   const note = getBundleNote(bundle);
-  const recipient = getBundleRecipient(bundle);
-  const sender = getBundleSender(bundle);
+  const recipient =
+    getBundleRecipient(bundle);
+  const sender =
+    getBundleSender(bundle);
 
-  const subtotal = getBundleSubtotal(bundle);
+  const subtotal =
+    getBundleSubtotal(bundle);
 
   const currencyCode =
-    bundle.lines[0]?.cost.totalAmount.currencyCode ??
-    "INR";
+    bundle.lines[0]?.cost.totalAmount
+      .currencyCode ?? "INR";
 
   const items = bundle.lines.filter(
-    (line) => !isPackagingLine(line),
+    (line) =>
+      !isPackagingLine(line),
   );
 
-  const packaging = bundle.lines.find(
-    isPackagingLine,
-  );
+  const packaging =
+    bundle.lines.find(
+      isPackagingLine,
+    );
 
   return (
     <article className="overflow-hidden rounded-2xl border border-gold-500/20 bg-white">
@@ -321,7 +374,8 @@ export function CartGiftBundle({
 
         <div className="min-w-0 flex-1">
           <p className="text-[9px] uppercase tracking-[0.2em] text-gold-600">
-            {bundle.type === "custom_gift"
+            {bundle.type ===
+            "custom_gift"
               ? "Custom Gift"
               : "Curated Gift"}
           </p>
@@ -331,7 +385,8 @@ export function CartGiftBundle({
           </h2>
 
           <p className="mt-2 font-serif text-sm italic text-ink-muted">
-            {bundle.type === "custom_gift"
+            {bundle.type ===
+            "custom_gift"
               ? "A gift assembled just for you."
               : "A complete curated gift box."}
           </p>
@@ -364,21 +419,32 @@ export function CartGiftBundle({
             >
               <div className="min-w-0">
                 <p className="truncate text-sm text-navy-900">
-                  {item.merchandise.product.title}
+                  {
+                    item.merchandise
+                      .product.title
+                  }
                 </p>
 
-                {item.merchandise.title &&
-                item.merchandise.title !== "Default Title" ? (
+                {item.merchandise
+                  .title &&
+                item.merchandise
+                  .title !==
+                  "Default Title" ? (
                   <p className="mt-0.5 text-[10px] text-ink-muted">
-                    {item.merchandise.title}
+                    {
+                      item.merchandise
+                        .title
+                    }
                   </p>
                 ) : null}
               </div>
 
               <span className="shrink-0 text-xs text-ink-muted">
                 {formatMoney(
-                  item.cost.totalAmount.amount,
-                  item.cost.totalAmount.currencyCode,
+                  item.cost.totalAmount
+                    .amount,
+                  item.cost.totalAmount
+                    .currencyCode,
                 )}
               </span>
             </div>
@@ -392,25 +458,38 @@ export function CartGiftBundle({
                 </p>
 
                 <p className="mt-0.5 text-[10px] text-ink-muted">
-                  {packaging.merchandise.title}
+                  {
+                    packaging
+                      .merchandise
+                      .title
+                  }
                 </p>
               </div>
 
               <span className="shrink-0 text-xs text-ink-muted">
                 {formatMoney(
-                  packaging.cost.totalAmount.amount,
-                  packaging.cost.totalAmount.currencyCode,
+                  packaging.cost
+                    .totalAmount
+                    .amount,
+                  packaging.cost
+                    .totalAmount
+                    .currencyCode,
                 )}
               </span>
             </div>
           ) : null}
         </div>
 
-        {recipient || sender || note ? (
+        {recipient ||
+        sender ||
+        note ? (
           <div className="mt-4 border-t border-pearl pt-4">
             {recipient ? (
               <p className="text-xs text-navy-900">
-                To: <strong>{recipient}</strong>
+                To:{" "}
+                <strong>
+                  {recipient}
+                </strong>
               </p>
             ) : null}
 
@@ -432,33 +511,59 @@ export function CartGiftBundle({
   );
 }
 
-export function groupCartLines(lines: CartLine[]) {
-  const bundles = new Map<string, GiftBundle>();
+export function groupCartLines(
+  lines: CartLine[],
+) {
+  const bundles = new Map<
+    string,
+    GiftBundle
+  >();
+
   const individual: CartLine[] = [];
 
   for (const line of lines) {
-    const bundle = getBundle(line);
-
-    if (!bundle) {
+    if (!isGiftBundleLine(line)) {
       individual.push(line);
       continue;
     }
 
-    const existing = bundles.get(bundle.id);
+    const type =
+      getCartLineAttribute(
+        line,
+        "_bundle_type",
+      );
+
+    const id =
+      getCartLineAttribute(
+        line,
+        "_bundle_id",
+      );
+
+    if (!id) {
+      individual.push(line);
+      continue;
+    }
+
+    const existing =
+      bundles.get(id);
 
     if (existing) {
       existing.lines.push(line);
     } else {
-      bundles.set(bundle.id, {
-        type: bundle.type,
-        id: bundle.id,
+      bundles.set(id, {
+        type: type as
+          | "custom_gift"
+          | "curated_gift",
+        id,
         lines: [line],
       });
     }
   }
 
   return {
-    bundles: Array.from(bundles.values()),
+    bundles: Array.from(
+      bundles.values(),
+    ),
     individual,
   };
 }

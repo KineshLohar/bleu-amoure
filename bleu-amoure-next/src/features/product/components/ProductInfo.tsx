@@ -13,6 +13,7 @@ import type {
 } from "../product-detail.types";
 import { useCart } from "@/features/cart/components/CartProvider";
 import { Minus, Plus, Trash2 } from "lucide-react";
+import { isGiftBundleLine } from "@/features/cart/cart.utils";
 
 type ProductInfoProps = {
   product: ProductDetailModel;
@@ -182,10 +183,12 @@ export function ProductInfo({ product }: ProductInfoProps) {
 
   const selectedVariant = product.selectedVariant;
 
-  const existingLine = selectedVariant
-    ? (cart?.lines.find((line) => line.merchandise.id === selectedVariant.id) ??
-      null)
-    : null;
+  const existingLine = cart?.lines.find(
+    (line) =>
+      line.merchandise.id ===
+        selectedVariant?.id &&
+      !isGiftBundleLine(line),
+  );
 
   const existingQuantity = existingLine?.quantity ?? 0;
 

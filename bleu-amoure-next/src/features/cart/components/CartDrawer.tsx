@@ -1,22 +1,24 @@
 "use client";
 
-import {
-  ShoppingBag,
-} from "lucide-react";
+import {ShoppingBag} from "lucide-react";
 
-import { useCart } from "./CartProvider";
+import {useCart} from "./CartProvider";
 import {
   CartGiftBundle,
   CartLineItem,
   groupCartLines,
 } from "./CartLineItem";
-import { LocalizedLink } from "@/lib/LocalizedLink";
+import {getStorefrontCartItemCount} from "../cart.utils";
+import {LocalizedLink} from "@/lib/LocalizedLink";
 
 type CartDrawerProps = {
   onViewCart: () => void;
 };
 
-function formatMoney(amount: string, currencyCode: string) {
+function formatMoney(
+  amount: string,
+  currencyCode: string,
+) {
   return new Intl.NumberFormat(undefined, {
     style: "currency",
     currency: currencyCode,
@@ -70,17 +72,26 @@ export function CartDrawer({
   const {
     bundles,
     individual,
-  } = groupCartLines(cart.lines);
+  } = groupCartLines(
+    cart.lines,
+  );
+
+  const itemCount =
+    getStorefrontCartItemCount(
+      cart,
+    );
 
   return (
     <div className="flex h-full flex-col">
       <div className="flex-1 space-y-5 overflow-y-auto p-6">
-        {bundles.map((bundle) => (
-          <CartGiftBundle
-            key={bundle.id}
-            bundle={bundle}
-          />
-        ))}
+        {bundles.map(
+          (bundle) => (
+            <CartGiftBundle
+              key={bundle.id}
+              bundle={bundle}
+            />
+          ),
+        )}
 
         {individual.length > 0 ? (
           <section className="space-y-5">
@@ -92,13 +103,17 @@ export function CartDrawer({
               </div>
             ) : null}
 
-            {individual.map((line) => (
-              <CartLineItem
-                key={line.id}
-                line={line}
-                onViewCart={onViewCart}
-              />
-            ))}
+            {individual.map(
+              (line) => (
+                <CartLineItem
+                  key={line.id}
+                  line={line}
+                  onViewCart={
+                    onViewCart
+                  }
+                />
+              ),
+            )}
           </section>
         ) : null}
       </div>
@@ -111,15 +126,19 @@ export function CartDrawer({
 
           <span className="font-serif text-xl text-navy-900">
             {formatMoney(
-              cart.cost.subtotalAmount.amount,
-              cart.cost.subtotalAmount.currencyCode,
+              cart.cost
+                .subtotalAmount
+                .amount,
+              cart.cost
+                .subtotalAmount
+                .currencyCode,
             )}
           </span>
         </div>
 
         <p className="mt-2 text-xs text-ink-muted">
-          {cart.totalQuantity}{" "}
-          {cart.totalQuantity === 1
+          {itemCount}{" "}
+          {itemCount === 1
             ? "item"
             : "items"}
         </p>
