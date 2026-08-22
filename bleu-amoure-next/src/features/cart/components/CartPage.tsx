@@ -4,6 +4,7 @@ import { Minus, Plus, ShoppingBag, Trash2 } from "lucide-react";
 
 import { useCart } from "./CartProvider";
 import { LocalizedLink } from "@/lib/LocalizedLink";
+import Image from "next/image";
 
 function formatMoney(amount: string, currencyCode: string) {
   return new Intl.NumberFormat(undefined, {
@@ -85,16 +86,18 @@ export function CartPage() {
               >
                 <LocalizedLink
                   href={`/products/${line.merchandise.product.handle}`}
-                  className="h-36 w-28 shrink-0 overflow-hidden rounded-2xl bg-white sm:h-44 sm:w-36"
+                  className="relative h-36 w-28 shrink-0 overflow-hidden rounded-2xl bg-white sm:h-44 sm:w-36"
                 >
                   {line.merchandise.product.featuredImage ? (
-                    <img
+                    <Image
                       src={line.merchandise.product.featuredImage.url}
                       alt={
                         line.merchandise.product.featuredImage.altText ??
                         line.merchandise.product.title
                       }
-                      className="h-full w-full object-cover"
+                      fill
+                      sizes="(max-width: 640px) 112px, 144px"
+                      className="object-cover"
                     />
                   ) : null}
                 </LocalizedLink>

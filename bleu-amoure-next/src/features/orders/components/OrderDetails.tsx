@@ -4,6 +4,7 @@ import type {
   CustomerOrderDetails,
   CustomerOrderFulfillment,
 } from "../orders.types";
+import Image from "next/image";
 
 type OrderDetailsProps = {
   order: CustomerOrderDetails;
@@ -156,12 +157,14 @@ export function OrderDetails({ order }: OrderDetailsProps) {
               <div className="divide-y divide-pearl">
                 {order.lineItems.nodes.map((item) => (
                   <div key={item.id} className="flex gap-4 px-6 py-5">
-                    <div className="h-24 w-20 shrink-0 overflow-hidden rounded-xl bg-ivory-dark">
+                    <div className="relative h-24 w-20 shrink-0 overflow-hidden rounded-xl bg-ivory-dark">
                       {item.image?.url ? (
-                        <img
+                        <Image
                           src={item.image.url}
                           alt={item.image.altText || item.name}
-                          className="h-full w-full object-cover"
+                          fill
+                          sizes="80px"
+                          className="object-cover"
                         />
                       ) : (
                         <div className="h-full w-full" />

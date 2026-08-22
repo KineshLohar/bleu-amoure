@@ -4,6 +4,7 @@ import { Check, Loader2 } from "lucide-react";
 
 import { useGiftBuilder } from "./GiftBuilderProvider";
 import { ProductPrice } from "@/components/ui/ProductPrice";
+import Image from "next/image";
 
 export function GiftBuilderStep3() {
   const { state, packaging, packagingLoading, packagingError, setPackaging } =
@@ -71,10 +72,12 @@ export function GiftBuilderStep3() {
               >
                 <div className="relative aspect-square overflow-hidden">
                   {option.image?.url ? (
-                    <img
+                    <Image
                       src={option.image.url}
                       alt={option.image.altText ?? option.title}
-                      className="h-full w-full object-cover transition-transform duration-700 group-hover:scale-[1.03]"
+                      fill
+                      sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 33vw"
+                      className="object-cover transition-transform duration-700 group-hover:scale-[1.03]"
                     />
                   ) : (
                     <div className="flex h-full items-center justify-center bg-ivory-dark font-serif text-ink-muted">

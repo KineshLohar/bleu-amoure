@@ -8,6 +8,7 @@ import { useWishlist } from "./WishlistProvider";
 import { LocalizedLink } from "@/lib/LocalizedLink";
 import type { WishlistProduct } from "../wishlist.types";
 import { ProductPrice } from "@/components/ui/ProductPrice";
+import Image from "next/image";
 
 export function WishlistPage() {
   const { items, isHydrated, remove } = useWishlist();
@@ -175,11 +176,12 @@ export function WishlistPage() {
                   >
                     <div className="aspect-[3/4]">
                       {product.image ? (
-                        <img
+                        <Image
                           src={product.image.url}
                           alt={product.image.altText ?? product.title}
                           width={product.image.width}
                           height={product.image.height}
+                          sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 25vw"
                           className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-[1.02]"
                         />
                       ) : (

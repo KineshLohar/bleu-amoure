@@ -1,6 +1,7 @@
 
 import type { CollectionModel } from "@/features/collection/collection.types";
 import { LocalizedLink } from "@/lib/LocalizedLink";
+import Image from "next/image";
 
 interface CollectionHeroProps {
   collection: CollectionModel & {
@@ -20,7 +21,6 @@ function inferEyebrow(subtitle: string | null | undefined) {
 
 export function CollectionHero({
   collection,
-  productCount,
 }: CollectionHeroProps) {
   const eyebrow = inferEyebrow(collection.subtitle);
 
@@ -35,15 +35,13 @@ export function CollectionHero({
     >
       {hasImage ? (
         <div className="absolute inset-0">
-          <img
+          <Image
             src={collection.image!.url}
-            alt={
-              collection.image?.altText ??
-              collection.title
-            }
-            className="h-full w-full object-cover"
-            loading="eager"
-            fetchPriority="high"
+            alt={collection.image?.altText ?? collection.title}
+            fill
+            priority
+            sizes="100vw"
+            className="object-cover"
           />
         </div>
       ) : null}

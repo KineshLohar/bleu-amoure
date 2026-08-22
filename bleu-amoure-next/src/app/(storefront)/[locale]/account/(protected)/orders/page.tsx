@@ -43,10 +43,9 @@ export default async function OrdersPage({
         </p>
       </div>
 
-      <OrdersTable orders={orders.orders} locale={locale} />
+      <OrdersTable orders={orders.orders} />
 
       <OrdersPagination
-        locale={locale}
         hasNextPage={orders.pageInfo.hasNextPage}
         hasPreviousPage={orders.pageInfo.hasPreviousPage}
         startCursor={orders.pageInfo.startCursor}

@@ -1,8 +1,6 @@
 import { LocalizedLink } from "@/lib/LocalizedLink";
 
 type OrdersPaginationProps = {
-  locale: string;
-  after?: string | null;
   hasNextPage: boolean;
   hasPreviousPage: boolean;
   startCursor: string | null;
@@ -10,8 +8,6 @@ type OrdersPaginationProps = {
 };
 
 export function OrdersPagination({
-  locale,
-  after,
   hasNextPage,
   hasPreviousPage,
   startCursor,

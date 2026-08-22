@@ -4,6 +4,7 @@ import { Eye } from "lucide-react";
 import { useState } from "react";
 
 import type { GiftBox } from "../gift.types";
+import Image from "next/image";
 
 type CuratedGiftCardProps = {
   gift: GiftBox;
@@ -11,57 +12,40 @@ type CuratedGiftCardProps = {
   onView: (gift: GiftBox) => void;
 };
 
-function formatPrice(
-  amount: number,
-  currencyCode: string,
-) {
+function formatPrice(amount: number, currencyCode: string) {
   return new Intl.NumberFormat(undefined, {
     style: "currency",
     currency: currencyCode,
   }).format(amount);
 }
 
-export function CuratedGiftCard({
-  gift,
-  index,
-  onView,
-}: CuratedGiftCardProps) {
-  const [hovered, setHovered] =
-    useState(false);
+export function CuratedGiftCard({ gift, index, onView }: CuratedGiftCardProps) {
+  const [hovered, setHovered] = useState(false);
 
   return (
     <article
       className="group"
       style={{
-        animation:
-          "giftCardEnter .7s cubic-bezier(.16,1,.3,1) both",
-        animationDelay:
-          `${index * 90}ms`,
+        animation: "giftCardEnter .7s cubic-bezier(.16,1,.3,1) both",
+        animationDelay: `${index * 90}ms`,
       }}
     >
       <button
         type="button"
         onClick={() => onView(gift)}
-        onMouseEnter={() =>
-          setHovered(true)
-        }
-        onMouseLeave={() =>
-          setHovered(false)
-        }
+        onMouseEnter={() => setHovered(true)}
+        onMouseLeave={() => setHovered(false)}
         className="relative block aspect-[3/4] w-full overflow-hidden rounded-2xl text-left"
       >
         {gift.heroImage ? (
-          <img
+          <Image
             src={gift.heroImage.url}
-            alt={
-              gift.heroImage.altText ??
-              gift.title
-            }
+            alt={gift.heroImage.altText ?? gift.title}
+            fill
+            sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 33vw"
             className={[
-              "absolute inset-0 h-full w-full object-cover transition-all duration-700",
-              hovered
-                ? "scale-[1.04] opacity-0"
-                : "scale-100 opacity-100",
+              "object-cover transition-all duration-700",
+              hovered ? "scale-[1.04] opacity-0" : "scale-100 opacity-100",
             ].join(" ")}
           />
         ) : (
@@ -69,14 +53,14 @@ export function CuratedGiftCard({
         )}
 
         {gift.openImage ? (
-          <img
+          <Image
             src={gift.openImage.url}
             alt={`${gift.title} inside`}
+            fill
+            sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 33vw"
             className={[
-              "absolute inset-0 h-full w-full object-cover transition-all duration-700",
-              hovered
-                ? "scale-100 opacity-100"
-                : "scale-[1.04] opacity-0",
+              "object-cover transition-all duration-700",
+              hovered ? "scale-100 opacity-100" : "scale-[1.04] opacity-0",
             ].join(" ")}
           />
         ) : null}
@@ -84,32 +68,24 @@ export function CuratedGiftCard({
         <div className="absolute inset-0 bg-gradient-to-t from-navy-950/90 via-navy-950/25 to-transparent" />
 
         <div className="absolute inset-x-0 bottom-0 p-6">
-          {hovered &&
-          gift.includedVariants.length > 0 ? (
+          {hovered && gift.includedVariants.length > 0 ? (
             <div className="mb-4">
               <p className="mb-2 text-[10px] uppercase tracking-[0.2em] text-gold-400">
                 Includes
               </p>
 
-              {gift.includedVariants
-                .slice(0, 3)
-                .map((variant) => (
-                  <p
-                    key={variant.id}
-                    className="text-sm leading-relaxed text-ivory/75"
-                  >
-                    — {variant.title}
-                  </p>
-                ))}
+              {gift.includedVariants.slice(0, 3).map((variant) => (
+                <p
+                  key={variant.id}
+                  className="text-sm leading-relaxed text-ivory/75"
+                >
+                  — {variant.title}
+                </p>
+              ))}
 
-              {gift.includedVariants.length >
-              3 ? (
+              {gift.includedVariants.length > 3 ? (
                 <p className="mt-1 text-xs text-ivory/45">
-                  +
-                  {" "}
-                  {gift.includedVariants.length -
-                    3}{" "}
-                  more
+                  + {gift.includedVariants.length - 3} more
                 </p>
               ) : null}
             </div>
@@ -136,10 +112,7 @@ export function CuratedGiftCard({
 
         <div className="mt-4 flex items-center justify-between gap-4">
           <span className="text-sm font-semibold text-navy-900">
-            {formatPrice(
-              gift.totalPrice,
-              gift.subtotal.currencyCode,
-            )}
+            {formatPrice(gift.totalPrice, gift.subtotal.currencyCode)}
           </span>
 
           {!gift.availableForSale ? (
@@ -154,11 +127,7 @@ export function CuratedGiftCard({
           onClick={() => onView(gift)}
           className="mt-4 flex w-full items-center justify-center gap-2 rounded-xl border border-pearl py-3 text-[10px] uppercase tracking-[0.14em] text-ink-soft transition-colors hover:border-navy-900/30 hover:text-navy-900"
         >
-          <Eye
-            size={14}
-            strokeWidth={1.5}
-          />
-
+          <Eye size={14} strokeWidth={1.5} />
           View Details
         </button>
       </div>

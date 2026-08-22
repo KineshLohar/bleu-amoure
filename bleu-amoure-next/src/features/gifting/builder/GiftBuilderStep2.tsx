@@ -1,25 +1,15 @@
 "use client";
 
-import {
-  Loader2,
-  Search,
-  X,
-} from "lucide-react";
+import { Loader2, Search, X } from "lucide-react";
 
-import {
-  useMemo,
-  useState,
-} from "react";
+import { useMemo, useState } from "react";
 
-import {
-  useGiftBuilder,
-} from "./GiftBuilderProvider";
+import { useGiftBuilder } from "./GiftBuilderProvider";
 
-import {
-  GiftProductCard,
-} from "./GiftProductCard";
+import { GiftProductCard } from "./GiftProductCard";
 
-import {ProductPrice} from "@/components/ui/ProductPrice";
+import { ProductPrice } from "@/components/ui/ProductPrice";
+import Image from "next/image";
 
 export function GiftBuilderStep2() {
   const {
@@ -33,65 +23,38 @@ export function GiftBuilderStep2() {
     isVariantSelected,
   } = useGiftBuilder();
 
-  const [
-    activeCategory,
-    setActiveCategory,
-  ] = useState("all");
+  const [activeCategory, setActiveCategory] = useState("all");
 
   const categories = useMemo(() => {
     const values = products
-      .map((product) =>
-        product.productType?.trim(),
-      )
+      .map((product) => product.productType?.trim())
       .filter(Boolean) as string[];
 
-    return Array.from(
-      new Set(values),
-    );
+    return Array.from(new Set(values));
   }, [products]);
 
   const filteredProducts =
     activeCategory === "all"
       ? products
-      : products.filter(
-          (product) =>
-            product.productType ===
-            activeCategory,
-        );
+      : products.filter((product) => product.productType === activeCategory);
 
-  const selectedVariants =
-    useMemo(() => {
-      return products.flatMap(
-        (product) =>
-          product.variants
-            .filter((variant) =>
-              state.selectedVariantIds.includes(
-                variant.id,
-              ),
-            )
-            .map((variant) => ({
-              product,
-              variant,
-            })),
-      );
-    }, [
-      products,
-      state.selectedVariantIds,
-    ]);
-
-  const subtotal =
-    selectedVariants.reduce(
-      (sum, item) =>
-        sum +
-        Number(
-          item.variant.price.amount,
-        ),
-      0,
+  const selectedVariants = useMemo(() => {
+    return products.flatMap((product) =>
+      product.variants
+        .filter((variant) => state.selectedVariantIds.includes(variant.id))
+        .map((variant) => ({
+          product,
+          variant,
+        })),
     );
+  }, [products, state.selectedVariantIds]);
 
-  const currencyCode =
-    selectedVariants[0]?.variant.price
-      .currencyCode ?? "";
+  const subtotal = selectedVariants.reduce(
+    (sum, item) => sum + Number(item.variant.price.amount),
+    0,
+  );
+
+  const currencyCode = selectedVariants[0]?.variant.price.currencyCode ?? "";
 
   return (
     <section>
@@ -102,14 +65,12 @@ export function GiftBuilderStep2() {
           </h1>
 
           <p className="font-sans text-[.84rem] font-light text-ink-soft">
-            Select any pieces you'd like
-            included in this gift.
+            Select any pieces you'd like included in this gift.
           </p>
         </div>
 
         <div className="rounded-full border border-pearl px-4 py-2.5 font-sans text-[.68rem] text-ink-muted">
-          {selectedVariants.length ===
-          0
+          {selectedVariants.length === 0
             ? "No pieces selected"
             : `${selectedVariants.length} selected`}
         </div>
@@ -125,11 +86,7 @@ export function GiftBuilderStep2() {
           <input
             type="search"
             value={productSearch}
-            onChange={(event) =>
-              setProductSearch(
-                event.target.value,
-              )
-            }
+            onChange={(event) => setProductSearch(event.target.value)}
             placeholder="Search jewelry..."
             className="h-11 w-full rounded-md border border-pearl bg-white pl-11 pr-4 font-sans text-[.82rem] text-navy-900 outline-none transition-colors placeholder:text-ink-muted/60 focus:border-gold-500"
           />
@@ -137,23 +94,14 @@ export function GiftBuilderStep2() {
       </div>
 
       <div className="mb-5 flex gap-2 overflow-x-auto pb-1 scrollbar-hide">
-        {[
-          "all",
-          ...categories,
-        ].map((category) => {
-          const active =
-            activeCategory ===
-            category;
+        {["all", ...categories].map((category) => {
+          const active = activeCategory === category;
 
           return (
             <button
               key={category}
               type="button"
-              onClick={() =>
-                setActiveCategory(
-                  category,
-                )
-              }
+              onClick={() => setActiveCategory(category)}
               className={[
                 "shrink-0 rounded-full px-4 py-2 font-sans text-[.68rem] uppercase tracking-[.08em] transition-all",
                 active
@@ -161,9 +109,7 @@ export function GiftBuilderStep2() {
                   : "border border-pearl text-ink-soft hover:border-navy-900/30 hover:text-navy-900",
               ].join(" ")}
             >
-              {category === "all"
-                ? "All"
-                : category}
+              {category === "all" ? "All" : category}
             </button>
           );
         })}
@@ -171,10 +117,7 @@ export function GiftBuilderStep2() {
 
       {productLoading ? (
         <div className="flex min-h-[320px] flex-col items-center justify-center">
-          <Loader2
-            size={26}
-            className="mb-4 animate-spin text-gold-600"
-          />
+          <Loader2 size={26} className="mb-4 animate-spin text-gold-600" />
 
           <p className="font-sans text-[.85rem] text-ink-muted">
             Finding beautiful pieces...
@@ -186,8 +129,7 @@ export function GiftBuilderStep2() {
             {productError}
           </p>
         </div>
-      ) : filteredProducts.length ===
-        0 ? (
+      ) : filteredProducts.length === 0 ? (
         <div className="py-20 text-center">
           <p className="font-serif text-[1.4rem] font-light text-navy-900">
             No pieces found
@@ -199,100 +141,69 @@ export function GiftBuilderStep2() {
         </div>
       ) : (
         <div className="grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5">
-          {filteredProducts.map(
-            (product) => (
-              <GiftProductCard
-                key={product.id}
-                product={product}
-                selectedVariantIds={
-                  state.selectedVariantIds
-                }
-                onToggleVariant={
-                  toggleVariant
-                }
-              />
-            ),
-          )}
+          {filteredProducts.map((product) => (
+            <GiftProductCard
+              key={product.id}
+              product={product}
+              selectedVariantIds={state.selectedVariantIds}
+              onToggleVariant={toggleVariant}
+            />
+          ))}
         </div>
       )}
 
-      {selectedVariants.length >
-        0 && (
+      {selectedVariants.length > 0 && (
         <div className="mt-8 border-t border-pearl pt-6">
           <p className="mb-4 font-sans text-[.68rem] font-medium uppercase tracking-[.16em] text-navy-900">
             Your Selection
           </p>
 
           <div className="mb-5 space-y-2.5">
-            {selectedVariants.map(
-              ({
-                product,
-                variant,
-              }) => (
-                <div
-                  key={variant.id}
-                  className="flex items-center justify-between gap-4 rounded-xl bg-ivory-dark px-4 py-2.5"
-                >
-                  <div className="flex min-w-0 items-center gap-3">
-                    {(variant.image
-                      ?.url ??
-                      product
-                        .featuredImage
-                        ?.url) && (
-                      <img
-                        src={
-                          variant.image
-                            ?.url ??
-                          product
-                            .featuredImage
-                            ?.url
-                        }
-                        alt={
-                          variant.image
-                            ?.altText ??
-                          product.title
-                        }
-                        className="h-12 w-10 shrink-0 rounded-lg object-cover"
+            {selectedVariants.map(({ product, variant }) => (
+              <div
+                key={variant.id}
+                className="flex items-center justify-between gap-4 rounded-xl bg-ivory-dark px-4 py-2.5"
+              >
+                <div className="flex min-w-0 items-center gap-3">
+                  {(variant.image?.url ?? product.featuredImage?.url) && (
+                    <div className="relative h-12 w-10 shrink-0 overflow-hidden rounded-lg">
+                      <Image
+                        src={variant.image?.url ?? product.featuredImage!.url}
+                        alt={variant.image?.altText ?? product.title}
+                        fill
+                        sizes="40px"
+                        className="object-cover"
                       />
-                    )}
-
-                    <div className="min-w-0">
-                      <p className="truncate font-sans text-[.8rem] font-medium text-navy-900">
-                        {product.title}
-                      </p>
-
-                      {variant.title !==
-                        "Default Title" && (
-                        <p className="font-sans text-[.7rem] text-ink-muted">
-                          {variant.title}
-                        </p>
-                      )}
                     </div>
-                  </div>
+                  )}
 
-                  <div className="flex shrink-0 items-center gap-3">
-                    <ProductPrice
-                      price={
-                        variant.price
-                      }
-                    />
+                  <div className="min-w-0">
+                    <p className="truncate font-sans text-[.8rem] font-medium text-navy-900">
+                      {product.title}
+                    </p>
 
-                    <button
-                      type="button"
-                      onClick={() =>
-                        toggleVariant(
-                          variant.id,
-                        )
-                      }
-                      aria-label={`Remove ${product.title}`}
-                      className="flex h-7 w-7 items-center justify-center rounded-lg text-ink-muted transition-colors hover:bg-navy-900/5 hover:text-navy-900"
-                    >
-                      <X size={14} />
-                    </button>
+                    {variant.title !== "Default Title" && (
+                      <p className="font-sans text-[.7rem] text-ink-muted">
+                        {variant.title}
+                      </p>
+                    )}
                   </div>
                 </div>
-              ),
-            )}
+
+                <div className="flex shrink-0 items-center gap-3">
+                  <ProductPrice price={variant.price} />
+
+                  <button
+                    type="button"
+                    onClick={() => toggleVariant(variant.id)}
+                    aria-label={`Remove ${product.title}`}
+                    className="flex h-7 w-7 items-center justify-center rounded-lg text-ink-muted transition-colors hover:bg-navy-900/5 hover:text-navy-900"
+                  >
+                    <X size={14} />
+                  </button>
+                </div>
+              </div>
+            ))}
           </div>
 
           <div className="flex items-center justify-between px-1">
@@ -301,8 +212,7 @@ export function GiftBuilderStep2() {
             </span>
 
             <span className="font-serif text-[1.25rem] font-light text-navy-900">
-              {currencyCode}{" "}
-              {subtotal.toFixed(2)}
+              {currencyCode} {subtotal.toFixed(2)}
             </span>
           </div>
         </div>

@@ -1,10 +1,9 @@
-import Link from "next/link";
 
+import { LocalizedLink } from "@/lib/LocalizedLink";
 import type { CustomerOrder } from "../orders.types";
 
 type OrdersTableProps = {
   orders: CustomerOrder[];
-  locale: string;
 };
 
 function formatDate(date: string) {
@@ -152,7 +151,6 @@ function Status({
 
 export function OrdersTable({
   orders,
-  locale,
 }: OrdersTableProps) {
   if (!orders.length) {
     return (
@@ -165,12 +163,12 @@ export function OrdersTable({
           Your orders will appear here after your first purchase.
         </p>
 
-        <Link
-          href={`/${locale}/collections/all`}
+        <LocalizedLink
+          href={`/collections/all`}
           className="mt-6 inline-flex rounded-xl bg-navy-900 px-6 py-3 text-xs font-semibold uppercase tracking-[0.15em] text-ivory transition-colors hover:bg-navy-800"
         >
           Start Shopping
-        </Link>
+        </LocalizedLink>
       </div>
     );
   }
@@ -215,12 +213,12 @@ export function OrdersTable({
                   className="border-b border-pearl last:border-b-0 hover:bg-ivory-dark/50"
                 >
                   <td className="px-5 py-5">
-                    <Link
-                      href={`/${locale}/account/orders/${encodeURIComponent(order.id)}`}
+                    <LocalizedLink
+                      href={`/account/orders/${encodeURIComponent(order.id)}`}
                       className="font-medium text-navy-900 hover:text-gold-700"
                     >
                       {order.name}
-                    </Link>
+                    </LocalizedLink>
                   </td>
 
                   <td className="whitespace-nowrap px-5 py-5 text-sm text-ink-soft">

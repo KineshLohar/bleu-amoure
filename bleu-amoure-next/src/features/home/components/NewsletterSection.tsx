@@ -1,6 +1,7 @@
 "use client";
 
 import { subscribeNewsletterAction } from "@/features/newsletter/newsletter.action";
+import Image from "next/image";
 import { useActionState, useState } from "react";
 
 const initialState = null;
@@ -19,11 +20,13 @@ export function NewsletterSection() {
   return (
     <section className="relative overflow-hidden bg-navy-950">
       <div className="absolute inset-0">
-        <img
+        <Image
           src="https://images.unsplash.com/photo-1611085583191-a3b181a88401?w=2400&h=1200&fit=crop&q=85"
           alt=""
           aria-hidden="true"
-          className="h-full w-full object-cover opacity-20"
+          fill
+          sizes="100vw"
+          className="object-cover opacity-20"
           loading="lazy"
         />
 
@@ -82,9 +85,7 @@ export function NewsletterSection() {
               >
                 You are in
                 <br />
-                <em className="not-italic text-gold-300">
-                  the circle now.
-                </em>
+                <em className="not-italic text-gold-300">the circle now.</em>
               </h2>
 
               <p
@@ -131,19 +132,12 @@ export function NewsletterSection() {
                   lineHeight: 1.75,
                 }}
               >
-                Arrivals before they are announced. Stories behind the
-                pieces. Occasional letters from the atelier. Nothing more.
+                Arrivals before they are announced. Stories behind the pieces.
+                Occasional letters from the atelier. Nothing more.
               </p>
 
-              <form
-                action={formAction}
-                className="mx-auto max-w-md space-y-4"
-              >
-                <input
-                  type="hidden"
-                  name="source"
-                  value="BLUE_CIRCLE"
-                />
+              <form action={formAction} className="mx-auto max-w-md space-y-4">
+                <input type="hidden" name="source" value="BLUE_CIRCLE" />
 
                 <input
                   type="email"

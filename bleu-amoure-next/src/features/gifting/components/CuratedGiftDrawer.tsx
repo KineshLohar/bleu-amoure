@@ -1,24 +1,13 @@
 "use client";
 
-import {
-  useEffect,
-  useState,
-} from "react";
+import { useEffect, useState } from "react";
 
-import {
-  ArrowLeft,
-  ArrowRight,
-  Loader2,
-  X,
-} from "lucide-react";
+import { ArrowLeft, ArrowRight, Loader2, X } from "lucide-react";
 
-import type {
-  GiftBox,
-} from "../gift.types";
+import type { GiftBox } from "../gift.types";
 
-import {
-  addCuratedGiftAction,
-} from "../gift.actions";
+import { addCuratedGiftAction } from "../gift.actions";
+import Image from "next/image";
 
 type CuratedGiftDrawerProps = {
   gift: GiftBox | null;
@@ -26,18 +15,11 @@ type CuratedGiftDrawerProps = {
   onAdded: () => void;
 };
 
-function formatPrice(
-  amount: number,
-  currencyCode: string,
-) {
-  return new Intl.NumberFormat(
-    undefined,
-    {
-      style: "currency",
-      currency:
-        currencyCode,
-    },
-  ).format(amount);
+function formatPrice(amount: number, currencyCode: string) {
+  return new Intl.NumberFormat(undefined, {
+    style: "currency",
+    currency: currencyCode,
+  }).format(amount);
 }
 
 export function CuratedGiftDrawer({
@@ -45,27 +27,13 @@ export function CuratedGiftDrawer({
   onClose,
   onAdded,
 }: CuratedGiftDrawerProps) {
-  const [
-    imageIndex,
-    setImageIndex,
-  ] = useState(0);
+  const [imageIndex, setImageIndex] = useState(0);
 
-  const [
-    note,
-    setNote,
-  ] = useState("");
+  const [note, setNote] = useState("");
 
-  const [
-    isAdding,
-    setIsAdding,
-  ] = useState(false);
+  const [isAdding, setIsAdding] = useState(false);
 
-  const [
-    error,
-    setError,
-  ] = useState<string | null>(
-    null,
-  );
+  const [error, setError] = useState<string | null>(null);
 
   const isOpen = Boolean(gift);
 
@@ -84,59 +52,33 @@ export function CuratedGiftDrawer({
       return;
     }
 
-    function handleKeyDown(
-      event: KeyboardEvent,
-    ) {
-      if (
-        event.key ===
-        "Escape"
-      ) {
+    function handleKeyDown(event: KeyboardEvent) {
+      if (event.key === "Escape") {
         onClose();
       }
     }
 
-    document.addEventListener(
-      "keydown",
-      handleKeyDown,
-    );
+    document.addEventListener("keydown", handleKeyDown);
 
-    document.body.style.overflow =
-      "hidden";
+    document.body.style.overflow = "hidden";
 
     return () => {
-      document.removeEventListener(
-        "keydown",
-        handleKeyDown,
-      );
+      document.removeEventListener("keydown", handleKeyDown);
 
-      document.body.style.overflow =
-        "";
+      document.body.style.overflow = "";
     };
-  }, [
-    isOpen,
-    onClose,
-  ]);
+  }, [isOpen, onClose]);
 
   if (!gift) {
     return null;
   }
 
-  const images = [
-    gift.heroImage?.url,
-    gift.openImage?.url,
-  ].filter(
-    (
-      value,
-    ): value is string =>
-      Boolean(value),
+  const images = [gift.heroImage?.url, gift.openImage?.url].filter(
+    (value): value is string => Boolean(value),
   );
 
   async function addGift() {
-    if (
-      !gift ||
-      !gift.availableForSale ||
-      isAdding
-    ) {
+    if (!gift || !gift.availableForSale || isAdding) {
       return;
     }
 
@@ -144,19 +86,12 @@ export function CuratedGiftDrawer({
     setError(null);
 
     try {
-      await addCuratedGiftAction(
-        gift.id,
-        note,
-      );
+      await addCuratedGiftAction(gift.id, note);
 
       onAdded();
       onClose();
     } catch (error) {
-      setError(
-        error instanceof Error
-          ? error.message
-          : "Failed to add gift.",
-      );
+      setError(error instanceof Error ? error.message : "Failed to add gift.");
     } finally {
       setIsAdding(false);
     }
@@ -174,9 +109,7 @@ export function CuratedGiftDrawer({
       <aside
         role="dialog"
         aria-modal="true"
-        aria-label={
-          gift.title
-        }
+        aria-label={gift.title}
         className="fixed right-0 top-0 z-50 flex h-full w-full max-w-xl flex-col bg-ivory shadow-[-8px_0_60px_rgba(10,22,40,0.18)]"
       >
         <header className="flex shrink-0 items-center justify-between border-b border-pearl px-7 py-5">
@@ -195,97 +128,62 @@ export function CuratedGiftDrawer({
             onClick={onClose}
             className="flex h-9 w-9 items-center justify-center rounded-lg text-ink-soft transition-colors hover:bg-navy-900/5 hover:text-navy-900"
           >
-            <X
-              size={18}
-              strokeWidth={1.5}
-            />
+            <X size={18} strokeWidth={1.5} />
           </button>
         </header>
 
         <div className="flex-1 overflow-y-auto">
           <div className="relative aspect-[4/3] overflow-hidden">
             {images.length ? (
-              <img
-                src={
-                  images[
-                    imageIndex
-                  ]
-                }
-                alt={
-                  gift.title
-                }
-                className="h-full w-full object-cover"
+              <Image
+                src={images[imageIndex]}
+                alt={gift.title}
+                fill
+                sizes="(max-width: 640px) 100vw, 576px"
+                className="object-cover"
               />
             ) : null}
 
-            {images.length >
-            1 ? (
+            {images.length > 1 ? (
               <>
                 <button
                   type="button"
                   onClick={() =>
-                    setImageIndex(
-                      (value) =>
-                        value === 0
-                          ? images.length -
-                            1
-                          : value - 1,
+                    setImageIndex((value) =>
+                      value === 0 ? images.length - 1 : value - 1,
                     )
                   }
                   className="absolute left-4 top-1/2 flex h-10 w-10 -translate-y-1/2 items-center justify-center rounded-full bg-white/85"
                 >
-                  <ArrowLeft
-                    size={15}
-                  />
+                  <ArrowLeft size={15} />
                 </button>
 
                 <button
                   type="button"
                   onClick={() =>
-                    setImageIndex(
-                      (value) =>
-                        value ===
-                        images.length -
-                          1
-                          ? 0
-                          : value + 1,
+                    setImageIndex((value) =>
+                      value === images.length - 1 ? 0 : value + 1,
                     )
                   }
                   className="absolute right-4 top-1/2 flex h-10 w-10 -translate-y-1/2 items-center justify-center rounded-full bg-white/85"
                 >
-                  <ArrowRight
-                    size={15}
-                  />
+                  <ArrowRight size={15} />
                 </button>
 
                 <div className="absolute bottom-5 left-1/2 flex -translate-x-1/2 gap-2">
-                  {images.map(
-                    (
-                      _,
-                      index,
-                    ) => (
-                      <button
-                        type="button"
-                        key={
-                          index
-                        }
-                        onClick={() =>
-                          setImageIndex(
-                            index,
-                          )
-                        }
-                        className={[
-                          "h-1.5 rounded-full transition-all",
-                          index ===
-                          imageIndex
-                            ? "w-6 bg-navy-900"
-                            : "w-1.5 bg-navy-900/30",
-                        ].join(
-                          " ",
-                        )}
-                      />
-                    ),
-                  )}
+                  {images.map((_, index) => (
+                    <button
+                      type="button"
+                      key={index}
+                      onClick={() => setImageIndex(index)}
+                      className={[
+                        "h-1.5 rounded-full transition-all",
+                        index === imageIndex
+                          ? "w-6 bg-navy-900"
+                          : "w-1.5 bg-navy-900/30",
+                      ].join(" ")}
+                    />
+                  ))}
                 </div>
               </>
             ) : null}
@@ -304,63 +202,40 @@ export function CuratedGiftDrawer({
               </p>
 
               <div className="space-y-4">
-                {gift.includedVariants.map(
-                  (
-                    variant,
-                  ) => (
-                    <div
-                      key={
-                        variant.id
-                      }
-                      className="flex gap-4"
-                    >
-                      <div className="h-16 w-16 shrink-0 overflow-hidden rounded-xl bg-pearl">
-                        {variant.image ? (
-                          <img
-                            src={
-                              variant
-                                .image
-                                .url
-                            }
-                            alt={
-                              variant.title
-                            }
-                            className="h-full w-full object-cover"
-                          />
-                        ) : null}
-                      </div>
-
-                      <div className="min-w-0 flex-1">
-                        <div className="flex items-start justify-between gap-4">
-                          <p className="text-sm text-navy-900">
-                            {
-                              variant.title
-                            }
-                          </p>
-
-                          <span className="shrink-0 text-sm text-ink-muted">
-                            {formatPrice(
-                              Number(
-                                variant
-                                  .price
-                                  .amount,
-                              ),
-                              variant
-                                .price
-                                .currencyCode,
-                            )}
-                          </span>
-                        </div>
-
-                        {!variant.availableForSale ? (
-                          <p className="mt-1 text-[10px] uppercase tracking-[0.12em] text-red-500">
-                            Unavailable
-                          </p>
-                        ) : null}
-                      </div>
+                {gift.includedVariants.map((variant) => (
+                  <div key={variant.id} className="flex gap-4">
+                    <div className="relative h-16 w-16 shrink-0 overflow-hidden rounded-xl bg-pearl">
+                      {variant.image ? (
+                        <Image
+                          src={variant.image.url}
+                          alt={variant.title}
+                          fill
+                          sizes="64px"
+                          className="object-cover"
+                        />
+                      ) : null}
                     </div>
-                  ),
-                )}
+
+                    <div className="min-w-0 flex-1">
+                      <div className="flex items-start justify-between gap-4">
+                        <p className="text-sm text-navy-900">{variant.title}</p>
+
+                        <span className="shrink-0 text-sm text-ink-muted">
+                          {formatPrice(
+                            Number(variant.price.amount),
+                            variant.price.currencyCode,
+                          )}
+                        </span>
+                      </div>
+
+                      {!variant.availableForSale ? (
+                        <p className="mt-1 text-[10px] uppercase tracking-[0.12em] text-red-500">
+                          Unavailable
+                        </p>
+                      ) : null}
+                    </div>
+                  </div>
+                ))}
               </div>
             </section>
 
@@ -370,9 +245,7 @@ export function CuratedGiftDrawer({
               </p>
 
               <p className="font-serif italic text-navy-900/65">
-                {
-                  gift.packagingType
-                }
+                {gift.packagingType}
               </p>
             </section>
 
@@ -383,22 +256,13 @@ export function CuratedGiftDrawer({
                     Gift Message
                   </p>
 
-                  <span className="text-[10px] text-ink-muted">
-                    Optional
-                  </span>
+                  <span className="text-[10px] text-ink-muted">Optional</span>
                 </div>
 
                 <textarea
                   value={note}
-                  onChange={(
-                    event,
-                  ) =>
-                    setNote(
-                      event.target.value.slice(
-                        0,
-                        280,
-                      ),
-                    )
+                  onChange={(event) =>
+                    setNote(event.target.value.slice(0, 280))
                   }
                   rows={4}
                   maxLength={280}
@@ -414,33 +278,21 @@ export function CuratedGiftDrawer({
 
             <section className="space-y-3 border-t border-pearl pt-5">
               <div className="flex justify-between text-sm">
-                <span className="text-ink-soft">
-                  Gift subtotal
-                </span>
+                <span className="text-ink-soft">Gift subtotal</span>
 
                 <span className="text-navy-900">
                   {formatPrice(
-                    Number(
-                      gift.subtotal
-                        .amount,
-                    ),
-                    gift.subtotal
-                      .currencyCode,
+                    Number(gift.subtotal.amount),
+                    gift.subtotal.currencyCode,
                   )}
                 </span>
               </div>
 
               <div className="flex justify-between border-t border-pearl pt-3">
-                <span className="font-medium text-navy-900">
-                  Total
-                </span>
+                <span className="font-medium text-navy-900">Total</span>
 
                 <span className="font-serif text-xl text-navy-900">
-                  {formatPrice(
-                    gift.totalPrice,
-                    gift.subtotal
-                      .currencyCode,
-                  )}
+                  {formatPrice(gift.totalPrice, gift.subtotal.currencyCode)}
                 </span>
               </div>
             </section>
@@ -448,29 +300,17 @@ export function CuratedGiftDrawer({
         </div>
 
         <footer className="shrink-0 border-t border-pearl bg-ivory px-7 py-5">
-          {error ? (
-            <p className="mb-3 text-xs text-red-500">
-              {error}
-            </p>
-          ) : null}
+          {error ? <p className="mb-3 text-xs text-red-500">{error}</p> : null}
 
           <button
             type="button"
-            disabled={
-              !gift.availableForSale ||
-              isAdding
-            }
-            onClick={() =>
-              void addGift()
-            }
+            disabled={!gift.availableForSale || isAdding}
+            onClick={() => void addGift()}
             className="flex w-full items-center justify-center gap-2 rounded-xl bg-navy-900 py-4 text-xs font-semibold uppercase tracking-[0.12em] text-ivory transition-colors hover:bg-navy-800 disabled:cursor-not-allowed disabled:bg-pearl disabled:text-ink-muted"
           >
             {isAdding ? (
               <>
-                <Loader2
-                  size={15}
-                  className="animate-spin"
-                />
+                <Loader2 size={15} className="animate-spin" />
                 Adding Gift
               </>
             ) : gift.availableForSale ? (

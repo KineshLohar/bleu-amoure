@@ -1,4 +1,5 @@
 import { LocalizedLink } from "@/lib/LocalizedLink";
+import Image from "next/image";
 
 export function CraftStory() {
   return (
@@ -6,11 +7,12 @@ export function CraftStory() {
       {/* Making */}
       <div className="relative flex min-h-[600px] h-[90vh] items-center">
         <div className="absolute inset-0 lg:left-1/2">
-          <img
+          <Image
             src="https://images.unsplash.com/photo-1611652022419-a9419f74343d?w=1600&h=1200&fit=crop&q=95"
             alt="Artisan setting a stone by hand"
-            loading="lazy"
-            className="h-full w-full object-cover"
+            fill
+            sizes="(max-width: 1024px) 100vw, 50vw"
+            className="object-cover"
           />
 
           <div className="absolute inset-0 bg-gradient-to-r from-navy-950 via-navy-950/60 to-transparent lg:via-navy-950/20" />
@@ -31,9 +33,7 @@ export function CraftStory() {
             <h2 className="mb-8 font-serif text-[clamp(2.25rem,4vw,4rem)] font-light leading-[1.1] tracking-tight text-ivory">
               A Human Hand
               <br />
-              <em className="not-italic text-gold-300">
-                Cannot Be Replaced.
-              </em>
+              <em className="not-italic text-gold-300">Cannot Be Replaced.</em>
             </h2>
 
             <p className="mb-12 max-w-[38ch] font-sans text-base font-light leading-relaxed text-ivory/75">
@@ -117,11 +117,12 @@ export function CraftStory() {
       {/* Stone */}
       <div className="relative flex min-h-[560px] h-[85vh] items-center">
         <div className="absolute inset-0 lg:right-1/2">
-          <img
+          <Image
             src="https://images.unsplash.com/photo-1599643478518-a784e5dc4c8f?w=1600&h=1200&fit=crop&q=95"
             alt="Gemstones"
-            loading="lazy"
-            className="h-full w-full object-cover"
+            fill
+            sizes="(max-width: 1024px) 100vw, 50vw"
+            className="object-cover"
           />
 
           <div className="absolute inset-0 bg-gradient-to-l from-navy-950 via-navy-950/60 to-transparent lg:via-navy-950/20" />
@@ -142,9 +143,7 @@ export function CraftStory() {
             <h2 className="mb-8 text-right font-serif text-[clamp(2.25rem,4vw,4rem)] font-light leading-[1.1] tracking-tight text-ivory">
               We Trace Every
               <br />
-              <em className="not-italic text-gold-300">
-                Stone to Its Source.
-              </em>
+              <em className="not-italic text-gold-300">Stone to Its Source.</em>
             </h2>
 
             <p className="mb-12 ml-auto max-w-[38ch] text-right font-sans text-base font-light leading-relaxed text-ivory/65">

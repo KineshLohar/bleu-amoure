@@ -7,6 +7,7 @@ import {
 import {
   useGiftBuilder,
 } from "./GiftBuilderProvider";
+import Image from "next/image";
 
 const OCCASIONS = [
   {
@@ -95,7 +96,7 @@ export function GiftBuilderStep1() {
                 animationDelay: `${index * 60}ms`,
               }}
             >
-              <img
+              <Image
                 src={occasion.image}
                 alt={occasion.label}
                 className={[
