@@ -255,8 +255,7 @@ export function CartPage() {
             <button
               type="button"
               disabled={
-                isUpdating ||
-                cartHasIssues
+                isUpdating 
               }
               onClick={() =>
                 void handleCheckout()
@@ -265,9 +264,7 @@ export function CartPage() {
             >
               {isUpdating
                 ? "Checking cart..."
-                : cartHasIssues
-                  ? "Cart needs attention"
-                  : "Checkout"}
+                :  "Checkout"}
             </button>
 
             <p className="mt-4 text-center text-xs leading-relaxed text-ink-muted">
