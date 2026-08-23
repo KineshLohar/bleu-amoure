@@ -41,7 +41,7 @@ type CartContextValue = {
   isUpdating: boolean;
   addItem: (input: AddCartItemInput) => Promise<Cart | null>;
   updateLine: (input: UpdateCartLineInput) => Promise<Cart | null>;
-  updateLines: (inputs: UpdateCartLinesInput[]) => Promise<Cart | undefined>;
+  updateLines: (inputs: UpdateCartLinesInput[]) => Promise<Cart | null>;
   removeLine: (lineIds: string | string[]) => Promise<Cart | null>;
   prepareCheckout: () => Promise<PrepareCheckoutResult>;
   refresh: () => Promise<void>;
@@ -106,54 +106,75 @@ export function CartProvider({
     }
   }, []);
 
-  const updateLine = useCallback(async (input: UpdateCartLineInput) => {
-    setIsUpdating(true);
-
-    try {
-      const next = await updateCartLineAction(input);
-
-      setCart(next);
-
-      if (next?.warnings?.length) {
-        next.warnings.forEach((warning) => toast.error(warning.message));
+  const updateLine = useCallback(
+    async (input: UpdateCartLineInput) => {
+      setIsUpdating(true);
+  
+      try {
+        const next = await updateCartLineAction(input);
+  
+        setCart(next);
+  
+        if (next?.warnings?.length) {
+          toast.error(
+            next.warnings
+              .map((warning) => warning.message)
+              .join(" "),
+          );
+        }
+  
+        return next;
+      } catch (error) {
+        toast.error(
+          error instanceof Error
+            ? error.message
+            : "Unable to update item.",
+        );
+  
+        throw error;
+      } finally {
+        setIsUpdating(false);
       }
+    },
+    [],
+  );
 
-      return next;
-    } catch (error) {
-      toast.error(
-        error instanceof Error ? error.message : "Unable to update item.",
-      );
-      throw error;
-    } finally {
-      setIsUpdating(false);
-    }
-  }, []);
-
-  const updateLines = useCallback(async (inputs: UpdateCartLinesInput[]) => {
-    if (!inputs.length) {
-      return;
-    }
-
-    setIsUpdating(true);
-
-    try {
-      const next = await updateCartLinesAction(inputs);
-
-      setCart(next);
-
-      if (next?.warnings?.length) {
-        toast.error(next.warnings.map((warning) => warning.message).join(" "));
+  const updateLines = useCallback(
+    async (inputs: UpdateCartLinesInput[]) => {
+      if (!inputs.length) {
+        return null;
       }
-      return next
-    } catch (error) {
-      toast.error(
-        error instanceof Error ? error.message : "Unable to update items.",
-      );
-      throw error;
-    } finally {
-      setIsUpdating(false);
-    }
-  }, []);
+  
+      setIsUpdating(true);
+  
+      try {
+        const next = await updateCartLinesAction(inputs);
+  
+        setCart(next);
+  
+        if (next?.warnings?.length) {
+          toast.error(
+            next.warnings
+              .map((warning) => warning.message)
+              .join(" "),
+          );
+        }
+  
+        return next;
+      } catch (error) {
+        toast.error(
+          error instanceof Error
+            ? error.message
+            : "Unable to update items.",
+        );
+  
+        throw error;
+      } finally {
+        setIsUpdating(false);
+      }
+    },
+    [],
+  );
 
   const removeLine = useCallback(async (lineIds: string | string[]) => {
     setIsUpdating(true);

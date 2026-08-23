@@ -378,11 +378,11 @@ export function CartGiftBundle({
         </div>
       </div>
 
-      {issue ? (
+      {/* {issue ? (
         <div className="border-t border-red-200 bg-red-50 px-5 py-3 text-xs leading-5 text-red-700">
           {issue}
         </div>
-      ) : null}
+      ) : null} */}
 
       <div className="border-t border-pearl bg-ivory/50 px-5 py-4">
         <p className="mb-3 text-[9px] uppercase tracking-[0.18em] text-ink-muted">

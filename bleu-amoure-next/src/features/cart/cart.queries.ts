@@ -45,7 +45,8 @@ export const CART_FRAGMENT = `
             id
             title
             availableForSale
-
+            currentlyNotInStock
+            quantityAvailable
             product {
               id
               title
@@ -226,6 +227,22 @@ export const CART_BUYER_IDENTITY_UPDATE_MUTATION = `
         code
         message
         target
+      }
+    }
+  }
+`;
+
+export const CART_VARIANTS_QUERY = `
+  query CartVariants($ids: [ID!]!) {
+    nodes(ids: $ids) {
+      ... on ProductVariant {
+        id
+        availableForSale
+        currentlyNotInStock
+        quantityAvailable
+        product {
+          title
+        }
       }
     }
   }

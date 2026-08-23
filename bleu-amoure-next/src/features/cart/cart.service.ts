@@ -19,6 +19,7 @@ import {
   CART_LINES_REMOVE_MUTATION,
   CART_LINES_UPDATE_MUTATION,
   CART_QUERY,
+  CART_VARIANTS_QUERY,
 } from "./cart.queries";
 
 import type {
@@ -31,10 +32,7 @@ import type {
   UpdateCartLinesInput,
 } from "./cart.types";
 
-import {
-  getCartLineAttribute,
-  isGiftBundleLine,
-} from "./cart.utils";
+import { getCartLineAttribute, isGiftBundleLine } from "./cart.utils";
 
 const CART_COOKIE = "bleu-amoure-cart-id";
 
@@ -98,7 +96,6 @@ type CustomerCartSaveResponse = {
   };
 };
 
-
 type CartMutationResponse = {
   cartCreate?: {
     cart: ShopifyCartResponse["cart"];
@@ -146,7 +143,10 @@ type CartMutationResponse = {
   };
 };
 
-function normalizeCart(cart: ShopifyCartResponse["cart"],  warnings: CartWarning[] = [],): Cart | null {
+function normalizeCart(
+  cart: ShopifyCartResponse["cart"],
+  warnings: CartWarning[] = [],
+): Cart | null {
   if (!cart) {
     return null;
   }
@@ -158,7 +158,7 @@ function normalizeCart(cart: ShopifyCartResponse["cart"],  warnings: CartWarning
     buyerIdentity: cart.buyerIdentity,
     cost: cart.cost,
     lines: cart.lines.nodes,
-    warnings
+    warnings,
   };
 }
 
@@ -402,6 +402,12 @@ async function createCart(input: AddCartItemInput) {
     throw new Error("Shopify did not return the created cart.");
   }
 
+  if (result.warnings.length) {
+    throw new Error(
+      result.warnings.map((warning) => warning.message).join(" "),
+    );
+  }
+
   await setCartCookie(cart.id);
 
   if (customerAccessToken) {
@@ -418,6 +424,89 @@ function getBundleId(line: CartLine) {
 function getBundleType(line: CartLine) {
   return getCartLineAttribute(line, "_bundle_type");
 }
+
+function getCartVariantQuantities(cart: Cart) {
+  const quantities = new Map<string, number>();
+
+  for (const line of cart.lines) {
+    const variantId = line.merchandise.id;
+
+    quantities.set(variantId, (quantities.get(variantId) ?? 0) + line.quantity);
+  }
+
+  return quantities;
+}
+
+function validateCartLineAvailability(
+  cart: Cart,
+  inputs: AddCartLinesInput[],
+): CartWarning | null {
+  const quantities = getCartVariantQuantities(cart);
+
+  for (const input of inputs) {
+    const lineQuantity = input.quantity ?? 1;
+
+    quantities.set(
+      input.merchandiseId,
+      (quantities.get(input.merchandiseId) ?? 0) + lineQuantity,
+    );
+  }
+
+  const variants = new Map(
+    cart.lines.map((line) => [line.merchandise.id, line]),
+  );
+
+  for (const input of inputs) {
+    const line = variants.get(input.merchandiseId);
+
+    if (!line) {
+      continue;
+    }
+
+    const merchandise = line.merchandise;
+
+    if (!merchandise.availableForSale) {
+      return {
+        code: "PRODUCT_UNAVAILABLE",
+        target: line.id,
+        message: `${merchandise.product.title} is no longer available.`,
+      };
+    }
+
+    if (merchandise.currentlyNotInStock) {
+      return {
+        code: "OUT_OF_STOCK",
+        target: line.id,
+        message: `${merchandise.product.title} is currently out of stock.`,
+      };
+    }
+
+    if (
+      merchandise.quantityAvailable !== null &&
+      (quantities.get(input.merchandiseId) ?? 0) > merchandise.quantityAvailable
+    ) {
+      return {
+        code: "QUANTITY_EXCEEDED",
+        target: line.id,
+        message: `${merchandise.product.title} has only ${merchandise.quantityAvailable} available.`,
+      };
+    }
+  }
+
+  return null;
+}
+
+type CartVariantAvailabilityResponse = {
+  nodes: Array<{
+    id: string;
+    availableForSale: boolean;
+    currentlyNotInStock: boolean;
+    quantityAvailable: number | null;
+    product: {
+      title: string;
+    };
+  } | null>;
+};
 
 function getMergeKey(line: CartLine) {
   if (!isGiftBundleLine(line)) {
@@ -673,6 +762,12 @@ export async function addCartLines(lines: AddCartLinesInput[]) {
       throw new Error("Shopify did not return the created cart.");
     }
 
+    if (result.warnings.length) {
+      throw new Error(
+        result.warnings.map((warning) => warning.message).join(" "),
+      );
+    }
+
     await setCartCookie(created.id);
 
     if (customerAccessToken) {
@@ -680,6 +775,15 @@ export async function addCartLines(lines: AddCartLinesInput[]) {
     }
 
     return created;
+  }
+
+  const warning = validateCartLineAvailability(cart, lines);
+
+  if (warning) {
+    return {
+      ...cart,
+      warnings: [warning],
+    };
   }
 
   const data = await storefrontMutation<CartMutationResponse>(
@@ -690,18 +794,24 @@ export async function addCartLines(lines: AddCartLinesInput[]) {
     },
   );
 
-  const resultMutation = data.cartLinesAdd;
+  const result = data.cartLinesAdd;
 
-  if (!resultMutation) {
+  if (!result) {
     throw new Error("Failed to add cart lines.");
   }
 
-  throwUserErrors(resultMutation.userErrors);
+  throwUserErrors(result.userErrors);
 
-  const next = normalizeCart(resultMutation.cart, resultMutation.warnings);
+  const next = normalizeCart(result.cart, result.warnings);
 
   if (!next) {
     throw new Error("Shopify did not return the updated cart.");
+  }
+
+  if (result.warnings.length) {
+    throw new Error(
+      result.warnings.map((warning) => warning.message).join(" "),
+    );
   }
 
   await setCartCookie(next.id);
@@ -731,8 +841,7 @@ export async function addCartItem(input: AddCartItemInput) {
 
   const existing = cart.lines.find(
     (line) =>
-      line.merchandise.id === input.merchandiseId &&
-      !isGiftBundleLine(line),
+      line.merchandise.id === input.merchandiseId && !isGiftBundleLine(line),
   );
 
   if (existing) {
@@ -742,42 +851,12 @@ export async function addCartItem(input: AddCartItemInput) {
     });
   }
 
-  const data = await storefrontMutation<CartMutationResponse>(
-    CART_LINES_ADD_MUTATION,
+  return addCartLines([
     {
-      cartId: cart.id,
-      lines: [
-        {
-          merchandiseId: input.merchandiseId,
-          quantity: input.quantity ?? 1,
-        },
-      ],
+      merchandiseId: input.merchandiseId,
+      quantity: input.quantity ?? 1,
     },
-  );
-
-  const result = data.cartLinesAdd;
-
-  if (!result) {
-    throw new Error("Failed to add item to cart.");
-  }
-
-  throwUserErrors(result.userErrors);
-
-  const next = normalizeCart(result.cart, result.warnings);
-
-  if (!next) {
-    throw new Error("Shopify did not return the updated cart.");
-  }
-
-  await setCartCookie(next.id);
-
-  const session = await getAuthenticatedSession();
-
-  if (session) {
-    await saveCustomerCartId(next.id);
-  }
-
-  return next;
+  ]);
 }
 
 export async function updateCartLine(input: UpdateCartLineInput) {
@@ -795,7 +874,84 @@ export async function updateCartLine(input: UpdateCartLineInput) {
     return removeCartLine(input.lineId);
   }
 
-  const data = await storefrontMutation<CartMutationResponse>(
+  const line = cart.lines.find((item) => item.id === input.lineId);
+
+  if (!line) {
+    throw new Error("Cart line not found.");
+  }
+
+  const variantId = line.merchandise.id;
+
+  const currentVariantQuantity = cart.lines.reduce(
+    (total, item) =>
+      item.merchandise.id === variantId ? total + item.quantity : total,
+    0,
+  );
+
+  const requestedVariantQuantity =
+    currentVariantQuantity - line.quantity + input.quantity;
+
+  const data = await storefrontQuery<CartVariantAvailabilityResponse>(
+    CART_VARIANTS_QUERY,
+    {
+      ids: [variantId],
+    },
+  );
+
+  const variant = data.nodes[0];
+
+  if (!variant) {
+    cart.warnings = [
+      {
+        code: "PRODUCT_UNAVAILABLE",
+        target: line.id,
+        message: "This product is no longer available.",
+      },
+    ];
+
+    return cart;
+  }
+
+  if (!variant.availableForSale) {
+    cart.warnings = [
+      {
+        code: "PRODUCT_UNAVAILABLE",
+        target: line.id,
+        message: `${variant.product.title} is no longer available.`,
+      },
+    ];
+
+    return cart;
+  }
+
+  if (variant.currentlyNotInStock) {
+    cart.warnings = [
+      {
+        code: "OUT_OF_STOCK",
+        target: line.id,
+        message: `${variant.product.title} is currently out of stock.`,
+      },
+    ];
+
+    return cart;
+  }
+
+  if (
+    variant.quantityAvailable !== null &&
+    requestedVariantQuantity > variant.quantityAvailable
+  ) {
+    cart.warnings = [
+      {
+        code: "QUANTITY_EXCEEDED",
+        target: line.id,
+        message: `${variant.product.title} has only ${variant.quantityAvailable} available.`,
+      },
+    ];
+
+    return cart;
+  }
+
+  const result = await storefrontMutation<CartMutationResponse>(
     CART_LINES_UPDATE_MUTATION,
     {
       cartId: cart.id,
@@ -808,18 +964,24 @@ export async function updateCartLine(input: UpdateCartLineInput) {
     },
   );
 
-  const result = data.cartLinesUpdate;
+  const mutation = result.cartLinesUpdate;
 
-  if (!result) {
+  if (!mutation) {
     throw new Error("Failed to update cart.");
   }
 
-  throwUserErrors(result.userErrors);
+  throwUserErrors(mutation.userErrors);
 
-  const next = normalizeCart(result.cart, result.warnings);
+  const next = normalizeCart(mutation.cart, mutation.warnings);
 
   if (!next) {
     throw new Error("Shopify did not return the updated cart.");
+  }
+
+  if (mutation.warnings.length) {
+    throw new Error(
+      mutation.warnings.map((warning) => warning.message).join(" "),
+    );
   }
 
   await setCartCookie(next.id);
@@ -833,9 +995,7 @@ export async function updateCartLine(input: UpdateCartLineInput) {
   return next;
 }
 
-export async function updateCartLines(
-  inputs: UpdateCartLinesInput[],
-) {
+export async function updateCartLines(inputs: UpdateCartLinesInput[]) {
   if (!inputs.length) {
     throw new Error("Cart lines are required.");
   }
@@ -846,40 +1006,151 @@ export async function updateCartLines(
     throw new Error("Cart not found.");
   }
 
-  const data =
-    await storefrontMutation<CartMutationResponse>(
-      CART_LINES_UPDATE_MUTATION,
-      {
-        cartId: cart.id,
-        lines: inputs.map((input) => ({
-          id: input.lineId,
-          quantity: input.quantity,
-        })),
-      },
-    );
+  const nextQuantities = new Map(
+    cart.lines.map((line) => [line.id, line.quantity]),
+  );
 
-  const result = data.cartLinesUpdate;
+  for (const input of inputs) {
+    if (input.quantity < 1) {
+      throw new Error("Invalid cart quantity.");
+    }
 
-  if (!result) {
-    throw new Error(
-      "Failed to update cart lines.",
+    if (!nextQuantities.has(input.lineId)) {
+      throw new Error("Cart line not found.");
+    }
+
+    nextQuantities.set(input.lineId, input.quantity);
+  }
+
+  const variantQuantities = new Map<string, number>();
+
+  for (const line of cart.lines) {
+    const quantity = nextQuantities.get(line.id) ?? line.quantity;
+
+    variantQuantities.set(
+      line.merchandise.id,
+      (variantQuantities.get(line.merchandise.id) ?? 0) + quantity,
     );
   }
 
-  throwUserErrors(result.userErrors);
+  const variantIds = Array.from(
+    new Set(
+      inputs
+        .map((input) => {
+          const line = cart.lines.find((item) => item.id === input.lineId);
 
-  const next = normalizeCart(result.cart, result.warnings);
+          return line?.merchandise.id;
+        })
+        .filter(Boolean) as string[],
+    ),
+  );
+
+  const data = await storefrontQuery<CartVariantAvailabilityResponse>(
+    CART_VARIANTS_QUERY,
+    {
+      ids: variantIds,
+    },
+  );
+
+  for (const variant of data.nodes) {
+    if (!variant) {
+      const next = {
+        ...cart,
+        warnings: [
+          {
+            code: "PRODUCT_UNAVAILABLE",
+            target: "cart",
+            message: "One of the products in your cart is no longer available.",
+          },
+        ],
+      };
+
+      return next;
+    }
+
+    const requestedQuantity = variantQuantities.get(variant.id) ?? 0;
+
+    const affectedLine = cart.lines.find(
+      (line) => line.merchandise.id === variant.id,
+    );
+
+    if (!variant.availableForSale) {
+      return {
+        ...cart,
+        warnings: [
+          {
+            code: "PRODUCT_UNAVAILABLE",
+            target: affectedLine?.id ?? "cart",
+            message: `${variant.product.title} is no longer available.`,
+          },
+        ],
+      };
+    }
+
+    if (variant.currentlyNotInStock) {
+      return {
+        ...cart,
+        warnings: [
+          {
+            code: "OUT_OF_STOCK",
+            target: affectedLine?.id ?? "cart",
+            message: `${variant.product.title} is currently out of stock.`,
+          },
+        ],
+      };
+    }
+
+    if (
+      variant.quantityAvailable !== null &&
+      requestedQuantity > variant.quantityAvailable
+    ) {
+      return {
+        ...cart,
+        warnings: [
+          {
+            code: "QUANTITY_EXCEEDED",
+            target: affectedLine?.id ?? "cart",
+            message: `${variant.product.title} has only ${variant.quantityAvailable} available.`,
+          },
+        ],
+      };
+    }
+  }
+
+  const result = await storefrontMutation<CartMutationResponse>(
+    CART_LINES_UPDATE_MUTATION,
+    {
+      cartId: cart.id,
+      lines: inputs.map((input) => ({
+        id: input.lineId,
+        quantity: input.quantity,
+      })),
+    },
+  );
+
+  const mutation = result.cartLinesUpdate;
+
+  if (!mutation) {
+    throw new Error("Failed to update cart lines.");
+  }
+
+  throwUserErrors(mutation.userErrors);
+
+  const next = normalizeCart(mutation.cart, mutation.warnings);
 
   if (!next) {
+    throw new Error("Shopify did not return the updated cart.");
+  }
+
+  if (mutation.warnings.length) {
     throw new Error(
-      "Shopify did not return the updated cart.",
+      mutation.warnings.map((warning) => warning.message).join(" "),
     );
   }
 
   await setCartCookie(next.id);
 
-  const session =
-    await getAuthenticatedSession();
+  const session = await getAuthenticatedSession();
 
   if (session) {
     await saveCustomerCartId(next.id);
@@ -948,17 +1219,16 @@ export async function prepareCheckout() {
     };
   }
 
-  const data =
-    await storefrontMutation<CartMutationResponse>(
-      CART_LINES_UPDATE_MUTATION,
-      {
-        cartId: cart.id,
-        lines: cart.lines.map((line) => ({
-          id: line.id,
-          quantity: line.quantity,
-        })),
-      },
-    );
+  const data = await storefrontMutation<CartMutationResponse>(
+    CART_LINES_UPDATE_MUTATION,
+    {
+      cartId: cart.id,
+      lines: cart.lines.map((line) => ({
+        id: line.id,
+        quantity: line.quantity,
+      })),
+    },
+  );
 
   const result = data.cartLinesUpdate;
 
@@ -967,8 +1237,7 @@ export async function prepareCheckout() {
       ok: false as const,
       cart,
       checkoutUrl: null,
-      message:
-        "We could not validate your cart.",
+      message: "We could not validate your cart.",
     };
   }
 
@@ -976,25 +1245,20 @@ export async function prepareCheckout() {
     throwUserErrors(result.userErrors);
   }
 
-  const next = normalizeCart(
-    result.cart,
-    result.warnings,
-  );
+  const next = normalizeCart(result.cart, result.warnings);
 
   if (!next) {
     return {
       ok: false as const,
       cart,
       checkoutUrl: null,
-      message:
-        "We could not validate your cart.",
+      message: "We could not validate your cart.",
     };
   }
 
   await setCartCookie(next.id);
 
-  const session =
-    await getAuthenticatedSession();
+  const session = await getAuthenticatedSession();
 
   if (session) {
     await saveCustomerCartId(next.id);
@@ -1006,10 +1270,7 @@ export async function prepareCheckout() {
       cart: next,
       checkoutUrl: null,
       message: result.warnings
-        .map(
-          (warning) =>
-            warning.message,
-        )
+        .map((warning) => warning.message)
         .join(" "),
     };
   }

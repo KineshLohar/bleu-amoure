@@ -77,6 +77,23 @@ export function getCartLineIssue(
     return "This item is no longer available.";
   }
 
+  if (
+    line.merchandise
+      .currentlyNotInStock
+  ) {
+    return "This item is currently out of stock.";
+  }
+
+  if (
+    line.merchandise
+      .quantityAvailable !== null &&
+    line.quantity >
+      line.merchandise
+        .quantityAvailable
+  ) {
+    return `Only ${line.merchandise.quantityAvailable} available.`;
+  }
+
   return null;
 }
 
@@ -94,7 +111,16 @@ export function hasCartIssues(
   return cart.lines.some(
     (line) =>
       !line.merchandise
-        .availableForSale,
+        .availableForSale ||
+      line.merchandise
+        .currentlyNotInStock ||
+      (
+        line.merchandise
+          .quantityAvailable !== null &&
+        line.quantity >
+          line.merchandise
+            .quantityAvailable
+      ),
   );
 }
 

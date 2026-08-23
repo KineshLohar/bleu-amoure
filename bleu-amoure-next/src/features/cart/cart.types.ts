@@ -22,6 +22,8 @@ export type CartMerchandise = {
   title: string;
   product: CartProduct;
   availableForSale: boolean;
+  currentlyNotInStock: boolean;
+  quantityAvailable: number | null;
 };
 
 export type CartLineAttribute = {
