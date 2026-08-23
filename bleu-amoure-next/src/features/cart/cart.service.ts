@@ -948,16 +948,17 @@ export async function prepareCheckout() {
     };
   }
 
-  const data = await storefrontMutation<CartMutationResponse>(
-    CART_LINES_UPDATE_MUTATION,
-    {
-      cartId: cart.id,
-      lines: cart.lines.map((line) => ({
-        id: line.id,
-        quantity: line.quantity,
-      })),
-    },
-  );
+  const data =
+    await storefrontMutation<CartMutationResponse>(
+      CART_LINES_UPDATE_MUTATION,
+      {
+        cartId: cart.id,
+        lines: cart.lines.map((line) => ({
+          id: line.id,
+          quantity: line.quantity,
+        })),
+      },
+    );
 
   const result = data.cartLinesUpdate;
 
@@ -966,7 +967,8 @@ export async function prepareCheckout() {
       ok: false as const,
       cart,
       checkoutUrl: null,
-      message: "We could not validate your cart.",
+      message:
+        "We could not validate your cart.",
     };
   }
 
@@ -974,20 +976,25 @@ export async function prepareCheckout() {
     throwUserErrors(result.userErrors);
   }
 
-  const next = normalizeCart(result.cart, result.warnings);
+  const next = normalizeCart(
+    result.cart,
+    result.warnings,
+  );
 
   if (!next) {
     return {
       ok: false as const,
       cart,
       checkoutUrl: null,
-      message: "We could not validate your cart.",
+      message:
+        "We could not validate your cart.",
     };
   }
 
   await setCartCookie(next.id);
 
-  const session = await getAuthenticatedSession();
+  const session =
+    await getAuthenticatedSession();
 
   if (session) {
     await saveCustomerCartId(next.id);
@@ -999,7 +1006,10 @@ export async function prepareCheckout() {
       cart: next,
       checkoutUrl: null,
       message: result.warnings
-        .map((warning) => warning.message)
+        .map(
+          (warning) =>
+            warning.message,
+        )
         .join(" "),
     };
   }

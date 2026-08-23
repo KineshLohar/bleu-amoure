@@ -7,6 +7,7 @@ import { getCustomerSessionState } from "@/features/customer/account-session";
 import { WishlistProvider } from "@/features/wishlist/components/WishlistProvider";
 import { CartProvider } from "@/features/cart/components/CartProvider";
 import { getInitialCart } from "@/features/cart/cart.service";
+import { Toaster } from "react-hot-toast";
 
 export default async function StorefrontLayout({
   children,
@@ -28,6 +29,7 @@ export default async function StorefrontLayout({
         >
           <StorefrontChrome isAuthenticated={isAuthenticated}>
             {children}
+            <Toaster />
           </StorefrontChrome>
         </CartProvider>
       </WishlistProvider>
