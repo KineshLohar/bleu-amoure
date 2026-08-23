@@ -12,6 +12,7 @@ import { useCart } from "@/features/cart/components/CartProvider";
 import Image from "next/image";
 import type { GiftReview } from "./builder.types";
 import { addCustomGiftAction } from "./custom-gift.actions";
+import toast from "react-hot-toast";
 
 function money(amount: string, currencyCode: string) {
   return `${currencyCode} ${Number(amount).toFixed(2)}`;
@@ -79,7 +80,7 @@ export function GiftBuilderStep5() {
 
     startAdding(async () => {
       try {
-        await addCustomGiftAction({
+        const cart = await addCustomGiftAction({
           selectedVariantIds: state.selectedVariantIds,
           packagingVariantId: state.packagingVariantId!,
           occasionId: state.occasionId,
@@ -88,6 +89,13 @@ export function GiftBuilderStep5() {
           message: state.message,
           review,
         });
+
+        if (cart?.warnings?.length) {
+          toast.error(cart.warnings.map((warning) => warning.message).join(" "))
+          // setError(cart.warnings.map((warning) => warning.message).join(" "));
+          return;
+        }
+        toast.success("Gift Added to cart.")
         await refresh();
         resetBuilder();
       } catch (error) {

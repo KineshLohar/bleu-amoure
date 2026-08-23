@@ -437,58 +437,80 @@ function getCartVariantQuantities(cart: Cart) {
   return quantities;
 }
 
-function validateCartLineAvailability(
+async function validateCartLineAvailability(
   cart: Cart,
   inputs: AddCartLinesInput[],
-): CartWarning | null {
+): Promise<CartWarning | null> {
   const quantities = getCartVariantQuantities(cart);
 
   for (const input of inputs) {
-    const lineQuantity = input.quantity ?? 1;
-
     quantities.set(
       input.merchandiseId,
-      (quantities.get(input.merchandiseId) ?? 0) + lineQuantity,
+      (quantities.get(input.merchandiseId) ?? 0) +
+        (input.quantity ?? 1),
     );
   }
 
+  const variantIds = Array.from(
+    new Set(inputs.map((input) => input.merchandiseId)),
+  );
+
+  const data =
+    await storefrontQuery<CartVariantAvailabilityResponse>(
+      CART_VARIANTS_QUERY,
+      {
+        ids: variantIds,
+      },
+    );
+
   const variants = new Map(
-    cart.lines.map((line) => [line.merchandise.id, line]),
+    data.nodes
+      .filter(
+        (
+          variant,
+        ): variant is NonNullable<
+          CartVariantAvailabilityResponse["nodes"][number]
+        > => Boolean(variant),
+      )
+      .map((variant) => [variant.id, variant]),
   );
 
   for (const input of inputs) {
-    const line = variants.get(input.merchandiseId);
+    const variant = variants.get(input.merchandiseId);
 
-    if (!line) {
-      continue;
-    }
-
-    const merchandise = line.merchandise;
-
-    if (!merchandise.availableForSale) {
+    if (!variant) {
       return {
         code: "PRODUCT_UNAVAILABLE",
-        target: line.id,
-        message: `${merchandise.product.title} is no longer available.`,
+        target: input.merchandiseId,
+        message: "This product is no longer available.",
       };
     }
 
-    if (merchandise.currentlyNotInStock) {
+    if (!variant.availableForSale) {
+      return {
+        code: "PRODUCT_UNAVAILABLE",
+        target: input.merchandiseId,
+        message: `${variant.product.title} is no longer available.`,
+      };
+    }
+
+    if (variant.currentlyNotInStock) {
       return {
         code: "OUT_OF_STOCK",
-        target: line.id,
-        message: `${merchandise.product.title} is currently out of stock.`,
+        target: input.merchandiseId,
+        message: `${variant.product.title} is currently out of stock.`,
       };
     }
 
     if (
-      merchandise.quantityAvailable !== null &&
-      (quantities.get(input.merchandiseId) ?? 0) > merchandise.quantityAvailable
+      variant.quantityAvailable !== null &&
+      (quantities.get(input.merchandiseId) ?? 0) >
+        variant.quantityAvailable
     ) {
       return {
         code: "QUANTITY_EXCEEDED",
-        target: line.id,
-        message: `${merchandise.product.title} has only ${merchandise.quantityAvailable} available.`,
+        target: input.merchandiseId,
+        message: `${variant.product.title} has only ${variant.quantityAvailable} available unit.`,
       };
     }
   }
@@ -777,7 +799,7 @@ export async function addCartLines(lines: AddCartLinesInput[]) {
     return created;
   }
 
-  const warning = validateCartLineAvailability(cart, lines);
+  const warning = await validateCartLineAvailability(cart, lines);
 
   if (warning) {
     return {
@@ -944,7 +966,7 @@ export async function updateCartLine(input: UpdateCartLineInput) {
       {
         code: "QUANTITY_EXCEEDED",
         target: line.id,
-        message: `${variant.product.title} has only ${variant.quantityAvailable} available.`,
+        message: `${variant.product.title} has only ${variant.quantityAvailable} available unit.`,
       },
     ];
 
@@ -1110,7 +1132,7 @@ export async function updateCartLines(inputs: UpdateCartLinesInput[]) {
           {
             code: "QUANTITY_EXCEEDED",
             target: affectedLine?.id ?? "cart",
-            message: `${variant.product.title} has only ${variant.quantityAvailable} available.`,
+            message: `${variant.product.title} has only ${variant.quantityAvailable} available unit.`,
           },
         ],
       };
