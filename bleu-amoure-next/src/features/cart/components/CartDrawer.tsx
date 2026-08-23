@@ -1,28 +1,19 @@
 "use client";
 
-import {ShoppingBag} from "lucide-react";
+import { ShoppingBag } from "lucide-react";
 
-import {useCart} from "./CartProvider";
-import {
-  CartGiftBundle,
-  CartLineItem,
-  groupCartLines,
-} from "./CartLineItem";
-import {getStorefrontCartItemCount} from "../cart.utils";
-import {LocalizedLink} from "@/lib/LocalizedLink";
+import { useCart } from "./CartProvider";
+import { CartGiftBundle, CartLineItem, groupCartLines } from "./CartLineItem";
+import { getStorefrontCartItemCount, hasCartIssues } from "../cart.utils";
+import { LocalizedLink } from "@/lib/LocalizedLink";
 import { ProductPrice } from "@/components/ui/ProductPrice";
 
 type CartDrawerProps = {
   onViewCart: () => void;
 };
 
-export function CartDrawer({
-  onViewCart,
-}: CartDrawerProps) {
-  const {
-    cart,
-    isLoading,
-  } = useCart();
+export function CartDrawer({ onViewCart }: CartDrawerProps) {
+  const { cart, isLoading } = useCart();
 
   if (isLoading) {
     return (
@@ -35,11 +26,7 @@ export function CartDrawer({
   if (!cart || !cart.lines.length) {
     return (
       <div className="flex h-full flex-col items-center justify-center px-8 py-12 text-center">
-        <ShoppingBag
-          size={34}
-          strokeWidth={1}
-          className="text-gold-600"
-        />
+        <ShoppingBag size={34} strokeWidth={1} className="text-gold-600" />
 
         <h3 className="mt-5 font-serif text-2xl font-light text-navy-900">
           Your cart is empty
@@ -60,29 +47,32 @@ export function CartDrawer({
     );
   }
 
-  const {
-    bundles,
-    individual,
-  } = groupCartLines(
-    cart.lines,
-  );
+  const { bundles, individual } = groupCartLines(cart.lines);
 
-  const itemCount =
-    getStorefrontCartItemCount(
-      cart,
-    );
+  const itemCount = getStorefrontCartItemCount(cart);
+
+  const cartHasIssues = hasCartIssues(cart);
 
   return (
     <div className="flex h-full flex-col">
       <div className="flex-1 space-y-5 overflow-y-auto p-6">
-        {bundles.map(
-          (bundle) => (
-            <CartGiftBundle
-              key={bundle.id}
-              bundle={bundle}
-            />
-          ),
-        )}
+        {cartHasIssues ? (
+          <div className="rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm leading-5 text-red-700">
+            {cart.warnings?.length
+              ? cart.warnings
+                  .map((warning) => warning.message)
+                  .filter(
+                    (message, index, messages) =>
+                      messages.indexOf(message) === index,
+                  )
+                  .join(" ")
+              : "Some items in your cart are no longer available."}
+          </div>
+        ) : null}
+
+        {bundles.map((bundle) => (
+          <CartGiftBundle key={bundle.id} bundle={bundle} />
+        ))}
 
         {individual.length > 0 ? (
           <section className="space-y-5">
@@ -94,17 +84,9 @@ export function CartDrawer({
               </div>
             ) : null}
 
-            {individual.map(
-              (line) => (
-                <CartLineItem
-                  key={line.id}
-                  line={line}
-                  onViewCart={
-                    onViewCart
-                  }
-                />
-              ),
-            )}
+            {individual.map((line) => (
+              <CartLineItem key={line.id} line={line} onViewCart={onViewCart} />
+            ))}
           </section>
         ) : null}
       </div>
@@ -116,16 +98,12 @@ export function CartDrawer({
           </span>
 
           <span className="font-serif text-xl text-navy-900">
-            
             <ProductPrice price={cart.cost.subtotalAmount} />
           </span>
         </div>
 
         <p className="mt-2 text-xs text-ink-muted">
-          {itemCount}{" "}
-          {itemCount === 1
-            ? "item"
-            : "items"}
+          {itemCount} {itemCount === 1 ? "item" : "items"}
         </p>
 
         <LocalizedLink

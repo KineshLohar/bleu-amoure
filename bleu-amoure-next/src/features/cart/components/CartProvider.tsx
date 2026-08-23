@@ -11,6 +11,7 @@ import {
 
 import {
   addCartItemAction,
+  prepareCheckoutAction,
   removeCartLineAction,
   restoreCartAction,
   updateCartLineAction,
@@ -25,6 +26,14 @@ import type {
 } from "../cart.types";
 
 import { useMarket } from "@/features/providers/MarketProvider";
+
+type PrepareCheckoutResult = {
+  ok: boolean;
+  cart: Cart | null;
+  checkoutUrl: string | null;
+  message: string | null;
+  warnings: Cart["warnings"];
+};
 
 type CartContextValue = {
   cart: Cart | null;
@@ -42,6 +51,7 @@ type CartContextValue = {
   removeLine: (
     lineIds: string | string[],
   ) => Promise<void>;
+  prepareCheckout: () => Promise<PrepareCheckoutResult>;
   refresh: () => Promise<void>;
 };
 
@@ -106,9 +116,7 @@ export function CartProvider({
 
       try {
         const next =
-          await addCartItemAction(
-            input,
-          );
+          await addCartItemAction(input);
 
         setCart(next);
       } finally {
@@ -182,6 +190,25 @@ export function CartProvider({
     [],
   );
 
+  const prepareCheckout =
+    useCallback(
+      async () => {
+        setIsUpdating(true);
+
+        try {
+          const result =
+            await prepareCheckoutAction();
+
+          setCart(result.cart);
+
+          return result;
+        } finally {
+          setIsUpdating(false);
+        }
+      },
+      [],
+    );
+
   return (
     <CartContext.Provider
       value={{
@@ -192,6 +219,7 @@ export function CartProvider({
         updateLine,
         updateLines,
         removeLine,
+        prepareCheckout,
         refresh,
       }}
     >

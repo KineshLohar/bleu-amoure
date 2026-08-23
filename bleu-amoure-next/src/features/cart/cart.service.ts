@@ -26,6 +26,7 @@ import type {
   AddCartLinesInput,
   Cart,
   CartLine,
+  CartWarning,
   UpdateCartLineInput,
   UpdateCartLinesInput,
 } from "./cart.types";
@@ -97,11 +98,6 @@ type CustomerCartSaveResponse = {
   };
 };
 
-type CartMutationWarning = {
-  code: string;
-  message: string;
-  target: string | null;
-};
 
 type CartMutationResponse = {
   cartCreate?: {
@@ -110,7 +106,7 @@ type CartMutationResponse = {
       field: string[] | null;
       message: string;
     }>;
-    warnings: CartMutationWarning[];
+    warnings: CartWarning[];
   };
 
   cartLinesAdd?: {
@@ -119,7 +115,7 @@ type CartMutationResponse = {
       field: string[] | null;
       message: string;
     }>;
-    warnings: CartMutationWarning[];
+    warnings: CartWarning[];
   };
 
   cartLinesUpdate?: {
@@ -128,7 +124,7 @@ type CartMutationResponse = {
       field: string[] | null;
       message: string;
     }>;
-    warnings: CartMutationWarning[];
+    warnings: CartWarning[];
   };
 
   cartLinesRemove?: {
@@ -137,7 +133,7 @@ type CartMutationResponse = {
       field: string[] | null;
       message: string;
     }>;
-    warnings: CartMutationWarning[];
+    warnings: CartWarning[];
   };
 
   cartBuyerIdentityUpdate?: {
@@ -146,11 +142,11 @@ type CartMutationResponse = {
       field: string[] | null;
       message: string;
     }>;
-    warnings: CartMutationWarning[];
+    warnings: CartWarning[];
   };
 };
 
-function normalizeCart(cart: ShopifyCartResponse["cart"]): Cart | null {
+function normalizeCart(cart: ShopifyCartResponse["cart"],  warnings: CartWarning[] = [],): Cart | null {
   if (!cart) {
     return null;
   }
@@ -162,6 +158,7 @@ function normalizeCart(cart: ShopifyCartResponse["cart"]): Cart | null {
     buyerIdentity: cart.buyerIdentity,
     cost: cart.cost,
     lines: cart.lines.nodes,
+    warnings
   };
 }
 
@@ -358,7 +355,7 @@ async function syncCartBuyerIdentity(cartId: string) {
 
   throwUserErrors(result.userErrors);
 
-  return normalizeCart(result.cart);
+  return normalizeCart(result.cart, result.warnings);
 }
 
 async function createCart(input: AddCartItemInput) {
@@ -399,7 +396,7 @@ async function createCart(input: AddCartItemInput) {
 
   throwUserErrors(result.userErrors);
 
-  const cart = normalizeCart(result.cart);
+  const cart = normalizeCart(result.cart, result.warnings);
 
   if (!cart) {
     throw new Error("Shopify did not return the created cart.");
@@ -670,7 +667,7 @@ export async function addCartLines(lines: AddCartLinesInput[]) {
 
     throwUserErrors(result.userErrors);
 
-    const created = normalizeCart(result.cart);
+    const created = normalizeCart(result.cart, result.warnings);
 
     if (!created) {
       throw new Error("Shopify did not return the created cart.");
@@ -693,15 +690,15 @@ export async function addCartLines(lines: AddCartLinesInput[]) {
     },
   );
 
-  const result = data.cartLinesAdd;
+  const resultMutation = data.cartLinesAdd;
 
-  if (!result) {
+  if (!resultMutation) {
     throw new Error("Failed to add cart lines.");
   }
 
-  throwUserErrors(result.userErrors);
+  throwUserErrors(resultMutation.userErrors);
 
-  const next = normalizeCart(result.cart);
+  const next = normalizeCart(resultMutation.cart, resultMutation.warnings);
 
   if (!next) {
     throw new Error("Shopify did not return the updated cart.");
@@ -766,7 +763,7 @@ export async function addCartItem(input: AddCartItemInput) {
 
   throwUserErrors(result.userErrors);
 
-  const next = normalizeCart(result.cart);
+  const next = normalizeCart(result.cart, result.warnings);
 
   if (!next) {
     throw new Error("Shopify did not return the updated cart.");
@@ -819,7 +816,7 @@ export async function updateCartLine(input: UpdateCartLineInput) {
 
   throwUserErrors(result.userErrors);
 
-  const next = normalizeCart(result.cart);
+  const next = normalizeCart(result.cart, result.warnings);
 
   if (!next) {
     throw new Error("Shopify did not return the updated cart.");
@@ -871,7 +868,7 @@ export async function updateCartLines(
 
   throwUserErrors(result.userErrors);
 
-  const next = normalizeCart(result.cart);
+  const next = normalizeCart(result.cart, result.warnings);
 
   if (!next) {
     throw new Error(
@@ -918,7 +915,7 @@ export async function removeCartLines(lineIds: string[]) {
 
   throwUserErrors(result.userErrors);
 
-  const next = normalizeCart(result.cart);
+  const next = normalizeCart(result.cart, result.warnings);
 
   if (!next) {
     throw new Error("Shopify did not return the updated cart.");
@@ -977,7 +974,7 @@ export async function prepareCheckout() {
     throwUserErrors(result.userErrors);
   }
 
-  const next = normalizeCart(result.cart);
+  const next = normalizeCart(result.cart, result.warnings);
 
   if (!next) {
     return {

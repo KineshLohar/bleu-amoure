@@ -3,6 +3,7 @@
 import {
   addCartItem,
   clearCartCookie,
+  prepareCheckout,
   removeCartLines,
   restoreCart,
   updateCartLine,
@@ -45,6 +46,10 @@ export async function removeCartLineAction(
       ? lineIds
       : [lineIds],
   );
+}
+
+export async function prepareCheckoutAction() {
+  return prepareCheckout();
 }
 
 export async function clearCartAction() {

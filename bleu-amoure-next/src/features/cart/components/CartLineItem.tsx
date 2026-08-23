@@ -4,7 +4,11 @@ import Image from "next/image";
 import { Minus, Plus, Trash2 } from "lucide-react";
 
 import type { CartLine } from "../cart.types";
-import { getCartLineAttribute, isGiftBundleLine } from "../cart.utils";
+import {
+  getCartLineAttribute,
+  getCartLineIssue,
+  isGiftBundleLine,
+} from "../cart.utils";
 import { useCart } from "./CartProvider";
 import { LocalizedLink } from "@/lib/LocalizedLink";
 import { ProductPrice } from "@/components/ui/ProductPrice";
@@ -74,13 +78,20 @@ function getBundleSubtotal(bundle: GiftBundle) {
 }
 
 function BundleControls({ lines }: { lines: CartLine[] }) {
-  const { isUpdating, updateLines, removeLine } = useCart();
+  const { cart, isUpdating, updateLines, removeLine } = useCart();
 
   const quantity = Math.min(...lines.map((line) => line.quantity));
+
+  const bundleIssues = lines
+    .map((line) => getCartLineIssue(cart, line))
+    .filter((issue): issue is string => Boolean(issue));
+
+  const issue = Array.from(new Set(bundleIssues)).join(" ");
 
   async function updateBundleQuantity(nextQuantity: number) {
     if (nextQuantity < 1) {
       await removeLine(lines.map((line) => line.id));
+
       return;
     }
 
@@ -93,46 +104,56 @@ function BundleControls({ lines }: { lines: CartLine[] }) {
   }
 
   return (
-    <div className="mt-4 flex items-center gap-2">
-      <button
-        type="button"
-        disabled={isUpdating || quantity <= 1}
-        onClick={() => void updateBundleQuantity(quantity - 1)}
-        className="flex h-8 w-8 items-center justify-center rounded-full border border-black/10 text-navy-900 disabled:opacity-40"
-      >
-        <Minus size={13} />
-      </button>
+    <div className="mt-4">
+      <div className="flex items-center gap-2">
+        <button
+          type="button"
+          disabled={isUpdating || quantity <= 1}
+          onClick={() => void updateBundleQuantity(quantity - 1)}
+          className="flex h-8 w-8 items-center justify-center rounded-full border border-black/10 text-navy-900 disabled:opacity-40"
+        >
+          <Minus size={13} />
+        </button>
 
-      <span className="min-w-7 text-center text-xs text-navy-900">
-        {quantity}
-      </span>
+        <span className="min-w-7 text-center text-xs text-navy-900">
+          {quantity}
+        </span>
 
-      <button
-        type="button"
-        disabled={isUpdating}
-        onClick={() => void updateBundleQuantity(quantity + 1)}
-        className="flex h-8 w-8 items-center justify-center rounded-full border border-black/10 text-navy-900 disabled:opacity-40"
-      >
-        <Plus size={13} />
-      </button>
+        <button
+          type="button"
+          disabled={isUpdating}
+          onClick={() => void updateBundleQuantity(quantity + 1)}
+          className="flex h-8 w-8 items-center justify-center rounded-full border border-black/10 text-navy-900 disabled:opacity-40"
+        >
+          <Plus size={13} />
+        </button>
 
-      <button
-        type="button"
-        disabled={isUpdating}
-        onClick={() => void removeLine(lines.map((line) => line.id))}
-        className="ml-3 flex h-8 w-8 items-center justify-center rounded-full border border-red-200 text-red-500 disabled:opacity-40"
-        aria-label="Remove gift"
-      >
-        <Trash2 size={13} />
-      </button>
+        <button
+          type="button"
+          disabled={isUpdating}
+          onClick={() => void removeLine(lines.map((line) => line.id))}
+          className="ml-3 flex h-8 w-8 items-center justify-center rounded-full border border-red-200 text-red-500 disabled:opacity-40"
+          aria-label="Remove gift"
+        >
+          <Trash2 size={13} />
+        </button>
+      </div>
+
+      {issue ? (
+        <p className="mt-3 rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-xs leading-5 text-red-700">
+          {issue}
+        </p>
+      ) : null}
     </div>
   );
 }
 
 export function CartLineItem({ line, onViewCart }: CartLineItemProps) {
-  const { isUpdating, updateLine, removeLine } = useCart();
+  const { cart, isUpdating, updateLine, removeLine } = useCart();
 
   const image = line.merchandise.product.featuredImage;
+
+  const issue = getCartLineIssue(cart, line);
 
   return (
     <article className="flex gap-4 border-b border-pearl pb-5">
@@ -176,6 +197,12 @@ export function CartLineItem({ line, onViewCart }: CartLineItemProps) {
             line.cost.totalAmount.currencyCode,
           )}
         </p>
+
+        {issue ? (
+          <p className="mt-3 rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-xs leading-5 text-red-700">
+            {issue}
+          </p>
+        ) : null}
 
         <div className="mt-3 flex items-center gap-2">
           <button
@@ -225,20 +252,74 @@ export function CartLineItem({ line, onViewCart }: CartLineItemProps) {
   );
 }
 
-export function CartGiftBundle({ bundle }: { bundle: GiftBundle }) {
-  const image = getBundleImage(bundle);
-  const title = getBundleTitle(bundle);
-  const note = getBundleNote(bundle);
-  const recipient = getBundleRecipient(bundle);
-  const sender = getBundleSender(bundle);
+export function CartGiftBundle({
+  bundle,
+}: {
+  bundle: GiftBundle;
+}) {
+  const { cart } =
+    useCart();
 
-  const subtotal = getBundleSubtotal(bundle);
+  const image =
+    getBundleImage(bundle);
 
-  const currencyCode = bundle.lines[0]?.cost.totalAmount.currencyCode ?? "INR";
+  const title =
+    getBundleTitle(bundle);
 
-  const items = bundle.lines.filter((line) => !isPackagingLine(line));
+  const note =
+    getBundleNote(bundle);
 
-  const packaging = bundle.lines.find(isPackagingLine);
+  const recipient =
+    getBundleRecipient(
+      bundle,
+    );
+
+  const sender =
+    getBundleSender(
+      bundle,
+    );
+
+  const subtotal =
+    getBundleSubtotal(
+      bundle,
+    );
+
+  const currencyCode =
+    bundle.lines[0]?.cost
+      .totalAmount
+      .currencyCode ??
+    "INR";
+
+  const items =
+    bundle.lines.filter(
+      (line) =>
+        !isPackagingLine(line),
+    );
+
+  const packaging =
+    bundle.lines.find(
+      isPackagingLine,
+    );
+
+  const issues =
+    bundle.lines
+      .map((line) =>
+        getCartLineIssue(
+          cart,
+          line,
+        ),
+      )
+      .filter(
+        (
+          issue,
+        ): issue is string =>
+          Boolean(issue),
+      );
+
+  const issue =
+    Array.from(
+      new Set(issues),
+    ).join(" ");
 
   return (
     <article className="overflow-hidden rounded-2xl border border-gold-500/20 bg-white">
@@ -262,7 +343,10 @@ export function CartGiftBundle({ bundle }: { bundle: GiftBundle }) {
 
         <div className="min-w-0 flex-1">
           <p className="text-[9px] uppercase tracking-[0.2em] text-gold-600">
-            {bundle.type === "custom_gift" ? "Custom Gift" : "Curated Gift"}
+            {bundle.type ===
+            "custom_gift"
+              ? "Custom Gift"
+              : "Curated Gift"}
           </p>
 
           <h2 className="mt-1 font-serif text-xl font-light text-navy-900">
@@ -270,20 +354,35 @@ export function CartGiftBundle({ bundle }: { bundle: GiftBundle }) {
           </h2>
 
           <p className="mt-2 font-serif text-sm italic text-ink-muted">
-            {bundle.type === "custom_gift"
+            {bundle.type ===
+            "custom_gift"
               ? "A gift assembled just for you."
               : "A complete curated gift box."}
           </p>
 
-          <BundleControls lines={bundle.lines} />
+          <BundleControls
+            lines={bundle.lines}
+          />
         </div>
 
         <div className="hidden text-right sm:block">
           <div className="font-serif text-lg text-navy-900">
-            <ProductPrice price={{ amount: subtotal.toString(), currencyCode }} />
+            <ProductPrice
+              price={{
+                amount:
+                  subtotal.toString(),
+                currencyCode,
+              }}
+            />
           </div>
         </div>
       </div>
+
+      {issue ? (
+        <div className="border-t border-red-200 bg-red-50 px-5 py-3 text-xs leading-5 text-red-700">
+          {issue}
+        </div>
+      ) : null}
 
       <div className="border-t border-pearl bg-ivory/50 px-5 py-4">
         <p className="mb-3 text-[9px] uppercase tracking-[0.18em] text-ink-muted">
@@ -291,58 +390,105 @@ export function CartGiftBundle({ bundle }: { bundle: GiftBundle }) {
         </p>
 
         <div className="space-y-3">
-          {items.map((item) => (
-            <div
-              key={item.id}
-              className="flex items-center justify-between gap-4"
-            >
-              <div className="min-w-0">
-                <p className="truncate text-sm text-navy-900">
-                  {item.merchandise.product.title}
-                </p>
+          {items.map(
+            (item) => {
+              const itemIssue =
+                getCartLineIssue(
+                  cart,
+                  item,
+                );
 
-                {item.merchandise.title &&
-                item.merchandise.title !== "Default Title" ? (
-                  <p className="mt-0.5 text-[10px] text-ink-muted">
-                    {item.merchandise.title}
-                  </p>
-                ) : null}
-              </div>
+              return (
+                <div
+                  key={item.id}
+                  className="flex items-center justify-between gap-4"
+                >
+                  <div className="min-w-0">
+                    <p className="truncate text-sm text-navy-900">
+                      {
+                        item
+                          .merchandise
+                          .product
+                          .title
+                      }
+                    </p>
 
-              <span className="shrink-0 text-xs text-ink-muted">
-                {formatMoney(
-                  item.cost.totalAmount.amount,
-                  item.cost.totalAmount.currencyCode,
-                )}
-              </span>
-            </div>
-          ))}
+                    {item.merchandise
+                      .title &&
+                    item.merchandise
+                      .title !==
+                      "Default Title" ? (
+                      <p className="mt-0.5 text-[10px] text-ink-muted">
+                        {
+                          item
+                            .merchandise
+                            .title
+                        }
+                      </p>
+                    ) : null}
+
+                    {itemIssue ? (
+                      <p className="mt-1 text-[10px] font-medium text-red-600">
+                        {itemIssue}
+                      </p>
+                    ) : null}
+                  </div>
+
+                  <span className="shrink-0 text-xs text-ink-muted">
+                    {formatMoney(
+                      item.cost
+                        .totalAmount
+                        .amount,
+                      item.cost
+                        .totalAmount
+                        .currencyCode,
+                    )}
+                  </span>
+                </div>
+              );
+            },
+          )}
 
           {packaging ? (
             <div className="flex items-center justify-between gap-4 border-t border-pearl pt-3">
               <div>
-                <p className="text-sm text-navy-900">Packaging</p>
+                <p className="text-sm text-navy-900">
+                  Packaging
+                </p>
 
                 <p className="mt-0.5 text-[10px] text-ink-muted">
-                  {packaging.merchandise.title}
+                  {
+                    packaging
+                      .merchandise
+                      .title
+                  }
                 </p>
               </div>
 
               <span className="shrink-0 text-xs text-ink-muted">
                 {formatMoney(
-                  packaging.cost.totalAmount.amount,
-                  packaging.cost.totalAmount.currencyCode,
+                  packaging.cost
+                    .totalAmount
+                    .amount,
+                  packaging.cost
+                    .totalAmount
+                    .currencyCode,
                 )}
               </span>
             </div>
           ) : null}
         </div>
 
-        {recipient || sender || note ? (
+        {recipient ||
+        sender ||
+        note ? (
           <div className="mt-4 border-t border-pearl pt-4">
             {recipient ? (
               <p className="text-xs text-navy-900">
-                To: <strong>{recipient}</strong>
+                To:{" "}
+                <strong>
+                  {recipient}
+                </strong>
               </p>
             ) : null}
 
@@ -353,7 +499,9 @@ export function CartGiftBundle({ bundle }: { bundle: GiftBundle }) {
             ) : null}
 
             {sender ? (
-              <p className="mt-2 text-[10px] text-ink-muted">From {sender}</p>
+              <p className="mt-2 text-[10px] text-ink-muted">
+                From {sender}
+              </p>
             ) : null}
           </div>
         ) : null}

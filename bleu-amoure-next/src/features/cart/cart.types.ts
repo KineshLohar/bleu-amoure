@@ -21,11 +21,18 @@ export type CartMerchandise = {
   id: string;
   title: string;
   product: CartProduct;
+  availableForSale: boolean;
 };
 
 export type CartLineAttribute = {
   key: string;
   value: string;
+};
+
+export type CartWarning = {
+  code: string;
+  message: string;
+  target: string;
 };
 
 export type CartLine = {
@@ -54,6 +61,7 @@ export type Cart = {
     totalTaxAmount: CartMoney;
   };
   lines: CartLine[];
+  warnings: CartWarning[];
 };
 
 export type AddCartItemInput = {

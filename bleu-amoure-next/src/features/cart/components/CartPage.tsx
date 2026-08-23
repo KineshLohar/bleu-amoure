@@ -1,7 +1,6 @@
 "use client";
 
 import { ShoppingBag } from "lucide-react";
-
 import { useState } from "react";
 
 import { useCart } from "./CartProvider";
@@ -13,6 +12,7 @@ import {
 } from "./CartLineItem";
 
 import { LocalizedLink } from "@/lib/LocalizedLink";
+import { hasCartIssues } from "../cart.utils";
 
 function formatMoney(
   amount: string,
@@ -38,7 +38,9 @@ export function CartPage() {
   const [
     checkoutError,
     setCheckoutError,
-  ] = useState<string | null>(null);
+  ] = useState<string | null>(
+    null,
+  );
 
   async function handleCheckout() {
     setCheckoutError(null);
@@ -118,6 +120,9 @@ export function CartPage() {
     cart.lines,
   );
 
+  const cartHasIssues =
+    hasCartIssues(cart);
+
   return (
     <main className="min-h-[70vh] bg-ivory">
       <div className="mx-auto max-w-6xl px-6 py-8 lg:px-10">
@@ -149,9 +154,11 @@ export function CartPage() {
               ),
             )}
 
-            {individual.length > 0 ? (
+            {individual.length >
+            0 ? (
               <section className="space-y-5">
-                {bundles.length > 0 ? (
+                {bundles.length >
+                0 ? (
                   <div className="border-t border-pearl pt-6">
                     <p className="font-sans text-[10px] uppercase tracking-[0.2em] text-ink-muted">
                       Individual Items
@@ -176,6 +183,33 @@ export function CartPage() {
               Summary
             </h2>
 
+            {cartHasIssues ? (
+              <div className="mt-5 rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm leading-5 text-red-700">
+                {cart.warnings
+                  ?.length
+                  ? cart.warnings
+                      .map(
+                        (
+                          warning,
+                        ) =>
+                          warning.message,
+                      )
+                      .filter(
+                        (
+                          message,
+                          index,
+                          messages,
+                        ) =>
+                          messages.indexOf(
+                            message,
+                          ) ===
+                          index,
+                      )
+                      .join(" ")
+                  : "Some items in your cart are no longer available."}
+              </div>
+            ) : null}
+
             <div className="mt-6 space-y-3">
               <div className="flex justify-between gap-6 text-sm">
                 <span className="text-ink-muted">
@@ -184,41 +218,15 @@ export function CartPage() {
 
                 <span className="text-navy-900">
                   {formatMoney(
-                    cart.cost.subtotalAmount.amount,
-                    cart.cost.subtotalAmount.currencyCode,
+                    cart.cost
+                      .subtotalAmount
+                      .amount,
+                    cart.cost
+                      .subtotalAmount
+                      .currencyCode,
                   )}
                 </span>
               </div>
-
-              {cart.cost.totalTaxAmount ? (
-                <div className="flex justify-between gap-6 text-sm">
-                  <span className="text-ink-muted">
-                    Total tax
-                  </span>
-
-                  <span className="text-navy-900">
-                    {formatMoney(
-                      cart.cost.totalTaxAmount.amount,
-                      cart.cost.totalTaxAmount.currencyCode,
-                    )}
-                  </span>
-                </div>
-              ) : null}
-
-              {cart.cost.totalDutyAmount ? (
-                <div className="flex justify-between gap-6 text-sm">
-                  <span className="text-ink-muted">
-                    Total duty
-                  </span>
-
-                  <span className="text-navy-900">
-                    {formatMoney(
-                      cart.cost.totalDutyAmount.amount,
-                      cart.cost.totalDutyAmount.currencyCode,
-                    )}
-                  </span>
-                </div>
-              ) : null}
 
               <div className="flex justify-between gap-6 border-t border-pearl pt-4">
                 <span className="text-sm text-ink-muted">
@@ -227,8 +235,12 @@ export function CartPage() {
 
                 <span className="font-serif text-xl text-navy-900">
                   {formatMoney(
-                    cart.cost.totalAmount.amount,
-                    cart.cost.totalAmount.currencyCode,
+                    cart.cost
+                      .totalAmount
+                      .amount,
+                    cart.cost
+                      .totalAmount
+                      .currencyCode,
                   )}
                 </span>
               </div>
@@ -242,13 +254,20 @@ export function CartPage() {
 
             <button
               type="button"
-              disabled={isUpdating}
-              onClick={() => void handleCheckout()}
+              disabled={
+                isUpdating ||
+                cartHasIssues
+              }
+              onClick={() =>
+                void handleCheckout()
+              }
               className="mt-7 flex w-full items-center justify-center rounded-full bg-navy-900 py-4 text-[0.75rem] font-semibold uppercase tracking-[0.1em] text-ivory transition-colors hover:bg-navy-800 disabled:cursor-not-allowed disabled:opacity-50"
             >
               {isUpdating
                 ? "Checking cart..."
-                : "Checkout"}
+                : cartHasIssues
+                  ? "Cart needs attention"
+                  : "Checkout"}
             </button>
 
             <p className="mt-4 text-center text-xs leading-relaxed text-ink-muted">
