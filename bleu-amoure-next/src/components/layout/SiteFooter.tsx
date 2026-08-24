@@ -76,7 +76,7 @@ const FOOTER_LINKS: {
 
   company: [
     { title: "About Us", url: "/about" },
-    { title: "Journal", url: "/journal" },
+    { title: "Journals", url: "/journals" },
     { title: "Gifting", url: "/gifting" },
   ],
 };

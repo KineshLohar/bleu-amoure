@@ -111,6 +111,6 @@ export function proxy(
 
 export const config = {
   matcher: [
-    '/((?!api|_next|favicon.ico|.*\\..*).*)',
+    '/((?!api|_next|studio|favicon.ico|.*\\..*).*)',
   ],
 };
