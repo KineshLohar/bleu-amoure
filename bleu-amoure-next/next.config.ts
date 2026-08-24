@@ -17,6 +17,10 @@ const nextConfig: NextConfig = {
         hostname: "cdn.shopify.com",
         pathname: "/s/files/**",
       },
+      {
+        protocol: "https",
+        hostname: "cdn.sanity.io",
+      },
     ],
   },
   allowedDevOrigins: ['783e-103-186-199-50.ngrok-free.app'],
