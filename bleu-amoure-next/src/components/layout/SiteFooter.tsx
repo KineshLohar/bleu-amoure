@@ -268,6 +268,7 @@ export function Footer() {
           <nav aria-label="Legal">
             <ul className="flex flex-wrap gap-4">
               {[
+                { title: "Shipping", url: "/policies/shipping" },
                 { title: "Privacy", url: "/policies/privacy" },
                 { title: "Terms", url: "/policies/terms" },
                 { title: "Refunds", url: "/policies/returns" },
