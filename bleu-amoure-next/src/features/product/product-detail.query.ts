@@ -76,14 +76,14 @@ export const PRODUCT_DETAIL_QUERY = `#graphql
 
       metafields(
         identifiers: [
-          {namespace: "custom", key: "origin"}
-          {namespace: "custom", key: "craft_time"}
-          {namespace: "custom", key: "materials"}
-          {namespace: "custom", key: "occasion"}
-          {namespace: "custom", key: "dimensions"}
-          {namespace: "custom", key: "weight"}
-          {namespace: "custom", key: "care_instructions"}
-          {namespace: "custom", key: "story"}
+          {namespace: "bleu", key: "origin"}
+          {namespace: "bleu", key: "craft_time"}
+          {namespace: "bleu", key: "materials"}
+          {namespace: "bleu", key: "occasion"}
+          {namespace: "bleu", key: "dimensions"}
+          {namespace: "bleu", key: "weight"}
+          {namespace: "bleu", key: "care_instructions"}
+          {namespace: "bleu", key: "story"}
         ]
       ) {
         key

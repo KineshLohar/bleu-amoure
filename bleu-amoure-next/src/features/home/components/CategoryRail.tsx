@@ -1,11 +1,14 @@
 import { LocalizedLink } from "@/lib/LocalizedLink";
-import Image from "next/image";
+import Image, { StaticImageData } from "next/image";
+import BridalJewel from "@/assets/bridal-jewel.jpg"
+import Bangle from "@/assets/cat-bangles.png";
+import Mangtika from "@/assets/mangtika.png"
 
 interface Category {
   id: string;
   name: string;
   href: string;
-  image: string;
+  image: string | StaticImageData;
   imagePosition?: string;
   span?: "normal" | "wide" | "tall";
 }
@@ -33,8 +36,7 @@ const CATEGORIES: Category[] = [
     id: "bangles",
     name: "Bangles",
     href: "/collections/all?category=bangles",
-    image:
-      "https://images.unsplash.com/photo-1602173574767-37c590cd1ae3?w=900&h=1100&fit=crop&q=95",
+    image: Bangle,
     imagePosition: "center",
     span: "normal",
   },
@@ -51,8 +53,7 @@ const CATEGORIES: Category[] = [
     id: "sets",
     name: "Sets",
     href: "/collections/all?category=sets",
-    image:
-      "https://images.unsplash.com/photo-1594736797933-d0501ba2fe65?w=900&h=1100&fit=crop&q=95",
+    image: BridalJewel,
     imagePosition: "center",
     span: "normal",
   },
@@ -69,8 +70,7 @@ const CATEGORIES: Category[] = [
     id: "maangtika",
     name: "Maangtika",
     href: "/collections/all?category=maangtika",
-    image:
-      "https://images.unsplash.com/photo-1573408301185-9521e7d27e13?w=900&h=1100&fit=crop&q=95",
+    image: Mangtika,
     imagePosition: "center 25%",
     span: "tall",
   },

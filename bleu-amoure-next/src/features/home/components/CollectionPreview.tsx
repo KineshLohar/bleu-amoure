@@ -1,12 +1,14 @@
 import { LocalizedLink } from "@/lib/LocalizedLink";
-import Image from "next/image";
+import Image, { StaticImageData } from "next/image";
+import KUNDAN from '@/assets/kundan.jpg';
+import TEMPLE from "@/assets/temple.jpg";
 
 interface Collection {
   id: string;
   name: string;
   handle: string;
   one_line: string;
-  image: string;
+  image: string | StaticImageData;
   imagePosition?: string;
 }
 
@@ -16,8 +18,7 @@ const COLLECTIONS: Collection[] = [
     name: "Kundan",
     handle: "kundan",
     one_line: "Regal. Deliberate. Uncompromising.",
-    image:
-      "https://images.unsplash.com/photo-1611085583191-a3b181a88401?w=1600&h=2000&fit=crop&q=95",
+    image: KUNDAN,
     imagePosition: "center 30%",
   },
   {
@@ -25,8 +26,7 @@ const COLLECTIONS: Collection[] = [
     name: "Temple",
     handle: "temple",
     one_line: "Rooted in devotion. Worn in life.",
-    image:
-      "https://images.unsplash.com/photo-1599643477877-530eb83abc8e?w=900&h=1100&fit=crop&q=95",
+    image: TEMPLE,
     imagePosition: "center 20%",
   },
   {

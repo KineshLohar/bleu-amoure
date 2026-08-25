@@ -9,7 +9,7 @@ import {
   User,
 } from "lucide-react";
 
-import { usePathname } from "next/navigation";
+import { useParams, usePathname } from "next/navigation";
 
 import { useEffect, useRef, useState } from "react";
 
@@ -39,6 +39,7 @@ export function SiteHeader({
   onOpenCart,
 }: SiteHeaderProps) {
   const pathname = usePathname();
+  const { locale } = useParams();
 
   const { cart } = useCart();
 
@@ -50,7 +51,7 @@ export function SiteHeader({
 
   const closeTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
 
-  const isHome = pathname === "/" || pathname.endsWith("/");
+  const isHome = pathname === `/${locale}` || pathname.endsWith("/");
 
   const isTransparent = isHome && !scrolled;
 
@@ -96,7 +97,7 @@ export function SiteHeader({
         "sticky top-0 z-40 flex h-[72px] items-center transition-all duration-300",
         isTransparent
           ? "bg-transparent"
-          : "border-b border-pearl bg-ivory/95 backdrop-blur-xl",
+          : " border-pearl bg-ivory/95 backdrop-blur-xl",
       )}
     >
       <div className="container-bleu flex w-full items-center gap-2">

@@ -2,12 +2,16 @@
 
 import { LocalizedLink } from "@/lib/LocalizedLink";
 import { cn } from "@/lib/utils";
-import Image from "next/image";
+import Image, { StaticImageData } from "next/image";
 import { useCallback, useEffect, useRef, useState } from "react";
+import BridalJewel from "@/assets/bridal-jewel.jpg";
 
 interface Slide {
   id: string;
-  image: { desktop: string; mobile: string };
+  image: {
+    desktop: string | StaticImageData;
+    mobile: string | StaticImageData;
+  };
   label: string; // one quiet word — like a caption in a gallery
   headline: string[]; // split lines for typographic control
   sub: string;
@@ -48,10 +52,8 @@ const SLIDES: Slide[] = [
   {
     id: "bridal",
     image: {
-      desktop:
-        "https://images.unsplash.com/photo-1594736797933-d0501ba2fe65?w=2400&h=1350&fit=crop&crop=center&q=95",
-      mobile:
-        "https://images.unsplash.com/photo-1594736797933-d0501ba2fe65?w=900&h=1400&fit=crop&crop=center&q=95",
+      desktop: BridalJewel,
+      mobile: BridalJewel,
     },
     label: "Bridal",
     headline: ["For the Chapter", "That Lasts Forever."],

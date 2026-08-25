@@ -1,6 +1,10 @@
 // features/collection/collection.types.ts
 
-import { ProductCollectionSortKeys, ProductFilter, ProductSortKeys } from "@/types/storefront.types";
+import {
+  ProductCollectionSortKeys,
+  ProductFilter,
+  ProductSortKeys,
+} from "@/types/storefront.types";
 
 export const PRODUCT_TYPES = [
   "kundan",
@@ -147,6 +151,8 @@ export type CollectionModel = {
     title: string | null;
     description: string | null;
   };
+  philosophy: string;
+  subtitle: string;
 };
 
 export type CollectionListingModel = {

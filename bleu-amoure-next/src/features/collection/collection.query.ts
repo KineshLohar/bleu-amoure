@@ -70,14 +70,14 @@ export const COLLECTION_PRODUCTS_QUERY = `#graphql
       }
 
       philosophy: metafield(
-        namespace: "custom"
+        namespace: "bleu"
         key: "philosophy"
       ) {
         value
       }
 
       subtitle: metafield(
-        namespace: "custom"
+        namespace: "bleu"
         key: "subtitle"
       ) {
         value

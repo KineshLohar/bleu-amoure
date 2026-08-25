@@ -36,7 +36,7 @@ import { getCartLineAttribute, isGiftBundleLine } from "./cart.utils";
 
 const CART_COOKIE = "bleu-amoure-cart-id";
 
-const CUSTOMER_CART_NAMESPACE = "custom";
+const CUSTOMER_CART_NAMESPACE = "bleu";
 const CUSTOMER_CART_KEY = "cart_id";
 
 type ShopifyCartResponse = {

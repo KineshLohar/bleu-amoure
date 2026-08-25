@@ -10,7 +10,7 @@ import type {
   WishlistItem,
 } from "./wishlist.types";
 
-const WISHLIST_NAMESPACE = "custom";
+const WISHLIST_NAMESPACE = "bleu";
 const WISHLIST_KEY = "wishlist";
 
 const CUSTOMER_WISHLIST_QUERY = `

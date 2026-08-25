@@ -31,9 +31,15 @@ import type {
   
   function mapCollection(
     collection: NonNullable<
-      CollectionProductsQuery["collection"]
+      CollectionProductsQuery["collection"] & {
+        philosophy?: {value: string};
+        subtitle?: {value: string};
+      }
     >,
   ): CollectionModel {
+
+    console.log("COLLECTION ", collection);
+    
     return {
       id: collection.id,
       title: collection.title,
@@ -51,6 +57,8 @@ import type {
         title: collection.seo.title ?? null,
         description: collection.seo.description ?? null,
       },
+      philosophy: collection?.philosophy?.value ?? "",
+      subtitle: collection?.subtitle?.value ?? ""
     };
   }
   
