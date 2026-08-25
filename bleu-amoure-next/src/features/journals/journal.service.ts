@@ -1,8 +1,6 @@
 import "server-only";
 
-import {
-  sanityClient,
-} from "@/sanity/lib/client";
+import {sanityFetch} from "@/sanity/lib/client";
 
 import {
   JOURNAL_QUERY,
@@ -21,16 +19,10 @@ const PAGE_SIZE = 9;
 export async function getJournals(
   requestedPage = 1,
 ) {
-  const total =
-    await sanityClient.fetch<number>(
-      JOURNALS_COUNT_QUERY,
-      {},
-      {
-        next: {
-          revalidate: 60,
-        },
-      },
-    );
+  const total = await sanityFetch<number>({
+    query: JOURNALS_COUNT_QUERY,
+    tags: ["journals"],
+  });
 
   const totalPages = Math.max(
     1,
@@ -39,37 +31,26 @@ export async function getJournals(
 
   const page = Math.min(
     Math.max(
-      Number.isFinite(
-        requestedPage,
-      )
-        ? requestedPage
+      Number.isFinite(requestedPage)
+        ? Math.floor(requestedPage)
         : 1,
       1,
     ),
     totalPages,
   );
 
-  const start =
-    (page - 1) * PAGE_SIZE;
-
-  const end =
-    start + PAGE_SIZE;
+  const start = (page - 1) * PAGE_SIZE;
+  const end = start + PAGE_SIZE;
 
   const journals =
-    await sanityClient.fetch<
-      JournalListItem[]
-    >(
-      JOURNALS_QUERY,
-      {
+    await sanityFetch<JournalListItem[]>({
+      query: JOURNALS_QUERY,
+      params: {
         start,
         end,
       },
-      {
-        next: {
-          revalidate: 60,
-        },
-      },
-    );
+      tags: ["journals"],
+    });
 
   const pagination: JournalPagination = {
     page,
@@ -89,15 +70,14 @@ export async function getJournals(
 export async function getJournalBySlug(
   slug: string,
 ): Promise<Journal | null> {
-  return sanityClient.fetch<Journal | null>(
-    JOURNAL_QUERY,
-    {
+  return sanityFetch<Journal | null>({
+    query: JOURNAL_QUERY,
+    params: {
       slug,
     },
-    {
-      next: {
-        revalidate: 60,
-      },
-    },
-  );
+    tags: [
+      "journals",
+      `journal:${slug}`,
+    ],
+  });
 }

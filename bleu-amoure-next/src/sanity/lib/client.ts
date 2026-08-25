@@ -1,5 +1,6 @@
 import {
     createClient,
+    QueryParams,
   } from "next-sanity";
   
   const projectId =
@@ -23,3 +24,26 @@ import {
         "2026-08-24",
       useCdn: true,
     });
+
+    export async function sanityFetch<
+  QueryResponse,
+>({
+  query,
+  params = {},
+  tags = [],
+}: {
+  query: string;
+  params?: QueryParams;
+  tags?: string[];
+}): Promise<QueryResponse> {
+  return sanityClient.fetch<QueryResponse>(
+    query,
+    params,
+    {
+      next: {
+        tags,
+        revalidate: tags.length ? false : 60,
+      },
+    },
+  );
+}
