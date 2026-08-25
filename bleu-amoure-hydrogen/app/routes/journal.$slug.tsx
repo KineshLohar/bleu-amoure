@@ -1,13 +1,3 @@
-/**
- * /journal/$slug — Bleu Amoure
- *
- * Full article page.
- * Typography-first. Long-form. No sidebar ads, no "you might like" interruptions.
- * Related articles only at the very end.
- *
- * When connecting to Shopify Blogs:
- *   Replace ARTICLE_CONTENT with storefront.query(ARTICLE_QUERY, {variables: {blogHandle: 'journal', articleHandle: slug}})
- */
 
 import {useParams, Link} from 'react-router';
 import {cn} from '~/lib/utils';

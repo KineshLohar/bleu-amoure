@@ -1,17 +1,3 @@
-/**
- * /journal — Bleu Amoure
- *
- * Not a blog. A journal.
- * Long-form, honest, photography-led.
- * Written for people who want to understand — not just buy.
- *
- * Sections:
- *   1. Editorial hero header
- *   2. Featured article — large, immersive
- *   3. Secondary articles — 2-column editorial
- *   4. Article grid — 3-column
- *   5. Newsletter strip — dark, minimal
- */
 
 import {Link} from 'react-router';
 import {cn} from '~/lib/utils';
