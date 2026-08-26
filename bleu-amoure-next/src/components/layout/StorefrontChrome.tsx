@@ -43,6 +43,7 @@ import {
 import {
   CartDrawer,
 } from "@/features/cart/components/CartDrawer";
+import { Market } from "@/features/markets/market.types";
 
 type Panel =
   | "mobile-menu"
@@ -53,6 +54,7 @@ type Panel =
 type StorefrontChromeProps = {
   children: ReactNode;
   isAuthenticated: boolean;
+  market: Market
 };
 
 function isAccountRoute(
@@ -72,6 +74,7 @@ function isAccountRoute(
 export function StorefrontChrome({
   children,
   isAuthenticated,
+  market
 }: StorefrontChromeProps) {
   const pathname =
     usePathname();
@@ -145,7 +148,7 @@ export function StorefrontChrome({
 
       <main>{children}</main>
 
-      <Footer />
+      <Footer activeCountryCode={market.countryCode} />
 
       <Overlay
         open={

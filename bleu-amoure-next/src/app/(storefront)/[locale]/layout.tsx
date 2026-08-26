@@ -1,12 +1,12 @@
 import { type ReactNode } from "react";
 
 import { StorefrontChrome } from "@/components/layout/StorefrontChrome";
+import { getInitialCart } from "@/features/cart/cart.service";
+import { CartProvider } from "@/features/cart/components/CartProvider";
+import { getCustomerSessionState } from "@/features/customer/account-session";
 import { getMarket } from "@/features/markets/market-cookie.server";
 import { MarketProvider } from "@/features/providers/MarketProvider";
-import { getCustomerSessionState } from "@/features/customer/account-session";
 import { WishlistProvider } from "@/features/wishlist/components/WishlistProvider";
-import { CartProvider } from "@/features/cart/components/CartProvider";
-import { getInitialCart } from "@/features/cart/cart.service";
 import { Toaster } from "react-hot-toast";
 
 export default async function StorefrontLayout({
@@ -27,7 +27,7 @@ export default async function StorefrontLayout({
           initialCart={initialCart}
           isAuthenticated={isAuthenticated}
         >
-          <StorefrontChrome isAuthenticated={isAuthenticated}>
+          <StorefrontChrome isAuthenticated={isAuthenticated} market={market}>
             {children}
             <Toaster />
           </StorefrontChrome>

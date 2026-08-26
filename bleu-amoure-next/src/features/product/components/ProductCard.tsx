@@ -1,32 +1,33 @@
-import Image from 'next/image';
+import Image from "next/image";
 
-import { cn } from '@/lib/utils';
+import { cn } from "@/lib/utils";
 
-import { LocalizedLink } from '@/lib/LocalizedLink';
-import type { ProductCardModel } from '../product-card.types';
-import { ProductPrice } from '@/components/ui/ProductPrice';
+import { LocalizedLink } from "@/lib/LocalizedLink";
+import type { ProductCardModel } from "../product-card.types";
+import { ProductPrice } from "@/components/ui/ProductPrice";
 
 type ProductCardProps = {
   product: ProductCardModel;
-  loading?: 'eager' | 'lazy';
+  loading?: "eager" | "lazy";
   index?: number;
-  size?: 'default' | 'large';
+  size?: "default" | "large";
 };
 
 export function ProductCard({
   product,
-  loading = 'lazy',
+  loading = "lazy",
   index = 0,
-  size = 'default',
+  size = "default",
 }: ProductCardProps) {
   const image = product.image;
+  console.log("product ", product);
 
   return (
     <article
       className="group"
       style={{
         animationDelay: `${index * 70}ms`,
-        animation: 'cardEnter 0.7s cubic-bezier(0.16,1,0.3,1) both',
+        animation: "cardEnter 0.7s cubic-bezier(0.16,1,0.3,1) both",
       }}
     >
       <LocalizedLink
@@ -34,7 +35,7 @@ export function ProductCard({
         aria-label={product.title}
         className="relative block overflow-hidden rounded-2xl bg-ivory-dark"
         style={{
-          aspectRatio: size === 'large' ? '3 / 4' : '4 / 5',
+          aspectRatio: size === "large" ? "3 / 4" : "4 / 5",
         }}
       >
         {image ? (
@@ -44,11 +45,12 @@ export function ProductCard({
             fill
             loading={loading}
             sizes={
-              size === 'large'
-                ? '(max-width: 1024px) 100vw, 50vw'
-                : '(max-width: 640px) 50vw, (max-width: 1024px) 33vw, 25vw'
+              size === "large"
+                ? "(max-width: 1024px) 100vw, 50vw"
+                : "(max-width: 640px) 50vw, (max-width: 1024px) 33vw, 25vw"
             }
             className="object-cover transition-transform duration-700 group-hover:scale-[1.03]"
+            unoptimized
           />
         ) : (
           <div className="absolute inset-0 bg-ivory-dark" />
@@ -75,8 +77,8 @@ export function ProductCard({
         <LocalizedLink href={`/products/${product.handle}`} className="block">
           <h3
             className={cn(
-              'line-clamp-1 font-serif font-light text-navy-900 transition-colors duration-300 group-hover:text-gold-800',
-              size === 'large' ? 'text-xl' : 'text-[1.0625rem]',
+              "line-clamp-1 font-serif font-light text-navy-900 transition-colors duration-300 group-hover:text-gold-800",
+              size === "large" ? "text-xl" : "text-[1.0625rem]",
             )}
           >
             {product.title}

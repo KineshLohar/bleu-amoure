@@ -42,6 +42,7 @@ export function CollectionHero({
             priority
             sizes="100vw"
             className="object-cover"
+            unoptimized
           />
         </div>
       ) : null}
@@ -126,16 +127,15 @@ export function CollectionHero({
               {collection.title}
             </h1>
 
-            {collection.description ? (
+            {collection.philosophy ? (
               <p
                 className="mb-8 font-sans font-light text-ivory/50"
                 style={{
                   fontSize: "0.9375rem",
                   lineHeight: 1.7,
-                  maxWidth: "40ch",
                 }}
               >
-                {collection.description}
+                {collection.philosophy}
               </p>
             ) : null}
           </div>

@@ -5,6 +5,7 @@ import { cn } from "@/lib/utils";
 import Image, { StaticImageData } from "next/image";
 import { useCallback, useEffect, useRef, useState } from "react";
 import BridalJewel from "@/assets/bridal-jewel.jpg";
+import MODERN from "@/assets/modern.jpg";
 
 interface Slide {
   id: string;
@@ -64,10 +65,8 @@ const SLIDES: Slide[] = [
   {
     id: "craft",
     image: {
-      desktop:
-        "https://images.unsplash.com/photo-1611652022419-a9419f74343d?w=2400&h=1350&fit=crop&crop=center&q=95",
-      mobile:
-        "https://images.unsplash.com/photo-1611652022419-a9419f74343d?w=900&h=1400&fit=crop&crop=center&q=95",
+      desktop: MODERN,
+      mobile: MODERN,
     },
     label: "Craft",
     headline: ["Every Gem Holds", "A Blue Love Story."],

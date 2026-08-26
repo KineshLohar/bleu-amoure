@@ -2,6 +2,7 @@ import { LocalizedLink } from "@/lib/LocalizedLink";
 import Image, { StaticImageData } from "next/image";
 import KUNDAN from '@/assets/kundan.jpg';
 import TEMPLE from "@/assets/temple.jpg";
+import MODERN from "@/assets/modern.jpg";
 
 interface Collection {
   id: string;
@@ -34,8 +35,7 @@ const COLLECTIONS: Collection[] = [
     name: "Modern",
     handle: "modern",
     one_line: "Restraint as a form of power.",
-    image:
-      "https://images.unsplash.com/photo-1515562141207-7a88fb7ce338?w=900&h=1100&fit=crop&q=95",
+    image: MODERN,
     imagePosition: "center",
   },
 ];

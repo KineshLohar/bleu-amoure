@@ -1,6 +1,8 @@
 import { LocalizedLink } from "@/lib/LocalizedLink";
 import { Mail } from "lucide-react";
 import { NewsletterForm } from "./NewsletterForm";
+import { Market } from "@/features/markets/market.types";
+import { MarketSelector } from "@/features/markets/components/MarketSelector";
 
 function PinterestIcon({ size = 16 }: { size?: number }) {
   return (
@@ -134,7 +136,11 @@ function FooterColumn({
   );
 }
 
-export function Footer() {
+export function Footer({
+  activeCountryCode,
+}: {
+  activeCountryCode: Market["countryCode"];
+}) {
   const currentYear = new Date().getFullYear();
 
   return (
@@ -220,10 +226,7 @@ export function Footer() {
           </div>
 
           {/* Collections */}
-          <FooterColumn
-            title="Collections"
-            links={FOOTER_LINKS.collections}
-          />
+          <FooterColumn title="Collections" links={FOOTER_LINKS.collections} />
 
           {/* Help */}
           <FooterColumn title="Help" links={FOOTER_LINKS.help} />
@@ -233,15 +236,16 @@ export function Footer() {
 
           {/* Newsletter */}
           <div className="sm:col-span-2">
-            <h3 className="eyebrow mb-3 text-gold-500">
-              Join the Circle
-            </h3>
+            <h3 className="eyebrow mb-3 text-gold-500">Join the Circle</h3>
 
             <p className="mb-4 max-w-sm font-sans text-sm leading-relaxed text-ivory/40">
               Early access, love notes, and quiet luxury.
             </p>
 
             <NewsletterForm />
+            <div className="mt-4">
+              <MarketSelector activeCountryCode={activeCountryCode} />
+            </div>
           </div>
         </div>
       </div>

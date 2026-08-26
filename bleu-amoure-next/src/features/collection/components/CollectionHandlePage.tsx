@@ -25,7 +25,6 @@ export function CollectionHandlePage({
   pathname,
 }: CollectionHandlePageProps) {
   const [filterOpen, setFilterOpen] = useState(false);
-console.log("DATA COLLECTION ", data);
 
   const { collection, products, filters, pageInfo } = data;
 

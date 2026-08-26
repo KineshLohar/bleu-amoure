@@ -37,8 +37,6 @@ import type {
       }
     >,
   ): CollectionModel {
-
-    console.log("COLLECTION ", collection);
     
     return {
       id: collection.id,

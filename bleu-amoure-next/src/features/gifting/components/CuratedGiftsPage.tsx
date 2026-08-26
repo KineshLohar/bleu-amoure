@@ -8,6 +8,9 @@ import { CuratedGiftCard } from "./CuratedGiftCard";
 import { CuratedGiftDrawer } from "./CuratedGiftDrawer";
 import Image from "next/image";
 import { LocalizedLink } from "@/lib/LocalizedLink";
+import GIFT from "@/assets/gft.jpg";
+import GIFT_BUILD2 from "@/assets/modern.jpg";
+import PACKAGING from "@/assets/bridal-jewel.jpg";
 
 const OCCASIONS = [
   {
@@ -89,7 +92,7 @@ export function CuratedGiftsPage({ gifts }: { gifts: GiftBox[] }) {
           }}
         >
           <Image
-            src="/images/gifting/gifting-hero.jpg"
+            src={GIFT}
             alt="Gifting at Bleu Amoure"
             fill
             priority
@@ -267,7 +270,7 @@ export function CuratedGiftsPage({ gifts }: { gifts: GiftBox[] }) {
 
           <div className="absolute right-0 top-0 bottom-0 hidden w-2/5 overflow-hidden lg:block">
             <Image
-              src="/images/gifting/build-gift.jpg"
+              src={GIFT_BUILD2}
               alt=""
               aria-hidden="true"
               fill
@@ -275,7 +278,7 @@ export function CuratedGiftsPage({ gifts }: { gifts: GiftBox[] }) {
               className="object-cover opacity-45"
             />
 
-            <div className="absolute inset-0 bg-[linear-gradient(to_right,#0a1628_0%,rgba(10,22,40,.4)_60%,transparent_100%)]" />
+            <div className="absolute inset-0 bg-[linear-gradient(to_right,#0a1628_0%,rgba(10,22,40,0.1)_0%,transparent_100%)]" />
           </div>
 
           <div className="container-bleu relative z-10">
@@ -351,7 +354,7 @@ export function CuratedGiftsPage({ gifts }: { gifts: GiftBox[] }) {
               <div className="relative">
                 <div className="relative aspect-[4/5] overflow-hidden rounded-2xl">
                   <Image
-                    src="/images/gifting/packaging.jpg"
+                    src={PACKAGING}
                     alt="Bleu Amoure gift packaging"
                     fill
                     sizes="(max-width: 1024px) 100vw, 50vw"
