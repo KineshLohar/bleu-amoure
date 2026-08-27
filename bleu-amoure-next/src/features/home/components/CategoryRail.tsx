@@ -2,7 +2,12 @@ import { LocalizedLink } from "@/lib/LocalizedLink";
 import Image, { StaticImageData } from "next/image";
 import BridalJewel from "@/assets/bridal-jewel.jpg"
 import Bangle from "@/assets/cat-bangles.png";
-import Mangtika from "@/assets/mangtika.png"
+import Mangtika from "@/assets/mangtika.png";
+import NECKLACE from "@/assets/temple.jpg";
+import RING from "@/assets/ring.jpg";
+import EARRING from "@/assets/2.jpg";
+import BRACELET from "@/assets/3.jpg";
+import ANKLET from "@/assets/4.jpg";
 
 interface Category {
   id: string;
@@ -18,8 +23,7 @@ const CATEGORIES: Category[] = [
     id: "earrings",
     name: "Earrings",
     href: "/collections/all?category=earrings",
-    image:
-      "https://images.unsplash.com/photo-1535632066927-ab7c9ab60908?w=900&h=1100&fit=crop&q=95",
+    image: EARRING,
     imagePosition: "center 30%",
     span: "normal",
   },
@@ -27,8 +31,7 @@ const CATEGORIES: Category[] = [
     id: "necklaces",
     name: "Necklaces",
     href: "/collections/all?category=necklaces",
-    image:
-      "https://images.unsplash.com/photo-1599643477877-530eb83abc8e?w=900&h=1100&fit=crop&q=95",
+    image: NECKLACE,
     imagePosition: "center 20%",
     span: "tall",
   },
@@ -44,8 +47,7 @@ const CATEGORIES: Category[] = [
     id: "rings",
     name: "Rings",
     href: "/collections/all?category=rings",
-    image:
-      "https://images.unsplash.com/photo-1605100804763-247f67b3557e?w=900&h=1100&fit=crop&q=95",
+    image: RING,
     imagePosition: "center 40%",
     span: "wide",
   },
@@ -61,8 +63,7 @@ const CATEGORIES: Category[] = [
     id: "bracelets",
     name: "Bracelets",
     href: "/collections/all?category=bracelets",
-    image:
-      "https://images.unsplash.com/photo-1611652022419-a9419f74343d?w=900&h=1100&fit=crop&q=95",
+    image: BRACELET,
     imagePosition: "center",
     span: "normal",
   },
@@ -78,8 +79,7 @@ const CATEGORIES: Category[] = [
     id: "anklets",
     name: "Anklets",
     href: "/collections/all?category=anklets",
-    image:
-      "https://images.unsplash.com/photo-1515562141207-7a88fb7ce338?w=900&h=1100&fit=crop&q=95",
+    image: ANKLET,
     imagePosition: "center",
     span: "normal",
   },

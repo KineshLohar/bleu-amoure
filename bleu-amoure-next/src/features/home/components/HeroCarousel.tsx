@@ -6,6 +6,8 @@ import Image, { StaticImageData } from "next/image";
 import { useCallback, useEffect, useRef, useState } from "react";
 import BridalJewel from "@/assets/bridal-jewel.jpg";
 import MODERN from "@/assets/modern.jpg";
+import KUNDAN from "@/assets/7.jpg";
+import PEARL from "@/assets/8.jpg";
 
 interface Slide {
   id: string;
@@ -25,10 +27,8 @@ const SLIDES: Slide[] = [
   {
     id: "kundan",
     image: {
-      desktop:
-        "https://images.unsplash.com/photo-1611085583191-a3b181a88401?w=2400&h=1350&fit=crop&crop=center&q=95",
-      mobile:
-        "https://images.unsplash.com/photo-1611085583191-a3b181a88401?w=900&h=1400&fit=crop&crop=center&q=95",
+      desktop: KUNDAN,
+      mobile: KUNDAN
     },
     label: "Kundan",
     headline: ["Where Royalty", "Simply Exists."],
@@ -39,10 +39,8 @@ const SLIDES: Slide[] = [
   {
     id: "new",
     image: {
-      desktop:
-        "https://images.unsplash.com/photo-1515562141207-7a88fb7ce338?w=2400&h=1350&fit=crop&crop=center&q=95",
-      mobile:
-        "https://images.unsplash.com/photo-1515562141207-7a88fb7ce338?w=900&h=1400&fit=crop&crop=center&q=95",
+      desktop: PEARL,
+      mobile: PEARL,
     },
     label: "New",
     headline: ["The Pieces That", "Choose You."],

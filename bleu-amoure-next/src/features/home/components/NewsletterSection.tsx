@@ -20,16 +20,6 @@ export function NewsletterSection() {
   return (
     <section className="relative overflow-hidden bg-navy-950">
       <div className="absolute inset-0">
-        <Image
-          src="https://images.unsplash.com/photo-1611085583191-a3b181a88401?w=2400&h=1200&fit=crop&q=85"
-          alt=""
-          aria-hidden="true"
-          fill
-          sizes="100vw"
-          className="object-cover opacity-20"
-          loading="lazy"
-        />
-
         <div
           className="absolute inset-0"
           style={{

@@ -20,7 +20,6 @@ export function ProductCard({
   size = "default",
 }: ProductCardProps) {
   const image = product.image;
-  console.log("product ", product);
 
   return (
     <article

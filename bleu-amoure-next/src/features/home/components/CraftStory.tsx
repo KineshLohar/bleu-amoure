@@ -1,5 +1,7 @@
 import { LocalizedLink } from "@/lib/LocalizedLink";
 import Image from "next/image";
+import MAKING from "@/assets/making.jpg";
+import STONE from "@/assets/temple.jpg";
 
 export function CraftStory() {
   return (
@@ -8,7 +10,7 @@ export function CraftStory() {
       <div className="relative flex min-h-[600px] h-[90vh] items-center">
         <div className="absolute inset-0 lg:left-1/2">
           <Image
-            src="https://images.unsplash.com/photo-1611652022419-a9419f74343d?w=1600&h=1200&fit=crop&q=95"
+            src={MAKING}
             alt="Artisan setting a stone by hand"
             fill
             sizes="(max-width: 1024px) 100vw, 50vw"
@@ -118,7 +120,7 @@ export function CraftStory() {
       <div className="relative flex min-h-[560px] h-[85vh] items-center">
         <div className="absolute inset-0 lg:right-1/2">
           <Image
-            src="https://images.unsplash.com/photo-1599643478518-a784e5dc4c8f?w=1600&h=1200&fit=crop&q=95"
+            src={STONE}
             alt="Gemstones"
             fill
             sizes="(max-width: 1024px) 100vw, 50vw"

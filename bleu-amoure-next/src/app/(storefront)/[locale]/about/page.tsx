@@ -1,5 +1,9 @@
 import { LocalizedLink } from "@/lib/LocalizedLink";
-import Image from "next/image";
+import Image, { StaticImageData } from "next/image";
+import ORIGIN from "@/assets/1.jpg";
+import MATERIAL from "@/assets/temple.jpg";
+import BACKGROUND from "@/assets/6.jpg";
+import ARTISAN from "@/assets/5.jpg";
 
 // ─────────────────────────────────────────────────────────────────────────────
 // Types
@@ -13,7 +17,7 @@ interface ChapterProps {
   label: string;
   headline: string;
   body: React.ReactNode;
-  image: string;
+  image: string | StaticImageData;
   imageAlt: string;
   imageRight?: boolean;
   dark?: boolean;
@@ -53,8 +57,8 @@ function Chapter({
       ? "bg-gradient-to-l from-navy-950 via-navy-950/20 to-transparent"
       : "bg-gradient-to-r from-navy-950 via-navy-950/20 to-transparent"
     : imageRight
-      ? "bg-gradient-to-l from-ivory via-ivory/10 to-transparent"
-      : "bg-gradient-to-r from-ivory via-ivory/10 to-transparent";
+      ? "bg-gradient-to-l from-ivory/50 via-ivory/0 to-transparent"
+      : "bg-gradient-to-r from-ivory via-ivory/0 to-transparent";
 
   return (
     <section className={dark ? "bg-navy-950" : "bg-ivory"}>
@@ -124,7 +128,7 @@ export default function AboutPage() {
       <section className="relative flex min-h-[560px] h-[80vh] items-end justify-start overflow-hidden md:h-[92vh]">
         {/* Background */}
         <Image
-          src="https://images.unsplash.com/photo-1611085583191-a3b181a88401?w=2400&h=1400&fit=crop&crop=center&q=95"
+          src={BACKGROUND}
           alt="Bleu Amoure jewelry"
           fill
           priority
@@ -132,13 +136,11 @@ export default function AboutPage() {
           className="object-cover"
         />
 
-        {/* Bottom gradient */}
         <div
           aria-hidden="true"
           className="absolute inset-0 bg-[linear-gradient(to_top,rgba(10,22,40,0.96)_0%,rgba(10,22,40,0.5)_40%,rgba(10,22,40,0.15)_100%)]"
         />
 
-        {/* Content */}
         <div className="container-bleu relative z-10 pb-16 lg:pb-24">
           <div className="animate-hero-enter max-w-3xl">
             <div className="mb-8 flex items-center gap-4">
@@ -180,8 +182,9 @@ export default function AboutPage() {
       <Chapter
         label="Origin"
         headline="It began with a piece of jewelry that outlasted everything else."
-        image="https://images.unsplash.com/photo-1599643478518-a784e5dc4c8f?w=1400&h=1000&fit=crop&q=95"
+        image={ORIGIN}
         imageAlt="Jewelry being examined"
+        dark
         body={
           <>
             <p>
@@ -255,7 +258,7 @@ export default function AboutPage() {
       <Chapter
         label="The Craft"
         headline="We work with artisans who have spent their lives in conversation with metal."
-        image="https://images.unsplash.com/photo-1611652022419-a9419f74343d?w=1400&h=1000&fit=crop&q=95"
+        image={ARTISAN}
         imageAlt="Artisan hands working with jewelry"
         imageRight
         body={
@@ -290,7 +293,7 @@ export default function AboutPage() {
       <Chapter
         label="The Materials"
         headline="We trace every stone. We know where the gold comes from."
-        image="https://images.unsplash.com/photo-1599643477877-530eb83abc8e?w=1400&h=1000&fit=crop&q=95"
+        image={MATERIAL}
         imageAlt="Gemstones being sorted"
         dark
         body={
