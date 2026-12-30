@@ -18,7 +18,7 @@ coverage
 out/
 
 # production
-build
+/bleu-amoure-next/build/
 
 # misc
 .DS_Store
